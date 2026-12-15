@@ -1,0 +1,2455 @@
+# Source files and load addresses of their native sections.
+sdk/shinobi/strt1.src                             ENTRY=8c010000 DSGLH=8c010030 DSGLE=8c010060 C=8c102918 CSG=8c2a6000
+sdk/shinobi/ov_main.c                             PSG=8c28aa24 CSG=8c2a72f8 DSG=8c010040
+sdk/runtime/r_divls.src                           P=8c010080
+sdk/runtime/r_divlu.src                           P=8c010134
+sdk/runtime/r_divws.src                           P=8c0101dc
+sdk/runtime/r_modls.src                           P=8c01022c
+sdk/runtime/r_modlu.src                           P=8c0102f4
+sdk/runtime/r_q_fmvn.src                          P=8c0103ac
+sdk/runtime/r_q_mvn.src                           P=8c010450
+sdk/runtime/r_q_scpy.src                          P=8c010510
+sdk/runtime/r_s_mvn.src                           P=8c010578
+sdk/runtime/r_s_scpy.src                          P=8c0105b0
+sdk/runtime/r_strcmp.src                          P=8c010600
+sdk/runtime/_a_atans.c                            P=8c0106a8 C=8c102940
+sdk/runtime/_a_coss.c                             P=8c0106cc C=8c102958
+sdk/runtime/_a_sins.c                             P=8c0106ec C=8c102978
+sdk/runtime/_add.c                                P=8c010710
+sdk/runtime/_allzero.c                            P=8c010758
+sdk/runtime/_calcnpw.c                            P=8c010778
+sdk/runtime/_div64.c                              P=8c010878
+sdk/runtime/_duchek.c                             P=8c010a0c
+sdk/runtime/fabsf.src                             P=8c010a50
+sdk/runtime/_fmtout.c                             P=8c010a9c
+sdk/runtime/_i_acoss.c                            P=8c011468
+sdk/runtime/_i_asins.c                            P=8c011484
+sdk/runtime/_i_atans.c                            P=8c011578 C=8c102a98
+sdk/runtime/_i_ceils.c                            P=8c01175c
+sdk/runtime/_i_flors.c                            P=8c0117bc
+sdk/runtime/_i_fmds_game.c                        P=8c01181c
+sdk/runtime/_i_ldes.c                             P=8c011910
+sdk/runtime/_i_log0s.c                            P=8c0119d0 C=8c102ab0
+sdk/runtime/_i_modfs.c                            P=8c0119ec
+sdk/runtime/_in_coss_game.c                       P=8c011a88
+sdk/runtime/_in_exps.c                            P=8c011b90 C=8c102ab8
+sdk/runtime/_in_logs.c                            P=8c011d08 C=8c102af8
+sdk/runtime/_in_pows.c                            P=8c011e34
+sdk/runtime/_its.c                                P=8c011fa0 C=8c102b20
+sdk/runtime/_log10.c                              P=8c0120d0
+sdk/runtime/_lsft.c                               P=8c0123b8
+sdk/runtime/_lsfts.c                              P=8c012400
+sdk/runtime/_mult.c                               P=8c01244c
+sdk/runtime/_mult64.c                             P=8c012518
+sdk/runtime/_mvito4b.c                            P=8c012588
+sdk/runtime/_mvsto2b.c                            P=8c0125a4
+sdk/runtime/_pow10.c                              P=8c0125c4
+sdk/runtime/_pow5.c                               P=8c01265c C=8c102ba8
+sdk/runtime/_power.c                              P=8c012680 C=8c102c88
+sdk/runtime/_rnd.c                                P=8c0127d4
+sdk/runtime/_rsft.c                               P=8c0128c0
+sdk/runtime/_rsfts.c                              P=8c01290c
+sdk/runtime/_setsbit.c                            P=8c012964
+sdk/runtime/_sub.c                                P=8c0129e8
+sdk/runtime/_umemcmp.c                            P=8c012a60
+sdk/runtime/_unpack.c                             P=8c012a94
+sdk/runtime/_xti.c                                P=8c012b9c
+sdk/runtime/_xtostr.c                             P=8c012eb0
+sdk/runtime/acos.c                                P=8c013618
+sdk/runtime/ceil.c                                P=8c013668
+sdk/runtime/cos.c                                 P=8c0136b8
+sdk/runtime/floorf.c                              P=8c013708
+sdk/runtime/log10.c                               P=8c013758
+sdk/runtime/log.c                                 P=8c0137a8
+sdk/runtime/longjmp.src                           P=8c0137f8 B=8c2afe88
+sdk/runtime/memcmp.c                              P=8c01386c
+sdk/runtime/memcpy.c                              P=8c0138a0
+sdk/runtime/memset.c                              P=8c013960
+sdk/runtime/modff.c                               P=8c013978
+sdk/runtime/new_dl.c                              P=8c0139d4
+sdk/runtime/pow.c                                 P=8c0139ec
+sdk/runtime/rand.c                                P=8c013a3c
+sdk/runtime/setjmp.src                            P=8c013a68
+sdk/runtime/sprintf.c                             P=8c013ad0
+sdk/runtime/srand.c                               P=8c013b0c
+sdk/runtime/strcat.c                              P=8c013b18
+sdk/runtime/strcmp.c                              P=8c013b38
+sdk/runtime/strlen.c                              P=8c013b4c
+sdk/runtime/strncmp.c                             P=8c013b5c
+sdk/runtime/strncpy.c                             P=8c013b9c
+sdk/runtime/toupper.c                             P=8c013bcc
+sdk/runtime/vsprintf.c                            P=8c013be8
+src/system/cpp_runtime.c                          .text=8c013c10 .exceptlist=8c1028d4
+sdk/msl/copy.src                                  P=8c013c98
+sdk/msl/divide.src                                P=8c013ca8
+src/system/init.c                                 .text=8c013f2c .bss=8c2afeb0
+src/system/exit.c                                 .text=8c014018
+src/main.c                                        .text=8c014070 .bss=8c2eb97c
+src/draw/loading.c                                .text=8c014478 .data=8c105778
+src/task/scene.c                                  .text=8c014618
+src/task/opening.c                                .text=8c014818 .data=8c1063ec .bss=8c2c4afc
+src/task/logo_start.c                             .text=8c014a28 .data=8c106454
+src/task/logo_wait.c                              .text=8c014b10
+src/task/logo_end.c                               .text=8c014b38 .data=8c1064a4
+src/task/title.c                                  .text=8c014bc8 .data=8c1064f4
+src/task/select.c                                 .text=8c014ecc .data=8c106504
+src/task/save.c                                   .text=8c015180 .data=8c106544 .bss=8c2c4774
+src/task/scene_load_mission.c                     .text=8c01552c
+src/task/scene_load_mission_set.c                 .text=8c0155bc
+src/task/stage_assets.c                           .text=8c015634 .data=8c106548
+src/task/scene_load_skater.c                      .text=8c0158c8
+src/task/stage.c                                  .text=8c01594c .data=8c106640
+src/task/attract_order.c                          .text=8c015b5c .data=8c106650 .bss=8c2c4748
+src/task/scene_load_attract_set.c                 .text=8c015ccc
+src/task/attract_setup.c                          .text=8c015d44 .data=8c176ec8
+src/task/scene_load_attract_skater.c              .text=8c015dd8
+src/task/attract.c                                .text=8c015e58 .bss=8c2afea0
+src/task/dispatch.c                               .text=8c0160c0 .data=8c106668
+src/archives/load.c                               .text=8c0165b8 .data=8c184e58 .bss=8c2cc8d0
+src/task/transition.c                             .text=8c016650
+src/task/process_transition.c                     .text=8c0167f8
+src/task/transition_slots.c                       .text=8c017108 .bss=8c2c4778
+src/task/loading.c                                .text=8c0172fc
+src/menu/logo.c                                   .text=8c0174f8 .data=8c106828 .bss=8c2afea4
+src/menu/title.c                                  .text=8c017788 .bss=8c2c4968
+src/object/stage_play.c                           .text=8c018570 .bss=8c2c4970
+src/player/player_init.c                          .text=8c01907c
+src/player/player_destroy.c                       .text=8c0198c4
+src/player/player_update.c                        .text=8c0199e0
+src/player/player_draw.c                          .text=8c019dec
+src/player/player_command.c                       .text=8c01a3b4
+src/player/player_steering.c                      .text=8c01a580
+src/player/player_apply_position_delta.c          .text=8c01a99c
+src/player/player_target.c                        .text=8c01abe0
+src/player/player_spray.c                         .text=8c01ac6c
+src/player/player_random.c                        .text=8c01aee4
+src/player/player_spawn.c                         .text=8c01af24
+src/player/player_reset_spawn.c                   .text=8c01af64
+src/player/player_attackers.c                     .text=8c01b370
+src/player/player_position.c                      .text=8c01b398
+src/player/player_motion_select.c                 .text=8c01b688
+src/draw/draw_player_digits.c                     .text=8c01b8d0
+src/player/player_air.c                           .text=8c01bb54
+src/player/player_jump.c                          .text=8c01bc30
+src/player/player_land.c                          .text=8c01bd70
+src/player/player_air_flags.c                     .text=8c01bfd4
+src/player/player_air_steering.c                  .text=8c01cb14
+src/player/player_air_motion.c                    .text=8c01cd68
+src/player/player_air_actions.c                   .text=8c01d304
+src/camera/player_view_setup.c                    .text=8c01da10
+src/camera/update_player_view.c                   .text=8c01dd1c
+src/camera/player_view_commands.c                 .text=8c01e140
+src/camera/player_view_move.c                     .text=8c01e21c
+src/camera/draw_view_command.c                    .text=8c01e314
+src/camera/probe_player_view.c                    .text=8c01e378
+src/camera/probe_view_ground.c                    .text=8c01e3fc
+src/camera/player_view_track.c                    .text=8c01e500
+src/camera/player_view_effect.c                   .text=8c01ec5c
+src/camera/player_view_keys.c                     .text=8c01f128
+src/camera/player_view_scale.c                    .text=8c01f37c
+src/camera/player_view_chase.c                    .text=8c01f620
+src/camera/player_view_follow.c                   .text=8c01f8bc
+src/camera/player_view_probe.c                    .text=8c020298
+src/camera/view_probe.c                           .text=8c0202cc
+src/camera/player_view_apply.c                    .text=8c020518
+src/player/player_action.c                        .text=8c020858
+src/player/player_motion_lookup.c                 .text=8c0208d0
+src/player/player_grind.c                         .text=8c020a08
+src/draw/create_fade.c                            .text=8c020ecc
+src/draw/create_fade_alt.c                        .text=8c020f28
+src/draw/fade.c                                   .text=8c020f84
+src/menu/create_garage_menu.c                     .text=8c021254
+src/menu/garage_menu.c                            .text=8c021298
+src/menu/garage_update.c                          .text=8c021574 .bss=8c2c4b18
+src/menu/garage_skater_select.c                   .text=8c021a60 .bss=8c2c49b0
+src/menu/create_stage_map.c                       .text=8c022b40
+src/menu/stage_map_init.c                         .text=8c022b84
+src/menu/stage_map_update.c                       .text=8c022f8c .bss=8c2c49b8
+src/menu/stage_map.c                              .text=8c0237d0
+src/menu/stage_map_draw.c                         .text=8c023914
+src/event/opening_sequence.c                      .text=8c02430c .bss=8c2c49c0
+src/event/opening_logo.c                          .text=8c024bb0 .bss=8c2c49d0
+src/menu/create_character_select.c                .text=8c024f94
+src/menu/character_select.c                       .text=8c024fd8 .bss=8c2c49d8
+src/menu/character_select_update.c                .text=8c025148
+src/menu/character_select_draw.c                  .text=8c025a34 .bss=8c2c4a24
+src/menu/character_select_animation.c             .text=8c02635c .bss=8c2c4a2c
+src/menu/character_select_panels.c                .text=8c026798
+src/menu/character_select_stats.c                 .text=8c026970
+src/event/letterbox.c                             .text=8c026b34
+src/player/player_setup.c                         .text=8c02723c .bss=8c2c4a38
+src/player/stick_length.c                         .text=8c0278cc
+src/player/player_input.c                         .text=8c0278f0
+src/event/attract_sequence.c                      .text=8c027e9c
+src/event/demo_replay.c                           .text=8c027f44
+src/save/save_menu.c                              .text=8c0283ec .bss=8c2c4af0
+src/save/animate.c                                .text=8c028cd8
+src/save/files.c                                  .text=8c028f94
+src/save/create_save_dialog.c                     .text=8c029088
+src/save/init.c                                   .text=8c0290f4
+src/save/update_save.c                            .text=8c0291c4 .bss=8c2c4b00
+src/save/draw_save.c                              .text=8c02a150
+src/save/load.c                                   .text=8c02a890
+src/save/update_load.c                            .text=8c02a93c .bss=8c2c4b10
+src/save/draw_load.c                              .text=8c02b508
+src/save/transfer.c                               .text=8c02bd14
+src/save/graffiti.c                               .text=8c02be74
+src/save/selected.c                               .text=8c02bf68
+src/save/slot_model.c                             .text=8c02bf88
+src/save/image.c                                  .text=8c02c054
+src/save/slots.c                                  .text=8c02c19c
+src/save/prompts.c                                .text=8c02c284
+src/save/reset_progress.c                         .text=8c02c978
+src/save/shuffle.c                                .text=8c02caf4
+src/save/card.c                                   .text=8c02cc9c .bss=8c2c4b38
+src/save/write.c                                  .text=8c02cd40 .data=8c174e10
+src/save/callbacks.c                              .text=8c02ce44
+src/hud/message.c                                 .text=8c02cefc
+src/sound/effects/effect_position.c               .text=8c02d310
+src/sound/effects/effect_slot.c                   .text=8c02d564
+src/sound/music/stream.c                          .text=8c02d5bc
+src/sound/music/choose_music.c                    .text=8c02d7dc
+src/sound/music/stream_guard.c                    .text=8c02e4a8
+src/sound/music/stage_music.c                     .text=8c02e4f4
+src/sound/music/music_changes.c                   .text=8c02eafc
+src/event/demo_audio.c                            .text=8c02ed40
+src/sound/music/music_group.c                     .text=8c02edf0
+src/input/stick_direction.c                       .text=8c02f26c
+src/motion/model_depth.c                          .text=8c02f2b8 .bss=8c2c4da8
+src/motion/easy_model_offset.c                    .text=8c02f5e4
+src/hud/fullwidth.c                               .text=8c02f6f0
+src/stages/shibuya/stage.c                        .text=8c02f7d8 .bss=8c2c4990
+src/stages/shibuya/events.c                       .text=8c02fec8
+src/stages/shibuya/spawn_model.c                  .text=8c0301fc
+src/stages/stage_cleanup.c                        .text=8c03027c
+src/stages/stage_dispatch.c                       .text=8c030454
+src/stages/shibuya/spawn.c                        .text=8c0309c0 .bss=8c2c4df8
+src/stages/shibuya/tasks.c                        .text=8c030c1c
+src/stages/shibuya/visibility.c                   .text=8c031124 .data=8c176f28
+src/stages/shibuya/draw.c                         .text=8c0312dc
+src/stages/shibuya/objects.c                      .text=8c0315b8
+src/stages/shibuya/collision.c                    .text=8c0317a8
+src/stages/benten/collision.c                     .text=8c031c54
+src/stages/benten/stage.c                         .text=8c031d54
+src/stages/benten/events.c                        .text=8c03241c
+src/stages/benten/spawn_model.c                   .text=8c0325e0
+src/stages/benten/planes.c                        .text=8c03265c
+src/hud/health_meter.c                            .text=8c0326c4
+src/hud/draw_health_meter.c                       .text=8c032a30
+src/menu/retry_menu.c                             .text=8c032cc4
+src/menu/retry_update.c                           .text=8c032e04 .bss=8c2c4fd0
+src/menu/retry_draw.c                             .text=8c03321c
+src/menu/retry_title.c                            .text=8c0332c0
+src/menu/retry_models.c                           .text=8c0334fc
+src/menu/pause_menu.c                             .text=8c0337bc .bss=8c2c4ff4
+src/menu/pause_draw.c                             .text=8c0342e4
+src/menu/draw_pause_map.c                         .text=8c034434
+src/menu/pause_parts.c                            .text=8c034ac0
+src/menu/pause_map.c                              .text=8c034ec0
+src/menu/pause_compact.c                          .text=8c0350fc
+src/menu/pause_tutorial.c                         .text=8c03543c .bss=8c2c5020
+src/object/create_area_message.c                  .text=8c035cc8
+src/object/area_message.c                         .text=8c035d08
+src/hud/trick_total.c                             .text=8c0361cc
+src/hud/trick_total_task.c                        .text=8c036204
+src/menu/create_results.c                         .text=8c0362d4
+src/menu/results_update.c                         .text=8c036458 .bss=8c2c5030
+src/menu/draw_results.c                           .text=8c036de8
+src/menu/result_progress.c                        .text=8c037174
+src/menu/result_models.c                          .text=8c037d34
+src/menu/result_rank.c                            .text=8c038348
+src/menu/result_records.c                         .text=8c038410
+src/menu/result_character.c                       .text=8c0387cc
+src/stages/kogane/spawn.c                         .text=8c0388a0 .bss=8c2c5038
+src/stages/kogane/objects.c                       .text=8c038f64
+src/stages/kogane/draw.c                          .text=8c0394d8
+src/stages/kogane/collision.c                     .text=8c0399a0
+src/stages/kogane/stage.c                         .text=8c039c48 .bss=8c2c4994
+src/stages/kogane/spawn_model.c                   .text=8c03b010
+src/graffiti/graffiti_strokes.c                   .text=8c03b06c
+src/player/player_graffiti.c                      .text=8c03b18c
+src/graffiti/graffiti_paint.c                     .text=8c03ba64
+src/player/player_gestures.c                      .text=8c03bbcc
+src/object/area_objects.c                         .text=8c03c3f0 .bss=8c2c5540
+src/enemy/start_enemy_wave.c                      .text=8c03c818
+src/object/area_wave.c                            .text=8c03c8fc
+src/player/player_stagger.c                       .text=8c03ca24
+src/stages/target_flags.c                         .text=8c03dcd0
+src/stages/stage_targets.c                        .text=8c03dcec .bss=8c2c5550
+src/stages/start_target_area.c                    .text=8c03de40
+src/stages/target_status.c                        .text=8c03e070
+src/stages/target_setup.c                         .text=8c03e4b4
+src/stages/init_stage_target.c                    .text=8c03e678
+src/stages/init_alternate_target.c                .text=8c03e7ec
+src/stages/target_draw.c                          .text=8c03e968
+src/player/player_poses.c                         .text=8c03ee6c
+src/player/player_motion_update.c                 .text=8c03f04c
+src/player/player_pose_actions.c                  .text=8c03fde0
+src/player/player_slope_pose.c                    .text=8c03ff0c
+src/player/player_pose_variants.c                 .text=8c04009c
+src/player/player_speed_pose.c                    .text=8c0402a8
+src/player/player_lean_pose.c                     .text=8c040680
+src/player/player_turn_pose.c                     .text=8c040890
+src/player/player_pose_transition.c               .text=8c040c18
+src/graffiti/graffiti_tasks.c                     .text=8c04100c
+src/graffiti/score_graffiti_prompt.c              .text=8c04104c
+src/graffiti/graffiti_rewards.c                   .text=8c041208
+src/graffiti/graffiti_prompt_init.c               .text=8c0413b8
+src/graffiti/graffiti_prompt_update.c             .text=8c041628
+src/graffiti/graffiti_prompt.c                    .text=8c041984
+src/graffiti/graffiti_score.c                     .text=8c041bd0
+src/graffiti/graffiti_score_draw.c                .text=8c041d98
+src/graffiti/graffiti_popup.c                     .text=8c041f40
+src/task/stage_record.c                           .text=8c0422a0 .data=8c17fd40
+src/player/player_hits.c                          .text=8c04266c
+src/effect/create_grind_effect.c                  .text=8c043718
+src/effect/create_player_marker.c                 .text=8c043774
+src/effect/create_skate_streak.c                  .text=8c0437e0
+src/effect/create_skate_trail.c                   .text=8c04383c
+src/effect/create_skate_emitter.c                 .text=8c043898
+src/effect/create_ribbon.c                        .text=8c0438f0
+src/effect/create_player_trails.c                 .text=8c04394c
+src/effect/create_player_reflection.c             .text=8c0439bc
+src/effect/create_wake_source.c                   .text=8c043a18
+src/effect/create_player_spray.c                  .text=8c043a64
+src/effect/create_skate_tracks.c                  .text=8c043ab8
+src/effect/create_point_spray.c                   .text=8c043b14
+src/effect/attached_hit.c                         .text=8c043b70
+src/effect/hit_trail.c                            .text=8c043fa4
+src/effect/hit_sequence.c                         .text=8c0442fc
+src/effect/grind_effect.c                         .text=8c044784
+src/effect/player_marker.c                        .text=8c044a60
+src/effect/skate_streak.c                         .text=8c044e8c
+src/effect/skate_trail.c                          .text=8c0451f8
+src/effect/skate_sparks.c                         .text=8c045abc
+src/effect/init_ribbon.c                          .text=8c045f04
+src/effect/update_ribbon.c                        .text=8c046024
+src/effect/draw_ribbon.c                          .text=8c0465f8
+src/effect/player_trails.c                        .text=8c0466c0
+src/effect/player_reflection.c                    .text=8c0469ac
+src/draw/probe_reflection.c                       .text=8c046c58
+src/draw/init_reflection_command.c                .text=8c046cb4
+src/effect/reflection_command.c                   .text=8c046d14
+src/effect/wake.c                                 .text=8c046d80
+src/effect/player_spray.c                         .text=8c047394
+src/effect/update_skate_tracks.c                  .text=8c047728
+src/effect/draw_skate_tracks.c                    .text=8c047c48
+src/effect/init_fading_track.c                    .text=8c047da0
+src/effect/fading_track.c                         .text=8c047e64
+src/effect/point_spray.c                          .text=8c048014
+src/stages/benten/init.c                          .text=8c048188 .bss=8c2c5580
+src/stages/benten/draw.c                          .text=8c048564
+src/stages/benten/tasks.c                         .text=8c048ae8
+src/stages/benten/spawn.c                         .text=8c048e50
+src/stages/benten/cells.c                         .text=8c0491e4
+src/menu/garage_display.c                         .text=8c04949c .bss=8c2c5590
+src/object/route_marker.c                         .text=8c04980c
+src/object/route_marker_draw.c                    .text=8c049adc
+src/object/route_marker_angle.c                   .text=8c049e44
+src/object/route_marker_commands.c                .text=8c049f28
+src/object/route_marker_position.c                .text=8c04a128 .bss=8c2c559c
+src/stages/knock_prop.c                           .text=8c04a30c
+src/stages/knock_prop_update.c                    .text=8c04a520
+src/stages/knock_prop_draw.c                      .text=8c04a714
+src/editor/create_editor_menu.c                   .text=8c04a93c
+src/editor/editor_input.c                         .text=8c04a980
+src/editor/editor_message.c                       .text=8c04abe0
+src/editor/editor_setup.c                         .text=8c04adc8
+src/editor/editor_menu_update.c                   .text=8c04afac .bss=8c2c55a0
+src/editor/editor_menu.c                          .text=8c04b418
+src/editor/editor_menu_draw.c                     .text=8c04b650
+src/editor/editor_sizes.c                         .text=8c04b750
+src/editor/editor_destroy.c                       .text=8c04b9ac
+src/menu/create_garage_challenge.c                .text=8c04b9b8
+src/menu/garage_challenge.c                       .text=8c04b9fc .bss=8c2c55a8
+src/menu/garage_challenge_update.c                .text=8c04bbf0
+src/menu/garage_challenge_draw.c                  .text=8c04c188
+src/draw/grid_fade_task.c                         .text=8c04c778 .bss=8c2c55f8
+src/stages/kogane/tilt.c                          .text=8c04ce7c
+src/stages/tilt_prop_prepare.c                    .text=8c04d274
+src/stages/kogane/tilt_command.c                  .text=8c04d3bc
+src/stages/kogane/mirror.c                        .text=8c04d420
+src/stages/kogane/mirror_update.c                 .text=8c04d66c
+src/stages/kogane/mirror_draw.c                   .text=8c04d824
+src/object/area_effects_2207.c                    .text=8c04dabc .bss=8c2c6f00
+src/object/emit_effect_2207.c                     .text=8c04db68
+src/object/area_start_2207.c                      .text=8c04dc24
+src/object/start_effect_slot_2207.c               .text=8c04dc3c
+src/object/area_effect_slots_2207.c               .text=8c04dd5c
+src/object/area_pickup_2207.c                     .text=8c04de68
+src/graffiti/graffiti_meter.c                     .text=8c04e340
+src/graffiti/graffiti_meter_draw.c                .text=8c04e580
+src/graffiti/graffiti.c                           .text=8c04e968 .bss=8c2c4af8
+src/hud/spray_meter_pickup.c                      .text=8c04ea10
+src/camera/camera_parent_start.c                  .text=8c04ef14
+src/camera/create_camera_parent.c                 .text=8c04f200
+src/camera/camera_parent_state.c                  .text=8c04f25c
+src/camera/camera_parent_update.c                 .text=8c04f2f0 .bss=8c2c6f28
+src/camera/camera_parent_finish.c                 .text=8c04f984
+src/camera/camera_parent_load.c                   .text=8c04f9a4 .bss=8c2c6f2c
+src/event/script_task.c                           .text=8c04fb90
+src/camera/camera_parent.c                        .text=8c04fba8
+src/effect/effect_motion.c                        .text=8c04fbb4
+src/hud/hud_digits.c                              .text=8c04fd50
+src/hud/hud_timer.c                               .text=8c0503dc
+src/effect/stage2_particles.c                     .text=8c0507b4
+src/stages/kogane/displays.c                      .text=8c050de8 .bss=8c2c4998
+src/event/demo_sequence.c                         .text=8c05148c
+src/event/demo_script.c                           .text=8c0514d0 .data=8c183dec
+src/event/demo_update.c                           .text=8c0515a4 .bss=8c2c6f30
+src/event/demo_prompt.c                           .text=8c051afc
+src/event/demo_bind.c                             .text=8c051c7c
+src/event/demo_playback.c                         .text=8c051cb8
+src/event/demo_choose.c                           .text=8c051d40
+src/event/demo.c                                  .text=8c0520fc
+src/player/player_body.c                          .text=8c0521a0
+src/player/update_player_points.c                 .text=8c0521c4
+src/player/player_hit_check.c                     .text=8c052388
+src/player/player_contact_dispatch.c              .text=8c052918
+src/player/player_tilted_collision.c              .text=8c052b98
+src/player/player_scaled_collision.c              .text=8c052ca0
+src/player/player_follow.c                        .text=8c052dbc
+src/player/player_contact.c                       .text=8c0530c0
+src/player/player_impulse.c                       .text=8c0530e0
+src/player/player_resolve_push.c                  .text=8c0531bc
+src/player/register_player_ground.c               .text=8c0534c4
+src/player/register_player_air.c                  .text=8c053a5c
+src/player/register_player_grind.c                .text=8c053db8
+src/player/register_player_wall.c                 .text=8c0541bc
+src/player/register_player_air_alt.c              .text=8c0544b4
+src/player/register_player_ground_probes.c        .text=8c054844
+src/player/player_contact_tests.c                 .text=8c054a68
+src/player/player_contact_response.c              .text=8c055484
+src/player/player_contact_hits.c                  .text=8c055dec
+src/player/player_secondary.c                     .text=8c056174
+src/player/player_edge.c                          .text=8c0569d8
+src/player/player_slope.c                         .text=8c056d20
+src/player/player_surface.c                       .text=8c056dc4
+src/player/player_apply_impulse.c                 .text=8c056fc8
+src/player/player_push.c                          .text=8c05715c
+src/player/register_player_ground_probe.c         .text=8c0573b8
+src/menu/logo_sequence.c                          .text=8c057444
+src/stages/bounce_prop.c                          .text=8c057698
+src/stages/bounce_prop_prepare.c                  .text=8c057e04
+src/stages/bounce_command.c                       .text=8c057ff4
+src/stages/shibuya/turn_prop.c                    .text=8c05804c
+src/stages/shibuya/turn_update.c                  .text=8c058218
+src/stages/shibuya/turn_draw.c                    .text=8c0583dc
+src/stages/kogane/hit_prop.c                      .text=8c0585ec
+src/stages/create_flying_prop.c                   .text=8c058b60
+src/stages/flying_prop.c                          .text=8c058ba0
+src/stages/flying_prop_update.c                   .text=8c058d28
+src/stages/flying_prop_draw.c                     .text=8c058f78
+src/stages/prepare_flying_prop.c                  .text=8c058ff0
+src/stages/scaled_bounce.c                        .text=8c059130
+src/stages/update_scaled_bounce.c                 .text=8c059360
+src/stages/scaled_bounce_draw.c                   .text=8c059570
+src/stages/event_lifecycle.c                      .text=8c059758
+src/stages/event_cleanup.c                        .text=8c059af8
+src/stages/event_dispatch.c                       .text=8c059c18 .bss=8c2c6f38
+src/stages/event_enemies.c                        .text=8c05a0e4
+src/stages/event_slots.c                          .text=8c05a4d8
+src/stages/event_crossings.c                      .text=8c05a638 .bss=8c2c6f40
+src/stages/kogane/swing.c                         .text=8c05a7d8
+src/stages/swing_prop_update.c                    .text=8c05aa2c
+src/stages/kogane/swing_draw.c                    .text=8c05ac18
+src/player/player_effects.c                       .text=8c05aeb0
+src/stages/benten/props.c                         .text=8c05aec8
+src/stages/benten/prepare_prop.c                  .text=8c05b248
+src/player/player_tricks.c                        .text=8c05b37c
+src/player/player_combo.c                         .text=8c05b4f4
+src/hud/award_trick.c                             .text=8c05b69c
+src/hud/trick_score.c                             .text=8c05b890
+src/hud/trick_draw.c                              .text=8c05b9c4
+src/hud/trick_end.c                               .text=8c05ba50
+src/hud/trick_start.c                             .text=8c05ba68
+src/hud/trick_name.c                              .text=8c05bbec
+src/hud/trick_count.c                             .text=8c05bd08
+src/event/attract.c                               .text=8c05bea8 .data=8c1843f0
+src/effect/stage_effects.c                        .text=8c05c090 .data=8c184e48
+src/archives/dispatch.c                           .text=8c05c120
+src/stages/key_prop.c                             .text=8c05c488
+src/stages/animated_prop.c                        .text=8c05c918
+src/stages/animated_prop_update.c                 .text=8c05cd58
+src/stages/animated_prop_draw.c                   .text=8c05ce64
+src/player/player_voice_choice.c                  .text=8c05d118
+src/player/player_voice.c                         .text=8c05d1d0
+src/player/player_sound_init.c                    .text=8c05d77c
+src/player/player_sound_update.c                  .text=8c05d890
+src/stages/target_events.c                        .text=8c05da00 .bss=8c2c6f60
+src/stages/area_thresholds.c                      .text=8c05db4c .bss=8c2c6f68
+src/stages/trick_events.c                         .text=8c05dcec .bss=8c2c6fa8
+src/task/attract_switch0.c                        .text=8c05ddc4 .bss=8c2c6fb8
+src/task/attract_check0.c                         .text=8c05df58
+src/task/attract_switch1.c                        .text=8c05df78
+src/task/attract_check1.c                         .text=8c05e080
+src/task/attract_areas.c                          .text=8c05e0c8 .data=8c1b53b0 .bss=8c2c6fc0
+src/editor/create_editor.c                        .text=8c05e5c8
+src/editor/editor_start.c                         .text=8c05e60c
+src/editor/editor_modes.c                         .text=8c05ea60
+src/editor/editor_update.c                        .text=8c05eca4
+src/editor/editor_keyboard.c                      .text=8c05ef04
+src/editor/editor_blend_update.c                  .text=8c05fa8c
+src/editor/editor_adjust.c                        .text=8c0602e8
+src/editor/editor_preview.c                       .text=8c060a94
+src/editor/editor_controls.c                      .text=8c060b3c
+src/editor/editor_prompt.c                        .text=8c061ecc
+src/editor/editor_draw.c                          .text=8c06212c
+src/editor/editor_keyboard_draw.c                 .text=8c0621d4
+src/editor/editor_blend_draw.c                    .text=8c062750
+src/editor/editor_tools_draw.c                    .text=8c063004
+src/editor/editor_letter_draw.c                   .text=8c063fa8
+src/editor/editor_views_draw.c                    .text=8c064a44
+src/editor/editor_confirm_draw.c                  .text=8c064c64
+src/editor/editor_exit_draw.c                     .text=8c0650cc
+src/editor/editor_letters.c                       .text=8c065888
+src/editor/editor_transform.c                     .text=8c065c44
+src/editor/create_brush.c                         .text=8c065f70
+src/editor/brush_update.c                         .text=8c065fb4
+src/editor/brush_input.c                          .text=8c0664d4
+src/editor/brush_draw.c                           .text=8c0670fc
+src/editor/editor_draw_brush.c                    .text=8c067264
+src/editor/brush_palette.c                        .text=8c068124
+src/editor/editor_brush_exit.c                    .text=8c068cf4
+src/editor/brush_layers.c                         .text=8c069370
+src/stages/event_enemy_flag1.c                    .text=8c069760 .bss=8c2c7010
+src/stages/event_enemy_flag2.c                    .text=8c069898 .bss=8c2c7018
+src/stages/event_result.c                         .text=8c0699d0 .bss=8c2c7020
+src/stages/event_callback.c                       .text=8c069aac .bss=8c2c7028
+src/stages/one_way_prop.c                         .text=8c069d9c
+src/stages/one_way_prop_update.c                  .text=8c06a018
+src/stages/one_way_prop_draw.c                    .text=8c06a1a0
+src/stages/two_way_prop.c                         .text=8c06a454
+src/stages/two_way_prop_update.c                  .text=8c06a6d8
+src/stages/two_way_prop_draw.c                    .text=8c06a880
+src/stages/one_way_group_prop.c                   .text=8c06ab60
+src/stages/one_way_group_prop_update.c            .text=8c06add4
+src/stages/one_way_group_prop_draw.c              .text=8c06af5c
+src/stages/event_replay.c                         .text=8c06b204
+src/stages/spawn_task.c                           .text=8c06b218
+src/stages/spawn_update.c                         .text=8c06b5bc
+src/stages/spawn_draw.c                           .text=8c06bb20
+src/stages/spawn_prepare.c                        .text=8c06bca0
+src/stages/spawn_command.c                        .text=8c06be14
+src/stages/event_failure.c                        .text=8c06be90
+src/player/player_resume.c                        .text=8c06bf04
+src/player/player_ground.c                        .text=8c06c248
+src/player/player_resume_init.c                   .text=8c06cefc
+src/player/player_resume_move.c                   .text=8c06d0cc
+src/player/player_defeat.c                        .text=8c06d7e4
+src/enemy/enemy_region.c                          .text=8c06db1c
+src/sound/effects/effect_ids.c                    .text=8c06dbb0 .bss=8c2c7030
+src/motion/aim.c                                  .text=8c06dc4c
+src/motion/enemy_view.c                           .text=8c06ddbc
+src/motion/enemy_reaction.c                       .text=8c06e028
+src/collision/refresh_body.c                      .text=8c06e4d0
+src/enemy/enemy_path.c                            .text=8c06e4f4
+src/enemy/enemy_route.c                           .text=8c06e720 .data=8c1b6380 .bss=8c2c7230
+src/enemy/enemy_path_tests.c                      .text=8c06eb18
+src/enemy/enemy_patrol.c                          .text=8c06f3d0 .data=8c1b638c
+src/enemy/enemy_start.c                           .text=8c06f724 .bss=8c2c74f0
+src/enemy/enemy_requests.c                        .text=8c06f830
+src/enemy/enemy_banks.c                           .text=8c06fb50
+src/enemy/enemy_tracking.c                        .text=8c070190 .bss=8c2c7234
+src/enemy/enemy_loader.c                          .text=8c0703dc
+src/enemy/enemy_group.c                           .text=8c07061c
+src/enemy/enemy_group_update.c                    .text=8c070654
+src/enemy/enemy_placement.c                       .text=8c070b18
+src/enemy/enemy_slots.c                           .text=8c0711cc
+src/enemy/enemy_controller.c                      .text=8c07133c
+src/enemy/squad/enemy_squad.c                     .text=8c071408
+src/enemy/squad/enemy_squad_path.c                .text=8c072140
+src/enemy/squad/enemy_squad_flags.c               .text=8c072818
+src/enemy/squad/move_enemy_squad.c                .text=8c072a3c
+src/enemy/squad/enemy_squad_speed.c               .text=8c072af8
+src/enemy/enemy_unit.c                            .text=8c072c9c
+src/enemy/squad/enemy_squad_attack.c              .text=8c07354c
+src/enemy/enemy_attack_cycles.c                   .text=8c073bc0
+src/enemy/squad/member_ground.c                   .text=8c0748f4
+src/enemy/squad/register_member_collision.c       .text=8c074bc4
+src/enemy/squad/enemy_member_target.c             .text=8c075130
+src/enemy/squad/enemy_member_motion.c             .text=8c075528
+src/enemy/squad/member_probes.c                   .text=8c075a98
+src/enemy/police/police.c                         .text=8c076164
+src/enemy/squad/animate_enemy_member.c            .text=8c076730
+src/enemy/squad/enemy_member_tilt.c               .text=8c07689c
+src/enemy/squad/enemy_member_motions.c            .text=8c076964
+src/enemy/police/update.c                         .text=8c077738
+src/enemy/squad/member_actions.c                  .text=8c077c44
+src/enemy/squad/squad_jump_start.c                .text=8c077edc
+src/enemy/squad/squad_jump_air.c                  .text=8c077f4c
+src/enemy/squad/member_recovery.c                 .text=8c078010
+src/enemy/squad/member_grab.c                     .text=8c0787a0
+src/enemy/squad/member_hits.c                     .text=8c078aac
+src/enemy/squad/member_obstacle.c                 .text=8c07923c
+src/enemy/squad/register_member_action_segment.c  .text=8c0793b0
+src/enemy/squad/riot_police_member.c              .text=8c07946c
+src/enemy/squad/riot_police_member_wide.c         .text=8c079af4
+src/enemy/squad/riot_police_member_motion.c       .text=8c079ff0
+src/enemy/squad/member_effect.c                   .text=8c07a4d0
+src/enemy/squad/member_effect_arc.c               .text=8c07a8c4
+src/enemy/squad/member_effect_states.c            .text=8c07a9a0
+src/enemy/squad/register_member_effect.c          .text=8c07af38
+src/enemy/squad/killer_member.c                   .text=8c07af8c
+src/enemy/squad/bomb_member_motion.c              .text=8c07b534
+src/enemy/squad/bomb_member.c                     .text=8c07b684
+src/enemy/squad/bomb_member_update.c              .text=8c07bc60
+src/enemy/squad/bomb_member_draw.c                .text=8c07bee8
+src/enemy/squad/bomb_member_actions.c             .text=8c07c0b8
+src/enemy/squad/bomb_member_airborne.c            .text=8c07c24c
+src/enemy/squad/bomb_member_finish.c              .text=8c07c39c
+src/enemy/squad/parachutist_member.c              .text=8c07c440
+src/enemy/squad/parachutist_member_actions.c      .text=8c07c9dc
+src/enemy/squad/member_target.c                   .text=8c07ccb4
+src/enemy/squad/parachutist_member_motion.c       .text=8c07cf9c
+src/enemy/squad/parachutist_member_part.c         .text=8c07d2a8
+src/enemy/fire_squad/pitch.c                      .text=8c07d66c
+src/enemy/fire_squad/yaw.c                        .text=8c07d730
+src/enemy/fire_squad/windup.c                     .text=8c07d818
+src/enemy/fire_squad/trail_motion.c               .text=8c07d890
+src/enemy/fire_squad/finish.c                     .text=8c07d95c
+src/enemy/fire_squad/setup.c                      .text=8c07da6c
+src/enemy/fire_squad/joints.c                     .text=8c07e084
+src/enemy/fire_squad/target.c                     .text=8c07e180
+src/enemy/fire_squad/actions.c                    .text=8c07e1f4
+src/enemy/fire_squad/target_action.c              .text=8c07e5dc
+src/enemy/fire_squad/recover.c                    .text=8c07e780
+src/enemy/fire_squad/trail.c                      .text=8c07e8e4
+src/enemy/fire_squad/trail_draw.c                 .text=8c07eabc
+src/enemy/fire_squad/trail_states.c               .text=8c07ed5c
+src/enemy/fire_squad/trail_update.c               .text=8c07ee98
+src/enemy/squad/register_fire_squad_member_trail.c .text=8c07f22c
+src/enemy/fire_squad/trail_hits.c                 .text=8c07f370
+src/enemy/patrol_car/contact.c                    .text=8c07f4ec
+src/enemy/vehicle/after_driver_patrol_car.c       .text=8c07f708
+src/enemy/patrol_car/driver.c                     .text=8c07f874
+src/enemy/patrol_car/render.c                     .text=8c07fe14
+src/enemy/patrol_car/ground.c                     .text=8c080448
+src/enemy/vehicle/register_vehicle_patrol_car.c   .text=8c080a40
+src/enemy/vehicle/register_rear_contacts_patrol_car.c .text=8c080d00
+src/enemy/patrol_car/dispatch.c                   .text=8c080e6c
+src/enemy/patrol_car/actions.c                    .text=8c080ed4
+src/enemy/patrol_car/hits.c                       .text=8c08147c
+src/enemy/vehicle/update_vehicle_patrol_car.c     .text=8c0816b0
+src/enemy/patrol_car/states.c                     .text=8c08186c
+src/enemy/police_bike/contact.c                   .text=8c082f10
+src/enemy/vehicle/after_driver_police_bike.c      .text=8c083114
+src/enemy/police_bike/driver.c                    .text=8c083280
+src/enemy/police_bike/render.c                    .text=8c083754
+src/enemy/police_bike/ground.c                    .text=8c083bc0
+src/enemy/vehicle/register_vehicle_police_bike.c  .text=8c083ef0
+src/enemy/police_bike/dispatch.c                  .text=8c0840ac
+src/enemy/police_bike/actions.c                   .text=8c0841bc
+src/enemy/police_bike/recovery.c                  .text=8c084490
+src/enemy/police_bike/hits.c                      .text=8c08467c
+src/enemy/vehicle/update_vehicle_police_bike.c    .text=8c0848c0
+src/enemy/police_bike/states.c                    .text=8c084a80
+src/enemy/onishima/onishima.c                     .text=8c085b34
+src/enemy/onishima/update.c                       .text=8c085dfc
+src/enemy/onishima/states.c                       .text=8c086298
+src/enemy/onishima/fire.c                         .text=8c086a30
+src/enemy/onishima/recovery.c                     .text=8c086dec
+src/enemy/onishima/path.c                         .text=8c0877fc
+src/enemy/onishima/ground.c                       .text=8c087c24
+src/enemy/onishima/register_onishima_collision.c  .text=8c087e50
+src/enemy/onishima/hits.c                         .text=8c08806c
+src/enemy/onishima/animate_onishima.c             .text=8c088590
+src/enemy/onishima/tilt.c                         .text=8c088704
+src/enemy/onishima/motions.c                      .text=8c0887c0
+src/enemy/enemy_shared_effect.c                   .text=8c089468
+src/enemy/probe_enemy_effect_ground.c             .text=8c089794
+src/enemy/enemy_effect_placement.c                .text=8c0898d4
+src/enemy/enemy_shared_effect_aim.c               .text=8c089978
+src/enemy/enemy_effect_states.c                   .text=8c089a20
+src/enemy/register_enemy_effect_body.c            .text=8c089b94
+src/enemy/pedestrians/npc_spawn.c                 .text=8c089c10
+src/enemy/pedestrians/npc_group.c                 .text=8c089d90 .bss=8c2c7860
+src/enemy/pedestrians/npc_init.c                  .text=8c089e5c .bss=8c2c7830
+src/enemy/pedestrians/npc_draw.c                  .text=8c08a3a0
+src/enemy/pedestrians/npc_states.c                .text=8c08aa70
+src/enemy/pedestrians/probe_npc_ground.c          .text=8c08b26c
+src/enemy/pedestrians/npc_waypoints.c             .text=8c08b328
+src/menu/player_selection.c                       .text=8c08b910
+src/event/script_sync.c                           .text=8c08ba84
+src/enemy/guard/enemy_guard.c                     .text=8c08bc34
+src/enemy/guard/enemy_guard_path.c                .text=8c08c4d4
+src/enemy/guard/enemy_guard_flags.c               .text=8c08c8e8
+src/enemy/squad/move_guard.c                      .text=8c08cb04
+src/enemy/guard/enemy_guard_speed.c               .text=8c08cbc0
+src/enemy/karate/walk.c                           .text=8c08ccb0
+src/enemy/karate/motions.c                        .text=8c08cf48
+src/enemy/karate/karate.c                         .text=8c08d254
+src/enemy/guard/register_guard_collision.c        .text=8c08d7c8
+src/enemy/karate/render.c                         .text=8c08d8c4
+src/enemy/karate/actions.c                        .text=8c08db20
+src/stages/create_blinking_prop.c                 .text=8c08dbc8
+src/stages/blinking_prop.c                        .text=8c08dc28
+src/stages/update_blinking_prop.c                 .text=8c08dd30
+src/stages/blinking_prop_draw.c                   .text=8c08df54
+src/stages/benten/motion.c                        .text=8c08dffc
+src/stages/benten/update_motion.c                 .text=8c08e35c
+src/stages/benten/motion_draw.c                   .text=8c08e560
+src/player/player_triggers.c                      .text=8c08e7dc
+src/editor/create_editor_save.c                   .text=8c08eb94
+src/editor/editor_save.c                          .text=8c08ebd8
+src/editor/editor_encode.c                        .text=8c08ee78
+src/editor/editor_store.c                         .text=8c08f158
+src/editor/editor_save_draw.c                     .text=8c08f200
+src/editor/editor_save_destroy.c                  .text=8c08f668
+src/menu/create_records_menu.c                    .text=8c08f66c
+src/menu/records_menu.c                           .text=8c08f6b0 .bss=8c2c78b0
+src/menu/records_draw.c                           .text=8c08fab0
+src/menu/records_text.c                           .text=8c090024
+src/menu/record_scores.c                          .text=8c090070
+src/menu/records_icon.c                           .text=8c090900
+src/menu/options_menu.c                           .text=8c090984 .bss=8c2c78c0
+src/stages/prop_anchor.c                          .text=8c091268
+src/stages/update_reactive_prop.c                 .text=8c0918ec
+src/stages/reactive_prop_draw.c                   .text=8c0921e0
+src/stages/prepare_reactive_prop.c                .text=8c0922cc
+src/stages/reactive_prop_command.c                .text=8c0923b4
+src/enemy/vehicle/vehicle_group.c                 .text=8c092464
+src/enemy/vehicle/vehicle_init.c                  .text=8c092ac0
+src/enemy/vehicle/animate_vehicle.c               .text=8c092dec
+src/enemy/vehicle/vehicle_motion.c                .text=8c092ee8
+src/enemy/vehicle/vehicle_update.c                .text=8c0930b4
+src/enemy/vehicle/vehicle_part.c                  .text=8c093488
+src/enemy/vehicle/vehicle_actions.c               .text=8c0939a4
+src/enemy/vehicle/vehicle_target.c                .text=8c093b50
+src/enemy/vehicle/vehicle_states.c                .text=8c093dec
+src/enemy/squad/pack_tilt.c                       .text=8c0941a8
+src/enemy/squad/pack_transition.c                 .text=8c094258
+src/enemy/squad/pack_motions.c                    .text=8c09451c
+src/enemy/squad/pack_action_transition.c          .text=8c094758
+src/enemy/squad/pack_action_motions.c             .text=8c094830
+src/enemy/squad/pack.c                            .text=8c09494c
+src/enemy/squad/pack_start.c                      .text=8c094f74
+src/enemy/squad/pack_wait.c                       .text=8c09513c
+src/enemy/squad/pack_member_airborne.c            .text=8c0951b8
+src/enemy/squad/pack_actions.c                    .text=8c09526c
+src/task/prepare_transition.c                     .text=8c0955fc
+src/task/texture_transition.c                     .text=8c0959a4 .data=8c1bbc70 .bss=8c2c7934
+src/stages/benten/create_billboard.c              .text=8c095cc8
+src/stages/benten/billboard.c                     .text=8c095d28
+src/stages/benten/breakable.c                     .text=8c095f68
+src/stages/benten/update_breakable.c              .text=8c09617c
+src/stages/benten/breakable_draw.c                .text=8c096320
+src/enemy/enemy_action_sound.c                    .text=8c0963fc
+src/enemy/enemy_sound.c                           .text=8c09643c
+src/enemy/enemy_object_sound.c                    .text=8c0964cc
+src/event/script_enemy_sound.c                    .text=8c096518
+src/stages/benten/attract.c                       .text=8c096598
+src/task/attract_check2.c                         .text=8c0965f8
+src/object/prop_effect.c                          .text=8c096654
+src/object/prop_items.c                           .text=8c096ae8
+src/object/update_prop_item.c                     .text=8c096dd8
+src/object/prop_item_draw.c                       .text=8c09709c
+src/enemy/squad/squad_group.c                     .text=8c0972bc
+src/enemy/squad/squad_start.c                     .text=8c0974a8
+src/enemy/squad/squad_route.c                     .text=8c097818
+src/enemy/squad/squad_turnaround.c                .text=8c097994
+src/enemy/squad/squad_signal.c                    .text=8c097cd8
+src/enemy/squad/squad_target.c                    .text=8c097dd8
+src/enemy/squad/squad_leave.c                     .text=8c098174
+src/enemy/squad/squad_steer.c                     .text=8c098328
+src/enemy/squad/squad_braking.c                   .text=8c098568
+src/enemy/squad/squad_direction.c                 .text=8c098638
+src/enemy/squad/squad_select.c                    .text=8c098814
+src/enemy/squad/squad_mode.c                      .text=8c098ba8
+src/enemy/squad/squad_player.c                    .text=8c098c18
+src/enemy/squad/squad_ground.c                    .text=8c098d44
+src/enemy/squad/check_squad_ground.c              .text=8c098e90
+src/enemy/squad/animate_squad_member.c            .text=8c098f14
+src/enemy/squad/squad_animations.c                .text=8c099118
+src/enemy/squad/squad_setup.c                     .text=8c099a2c
+src/enemy/squad/squad_rebase.c                    .text=8c099bd4
+src/enemy/squad/squad_sound.c                     .text=8c099cb8
+src/enemy/squad/squad_member.c                    .text=8c099d54
+src/enemy/squad/squad_update.c                    .text=8c099f50
+src/enemy/squad/squad_draw.c                      .text=8c09a14c
+src/enemy/squad/squad_states.c                    .text=8c09a314
+src/enemy/squad/squad_step.c                      .text=8c09a8d8
+src/enemy/squad/register_squad_member.c           .text=8c09a9ac
+src/enemy/squad/squad_move.c                      .text=8c09aa3c
+src/enemy/squad/squad_turn.c                      .text=8c09ac80
+src/enemy/squad/advance_member_action.c           .text=8c09adb8
+src/hud/font3d_texture.c                          .text=8c09b05c
+src/hud/font3d_task.c                             .text=8c09b18c
+src/stages/event_lists.c                          .text=8c09b4c0 .bss=8c2c7968
+src/stages/kogane/impact.c                        .text=8c09b5f8
+src/stages/kogane/impact_update.c                 .text=8c09b80c
+src/stages/kogane/impact_draw.c                   .text=8c09b9ec
+src/enemy/beam/animate_beam_task.c                .text=8c09bc0c
+src/enemy/beam/beam_animations.c                  .text=8c09bd3c
+src/enemy/beam/beam_setup.c                       .text=8c09c128
+src/enemy/beam/beam_task.c                        .text=8c09c3c8
+src/enemy/beam/beam_states.c                      .text=8c09c704
+src/enemy/beam/enemy_beam_track.c                 .text=8c09c8c4
+src/enemy/beam/enemy_beam_fire.c                  .text=8c09cad4
+src/enemy/beam/beam_response.c                    .text=8c09cbac
+src/enemy/beam/register_beam_task.c               .text=8c09cd94
+src/enemy/beam/beam_ground.c                      .text=8c09cea0
+src/enemy/beam/beam_segment.c                     .text=8c09d280
+src/enemy/beam/update_beam_segment.c              .text=8c09d518
+src/enemy/beam/beam_aim.c                         .text=8c09d5e8
+src/event/demo_player.c                           .text=8c09d6c8 .bss=8c2c7990
+src/event/demo_lights.c                           .text=8c09d980
+src/event/demo_items.c                            .text=8c09db80
+src/event/demo_item.c                             .text=8c09dbf0
+src/event/demo_camera.c                           .text=8c09de18
+src/graffiti/graffiti_menu_task.c                 .text=8c09e534
+src/menu/graffiti_selection.c                     .text=8c09e6f0
+src/graffiti/graffiti_entry.c                     .text=8c09e970 .bss=8c2c7998
+src/graffiti/graffiti_load.c                      .text=8c09ef60
+src/graffiti/graffiti_refresh.c                   .text=8c09f090
+src/graffiti/graffiti_draw.c                      .text=8c09f35c
+src/graffiti/graffiti_text.c                      .text=8c0a0080
+src/object/area.c                                 .text=8c0a01b8
+src/object/mission_set.c                          .text=8c0a0710 .bss=8c2c79a0
+src/enemy/tank/part.c                             .text=8c0a0800
+src/enemy/tank/part_aim.c                         .text=8c0a0d00
+src/enemy/tank/part_fire.c                        .text=8c0a0ee4
+src/enemy/tank/part_actions.c                     .text=8c0a10ac
+src/enemy/tank/animate_tank.c                     .text=8c0a1234
+src/enemy/tank/tilt.c                             .text=8c0a1444
+src/enemy/tank/motions.c                          .text=8c0a14ac
+src/enemy/tank/setup.c                            .text=8c0a1ba4
+src/enemy/tank/init.c                             .text=8c0a1f3c
+src/enemy/tank/render.c                           .text=8c0a228c
+src/enemy/tank/actions.c                          .text=8c0a2e38
+src/enemy/tank/contacts.c                         .text=8c0a33f0
+src/enemy/tank/check_tank_contacts.c              .text=8c0a383c
+src/enemy/tank/move.c                             .text=8c0a3a08
+src/enemy/tank/target.c                           .text=8c0a3df8
+src/enemy/tank/alternate.c                        .text=8c0a3fe0
+src/enemy/tank/group.c                            .text=8c0a4014
+src/enemy/tank/states.c                           .text=8c0a41f4
+src/enemy/tank/route.c                            .text=8c0a46b8
+src/enemy/tank/direction.c                        .text=8c0a498c
+src/enemy/tank/waypoint.c                         .text=8c0a4b30
+src/enemy/tank/ground.c                           .text=8c0a4c2c
+src/enemy/tank/check_tank_ground.c                .text=8c0a4de0
+src/enemy/tank/forward.c                          .text=8c0a4eac
+src/enemy/tank/effect.c                           .text=8c0a4f28
+src/enemy/tank/flight.c                           .text=8c0a5138
+src/enemy/tank/impact.c                           .text=8c0a51e0
+src/enemy/tank/effect_register.c                  .text=8c0a525c
+src/stages/kogane/texture_prop.c                  .text=8c0a5288
+src/enemy/helicopter/update_helicopter_motion.c   .text=8c0a5700
+src/enemy/helicopter/motions.c                    .text=8c0a58c0
+src/enemy/helicopter/setup.c                      .text=8c0a5f30
+src/enemy/helicopter/draw.c                       .text=8c0a65f0
+src/enemy/helicopter/start.c                      .text=8c0a7340
+src/enemy/helicopter/actions.c                    .text=8c0a7528
+src/enemy/helicopter/fire.c                       .text=8c0a8208
+src/enemy/helicopter/extra.c                      .text=8c0a8420
+src/enemy/helicopter/move.c                       .text=8c0a8598
+src/enemy/helicopter/target.c                     .text=8c0a9160
+src/enemy/helicopter/probe_helicopter_ground.c    .text=8c0a9344
+src/enemy/helicopter/probe_helicopter_landing.c   .text=8c0a93e8
+src/enemy/helicopter/contact.c                    .text=8c0a9454
+src/enemy/helicopter/probe_helicopter_ahead.c     .text=8c0a94d0
+src/enemy/helicopter/stop.c                       .text=8c0a95a4
+src/enemy/helicopter/fade.c                       .text=8c0a9894
+src/enemy/helicopter/effect.c                     .text=8c0a9918
+src/enemy/helicopter/effect_flight.c              .text=8c0aa084
+src/enemy/helicopter/trail.c                      .text=8c0aa17c
+src/enemy/helicopter/homing.c                     .text=8c0aa280
+src/enemy/helicopter/effect_register.c            .text=8c0aa5e8
+src/enemy/helicopter/flash.c                      .text=8c0aa624
+src/enemy/helicopter/draw_helicopter_trail.c      .text=8c0aa6c4
+src/stages/event_target_lists.c                   .text=8c0aafa0 .bss=8c2c7a00
+src/stages/event_target_counts.c                  .text=8c0ab040
+src/stages/event_targets.c                        .text=8c0ab17c
+src/enemy/enemy_prop.c                            .text=8c0ab1a4
+src/enemy/vehicle/update_vehicle_sedan.c          .text=8c0ab5e0
+src/enemy/sedan/states.c                          .text=8c0ab7a0
+src/enemy/sedan/contact.c                         .text=8c0ace40
+src/enemy/vehicle/after_driver_sedan.c            .text=8c0ad080
+src/enemy/sedan/driver.c                          .text=8c0ad1ec
+src/enemy/sedan/render.c                          .text=8c0ad6f8
+src/enemy/sedan/ground.c                          .text=8c0adc50
+src/enemy/vehicle/register_vehicle_sedan.c        .text=8c0ae248
+src/enemy/vehicle/register_rear_contacts_sedan.c  .text=8c0ae508
+src/enemy/sedan/dispatch.c                        .text=8c0ae674
+src/enemy/sedan/actions.c                         .text=8c0ae6dc
+src/enemy/sedan/hits.c                            .text=8c0aebc4
+src/enemy/vehicle/roadblock_motions.c             .text=8c0aede0
+src/enemy/vehicle/killer_vehicle.c                .text=8c0af1fc
+src/enemy/squad/killer_motions.c                  .text=8c0af698
+src/enemy/vehicle/parachutist_vehicle.c           .text=8c0af8cc
+src/enemy/vehicle/riot_police_vehicle.c           .text=8c0afd9c
+src/enemy/squad/riot_police_actions.c             .text=8c0b02a0
+src/enemy/enemy_chain.c                           .text=8c0b0434
+src/vmu/lcd.c                                     .text=8c0b0764 .data=8c1cbdd0
+src/vmu/vibration.c                               .text=8c0b09c4 .data=8c1cbe50
+src/archives/directory.c                          .text=8c0b0c74 .data=8c1ce3b0
+src/sound/effects/create_effects.c                .text=8c0b0cb4
+src/sound/sound.c                                 .text=8c0b0cf8
+src/sound/effects/effects_task.c                  .text=8c0b0e28
+src/sound/effects/listener.c                      .text=8c0b0ecc
+src/sound/effects/effects_state.c                 .text=8c0b1150
+src/sound/sound_state.c                           .text=8c0b11fc
+src/draw/sprites.c                                .text=8c0b1234
+src/draw/sprite_prepare.c                         .text=8c0b1324
+src/draw/sprite_quad.c                            .text=8c0b14d8
+src/draw/sprite_transform.c                       .text=8c0b1888
+src/sound/resources.c                             .text=8c0b1998 .data=8c1ce3c0 .bss=8c2ce8e8
+src/sound/resource_files.c                        .text=8c0b1b78 .bss=8c2c7a58
+src/sound/music/stream_open.c                     .text=8c0b1d74
+src/sound/audio_ports.c                           .text=8c0b1e54
+src/sound/music/stream_close.c                    .text=8c0b1f1c
+src/sound/audio_close.c                           .text=8c0b1f78
+src/sound/resource_errors.c                       .text=8c0b2040
+src/sound/sound_mode.c                            .text=8c0b20b4
+src/sound/effects/effects.c                       .text=8c0b2238
+src/sound/effects/assign_port.c                   .text=8c0b23e8 .data=8c1ce3e8
+src/sound/effects/effect_stop.c                   .text=8c0b291c
+src/sound/music/stream_state.c                    .text=8c0b29dc
+src/sound/sound_transfer.c                        .text=8c0b2ab0
+src/sound/music/stream_start.c                    .text=8c0b2ae0
+src/sound/music/stream_port.c                     .text=8c0b2bc4
+src/sound/sound_preset.c                          .text=8c0b2c44 .data=8c1ce3fc .bss=8c2cc8b0
+src/sound/sound_transition.c                      .text=8c0b2d00 .data=8c1ce550
+src/sound/music/stream_wait.c                     .text=8c0b2dd4
+src/task/clear.c                                  .text=8c0b2dec
+src/task/pool.c                                   .text=8c0b2e24 .bss=8c2eb990
+src/task/math.c                                   .text=8c0b2f50
+src/input/input.c                                 .text=8c0b307c .data=8c1ce560 .bss=8c2eb9a0
+src/task/init.c                                   .text=8c0b319c .bss=8c2eb674
+src/task/tick.c                                   .text=8c0b3308
+src/task/update.c                                 .text=8c0b35d4
+src/task/frame.c                                  .text=8c0b37c0
+src/task/draw.c                                   .text=8c0b3904 .bss=8c2f7b40
+src/task/commands.c                               .text=8c0b3bf4 .bss=8c2f7b44
+src/task/defaults.c                               .text=8c0b3ca8
+src/task/create.c                                 .text=8c0b3d18
+src/task/queue.c                                  .text=8c0b3e84
+src/task/list.c                                   .text=8c0b3fe4 .bss=8c2e65fc
+src/task/teardown.c                               .text=8c0b4174 .bss=8c2e5564
+src/task/default_lights.c                         .text=8c0b424c .data=8c1ce5d0 .bss=8c2eb62c
+src/collision/init.c                              .text=8c0b431c
+src/collision/dispatch.c                          .text=8c0b44d4 .bss=8c2f7b48
+src/collision/tree_segment.c                      .text=8c0b46e4
+src/collision/segment_grid.c                      .text=8c0b4944
+src/collision/segment_strip.c                     .text=8c0b4b7c
+src/collision/segment_triangle.c                  .text=8c0b4e94
+src/collision/tree_sphere.c                       .text=8c0b50a4
+src/collision/sphere_grid.c                       .text=8c0b5280
+src/collision/sphere_strip.c                      .text=8c0b5484
+src/collision/sphere_triangle.c                   .text=8c0b567c
+src/collision/tree_capsule.c                      .text=8c0b5984
+src/collision/capsule_grid.c                      .text=8c0b5b64
+src/collision/capsule_strip.c                     .text=8c0b5d68
+src/collision/capsule_triangle.c                  .text=8c0b5f60
+src/collision/displacement.c                      .text=8c0b6400
+src/collision/rotation.c                          .text=8c0b659c
+src/collision/segment_sphere.c                    .text=8c0b6624
+src/collision/add_hits.c                          .text=8c0b6724
+src/collision/test_pair.c                         .text=8c0b6838
+src/collision/record_pair.c                       .text=8c0b6ac0
+src/collision/register.c                          .text=8c0b6d14
+src/collision/model.c                             .text=8c0b6ff8
+src/collision/group_update.c                      .text=8c0b7238 .bss=8c2f8498
+src/collision/transform.c                         .text=8c0b736c .data=8c1ce5e0
+src/collision/moving_bounds.c                     .text=8c0b749c
+src/collision/body_model.c                        .text=8c0b7604
+src/collision/body_update.c                       .text=8c0b77cc
+src/collision/body_transform.c                    .text=8c0b78d0 .data=8c1ce5ec
+src/collision/attachments.c                       .text=8c0b7a94
+src/collision/intersections.c                     .text=8c0b7bb0
+src/collision/triangle.c                          .text=8c0b8000
+src/collision/segment.c                           .text=8c0b81fc .bss=8c2f7b4c
+src/collision/sphere.c                            .text=8c0b843c .bss=8c2f7c1c
+src/collision/capsule.c                           .text=8c0b8618 .bss=8c2f7cec
+src/collision/nodes.c                             .text=8c0b8878 .bss=8c2f7dbc
+src/collision/check_nodes.c                       .text=8c0b88c4
+src/collision/group.c                             .text=8c0b8a50 .bss=8c2f7e8c
+src/collision/check_group.c                       .text=8c0b8b10
+src/collision/pairs.c                             .text=8c0b8c9c .bss=8c2f7f64
+src/collision/check_pair.c                        .text=8c0b8d5c
+src/collision/special.c                           .text=8c0b8e58 .bss=8c2f7f5c
+src/collision/check_special.c                     .text=8c0b8e64
+src/collision/hits.c                              .text=8c0b9004 .bss=8c2f8034
+src/collision/segment_hits.c                      .text=8c0b90c4 .bss=8c2f8104
+src/collision/sphere_hits.c                       .text=8c0b9184 .bss=8c2f81d4
+src/collision/capsule_hits.c                      .text=8c0b9244 .bss=8c2f82a4
+src/collision/pair_hits.c                         .text=8c0b9304 .bss=8c2f8374
+src/motion/draw.c                                 .text=8c0b93c4
+src/motion/joints.c                               .text=8c0b9644
+src/motion/points.c                               .text=8c0b9804
+src/motion/render_points.c                        .text=8c0b9c24
+src/motion/depth.c                                .text=8c0ba044
+src/motion/depth_mesh.c                           .text=8c0ba0f8
+src/motion/depth_draw.c                           .text=8c0ba268
+src/motion/matrices.c                             .text=8c0ba6d8
+src/motion/offset.c                               .text=8c0baad0 .bss=8c2f84a0
+src/motion/offset_mesh.c                          .text=8c0bab08
+src/draw/light.c                                  .text=8c0bac0c .bss=8c2f84ac
+src/motion/shadow.c                               .text=8c0bac28
+src/motion/mesh_rotation.c                        .text=8c0badc4 .bss=8c2f84bc
+src/camera/camera_parameters.c                    .text=8c0badd0 .data=8c1ce6f0
+src/motion/rotated_mesh.c                         .text=8c0bade4 .data=8c1ce6fc
+src/motion/frame_table.c                          .text=8c0bafc8 .data=8c1ce708
+src/motion/discrete.c                             .text=8c0baff8
+src/motion/frame_transform.c                      .text=8c0bb2ac
+src/motion/layers.c                               .text=8c0bb374 .data=8c1ce714
+src/motion/layer_transform.c                      .text=8c0bb5a4
+src/motion/bake.c                                 .text=8c0bb80c .data=8c1ce720
+src/motion/sample.c                               .text=8c0bbbc8
+src/motion/mix.c                                  .text=8c0bbd78 .data=8c1ce72c
+src/motion/write_angle_mix.c                      .text=8c0bbf78
+src/motion/write_short_mix.c                      .text=8c0bc0dc
+src/motion/mix_keys.c                             .text=8c0bc25c
+src/motion/fade.c                                 .text=8c0bc634 .data=8c1ce738
+src/motion/fade_keys.c                            .text=8c0bca04
+src/motion/add.c                                  .text=8c0bcf90 .data=8c1ce744
+src/motion/add_keys.c                             .text=8c0bd34c
+src/motion/add_draw.c                             .text=8c0bd624 .data=8c1ce750
+src/motion/add_transform.c                        .text=8c0bd74c
+src/motion/expand.c                               .text=8c0bda04 .data=8c1ce75c
+src/motion/expand_scales.c                        .text=8c0bdc1c
+src/motion/expand_quaternions.c                   .text=8c0bdd9c
+src/motion/expand_quaternion_scales.c             .text=8c0bdecc
+src/motion/allocate.c                             .text=8c0be048 .data=8c1ce770
+src/motion/copy_frame.c                           .text=8c0be358 .data=8c1ce77c
+src/motion/copy_quaternions.c                     .text=8c0be4c4
+src/motion/copy_shorts.c                          .text=8c0be610
+src/motion/copy_pose.c                            .text=8c0be738
+src/motion/frames.c                               .text=8c0be7d8
+src/collision/body_motion.c                       .text=8c0be8d0 .data=8c1ce788
+src/collision/group_motion.c                      .text=8c0bee14 .data=8c1ce7a0
+src/collision/body_keys.c                         .text=8c0bf2b4 .data=8c1ce7b8
+src/collision/group_keys.c                        .text=8c0bf95c .data=8c1ce7c4
+src/motion/camera.c                               .text=8c0c0004
+src/motion/interpolate.c                          .text=8c0c02d8
+src/motion/key_draw.c                             .text=8c0c03cc
+src/motion/shadow_draw.c                          .text=8c0c0674 .data=8c1ce80c
+src/motion/linear.c                               .text=8c0c09a0
+src/motion/spline.c                               .text=8c0c0c9c
+src/motion/pose.c                                 .text=8c0c1194 .data=8c1ce800
+src/collision/volume_lists.c                      .text=8c0c1518
+src/save/settings_texture.c                       .text=8c0c15d8 .data=8c1ce840 .bss=8c2f84c0
+src/text/text.c                                   .text=8c0c1760
+src/text/draw_japanese_text.c                     .text=8c0c17c8
+src/text/draw_latin_text.c                        .text=8c0c19ec
+src/text/full_text_width.c                        .text=8c0c1bd4
+src/text/text_width.c                             .text=8c0c1be0
+src/text/font.c                                   .text=8c0c1d70 .data=8c1cf3a4 .bss=8c2f84d8
+src/text/make_ascii.c                             .text=8c0c1d84
+src/text/make_latin.c                             .text=8c0c1e20
+src/text/make_kana.c                              .text=8c0c1ebc
+src/text/make_symbol.c                            .text=8c0c1f88
+src/text/make_kanji.c                             .text=8c0c2018
+src/text/font_uv.c                                .text=8c0c20e4
+src/text/font_lookup.c                            .text=8c0c249c .data=8c1cea40
+src/stages/plane_contacts.c                       .text=8c0c25c8 .bss=8c2e5570
+src/task/ids.c                                    .text=8c0c2bf4 .bss=8c2fc4d8
+src/camera/camera_time.c                          .text=8c0c2c54
+src/stages/cells.c                                .text=8c0c2cc0 .bss=8c2e4a38
+src/stages/update_cells.c                         .text=8c0c2ee4 .bss=8c2fc8d8
+src/stages/reference.c                            .text=8c0c321c
+src/stages/view_camera.c                          .text=8c0c32b8
+src/stages/distance.c                             .text=8c0c35b8
+src/stages/visibility.c                           .text=8c0c35e8
+src/stages/quads.c                                .text=8c0c376c
+src/stages/view.c                                 .text=8c0c3ccc
+src/stages/range.c                                .text=8c0c3e70
+src/stages/backdrop.c                             .text=8c0c3f24 .bss=8c2fc8e0
+src/stages/reference_plane.c                      .text=8c0c41e8
+src/stages/lights.c                               .text=8c0c4264 .bss=8c2fc958
+src/stages/cell_light.c                           .text=8c0c4480
+src/stages/light_colors.c                         .text=8c0c4500
+src/stages/cell_color.c                           .text=8c0c474c
+src/stages/cell_color_fade.c                      .text=8c0c47b4
+src/stages/light_apply.c                          .text=8c0c4838
+src/draw/stage_light_direction.c                  .text=8c0c4bd4
+src/collision/body_points.c                       .text=8c0c4c00
+src/stages/start_cell.c                           .text=8c0c4f3c .bss=8c2fca10
+src/motion/uv.c                                   .text=8c0c5014
+src/stages/target_check.c                         .text=8c0c52f4
+src/stages/target_instance.c                      .text=8c0c54c0 .bss=8c2e4be0
+src/stages/target_create.c                        .text=8c0c58e0
+src/stages/target_models.c                        .text=8c0c5a40
+src/stages/target_paint.c                         .text=8c0c5b64
+src/draw/submit.c                                 .text=8c0c5c90
+src/draw/render.c                                 .text=8c0c5dc0 .data=8c1cf410
+src/draw/create_texture_buffers.c                 .text=8c0c5df0
+src/draw/texture_buffer.c                         .text=8c0c5f18 .bss=8c2bc274
+src/draw/texture_upload.c                         .text=8c0c60c4
+src/draw/texture_draw.c                           .text=8c0c6538
+src/draw/texture_triangle.c                       .text=8c0c65d8
+src/draw/texture_rectangle.c                      .text=8c0c6c34
+src/draw/texture_fan.c                            .text=8c0c6f20
+src/draw/texture_copy.c                           .text=8c0c6fb4
+src/draw/rectangle.c                              .text=8c0c78fc
+src/collision/regions.c                           .text=8c0c79c4 .bss=8c2cc7e0
+src/archives/relocate.c                           .text=8c0c7b00
+src/player/player_assets.c                        .text=8c0c802c
+src/player/player_textures.c                      .text=8c0c8344
+src/draw/effect_textures.c                        .text=8c0c84c4
+src/player/player_access.c                        .text=8c0c85a8
+src/player/player_lists.c                         .text=8c0c8918 .data=8c1cf4b0
+src/collision/volume.c                            .text=8c0c8a30
+src/collision/bounds.c                            .text=8c0c8b1c
+src/collision/segment_bounds.c                    .text=8c0c8b88 .data=8c1cf4d8
+src/collision/copy_bounds.c                       .text=8c0c8c34
+src/collision/corners.c                           .text=8c0c8c48
+src/collision/classify.c                          .text=8c0c8cec
+src/motion/copy_model.c                           .text=8c0c8dcc
+src/motion/blend_model.c                          .text=8c0c8f84
+src/motion/model_pool.c                           .text=8c0c9288
+src/motion/view_camera.c                          .text=8c0c9384
+src/collision/follow_queue.c                      .text=8c0c967c .bss=8c2cc414
+src/collision/follow_volume.c                     .text=8c0c9848
+src/motion/axes.c                                 .text=8c0c9a78 .data=8c1cf500
+src/collision/follow_velocity.c                   .text=8c0c9ac0
+src/collision/respawn.c                           .text=8c0c9e50 .bss=8c2cbb28
+src/save/graffiti_jpeg.c                          .text=8c0ca11c .data=8c1cf528 .bss=8c2fca18
+src/motion/view.c                                 .text=8c0ca748 .bss=8c2fca28
+src/motion/visibility.c                           .text=8c0ca810 .data=8c1cf5c0
+src/stages/event_stage.c                          .text=8c0cab48
+src/task/update_stage.c                           .text=8c0cacec
+sdk/middleware/nt_inf.c                           PSG=8c0cb3c8 CSG=8c104460 DSG=8c1cfb58
+src/passport.c                                    .text=8c0cbae4 .bss=8c2fca38
+src/event/script.c                                .text=8c0cbb30
+src/event/script_letterbox.c                      .text=8c0cc7d4 .bss=8c2fca40
+src/event/script_actor.c                          .text=8c0cc8b0 .bss=8c2fca48
+src/event/script_actor_sound.c                    .text=8c0ccbdc
+src/event/script_actor_init.c                     .text=8c0ccc50
+src/event/script_actor_update.c                   .text=8c0ccf20
+src/event/script_message.c                        .text=8c0cd4a0 .bss=8c2fcaf0
+src/event/script_model.c                          .text=8c0cd534 .bss=8c2fcaf8
+src/event/script_model_sound.c                    .text=8c0cd6fc
+src/event/script_model_effect.c                   .text=8c0cd770
+src/event/script_model_update.c                   .text=8c0cd818
+src/event/script_textures.c                       .text=8c0cde34
+src/event/script_player.c                         .text=8c0cdeb4 .bss=8c2fcb70
+src/event/script_player_sound.c                   .text=8c0ce360
+src/event/script_player_accessory.c               .text=8c0ce3e4
+src/event/script_player_init.c                    .text=8c0ce438
+src/event/script_player_update.c                  .text=8c0ce5e0
+src/event/script_player_blend.c                   .text=8c0ceaf4
+src/event/script_player_steps.c                   .text=8c0cebfc
+src/event/script_player_effects.c                 .text=8c0cec78
+src/event/sample_script_player.c                  .text=8c0ceefc
+src/event/script_partner.c                        .text=8c0cf01c .bss=8c2fcb78
+src/event/hold_script_partner.c                   .text=8c0cf14c
+src/event/hold_script_partner_clip.c              .text=8c0cf1fc
+src/event/loop_script_partner.c                   .text=8c0cf2a4
+src/event/loop_script_partner_clip.c              .text=8c0cf354
+src/event/script_partner_sound.c                  .text=8c0cf3fc
+src/event/script_partner_accessory.c              .text=8c0cf480
+src/event/script_partner_init.c                   .text=8c0cf4f4
+src/event/script_partner_update.c                 .text=8c0cf684
+src/event/script_partner_choice.c                 .text=8c0cfbdc
+src/event/sample_script_partner.c                 .text=8c0cfdb4
+src/event/script_control.c                        .text=8c0cfed4
+src/camera/camera.c                               .text=8c0cffa8
+src/camera/camera_request.c                       .text=8c0d00b0
+src/camera/camera_notify.c                        .text=8c0d037c
+src/camera/camera_init.c                          .text=8c0d03b4
+src/camera/camera_update.c                        .text=8c0d0438
+src/camera/camera_draw.c                          .text=8c0d07ec
+src/camera/camera_finish.c                        .text=8c0d0918
+src/motion/evaluate_camera.c                      .text=8c0d0934
+src/camera/camera_apply.c                         .text=8c0d0c0c
+src/task/create_loading.c                         .text=8c0d10a0
+src/task/loading_screen.c                         .text=8c0d10e0 .bss=8c2fcb80
+src/stages/event_attract.c                        .text=8c0d12a0 .bss=8c2fcb88
+src/system/jpeg_fdct.c                            .text=8c0d146c
+src/system/jpeg_idct.c                            .text=8c0d165c
+src/system/jpeg_inverse.c                         .text=8c0d1810
+src/system/jpeg_quantize.c                        .text=8c0d194c
+src/system/jpeg_dequantize.c                      .text=8c0d1a74
+src/system/jpeg_ycbcr.c                           .text=8c0d1c8c
+src/system/jpeg_rgb.c                             .text=8c0d1de8 .bss=8c2fcb90
+src/system/jpeg_downsample.c                      .text=8c0d1f50
+src/system/jpeg_upsample.c                        .text=8c0d296c
+src/system/jpeg_start.c                           .text=8c0d5cf0
+src/system/jpeg_quant.c                           .text=8c0d5eb4
+src/system/jpeg_dht.c                             .text=8c0d5fe4
+src/system/jpeg_frame.c                           .text=8c0d6194
+src/system/jpeg_export.c                          .text=8c0d64f0 .bss=8c2fdb90
+src/system/jpeg_decode.c                          .text=8c0d6674
+src/system/jpeg_scan.c                            .text=8c0d70f4
+src/system/jpeg_coeff.c                           .text=8c0d7154
+src/system/jpeg_value.c                           .text=8c0d72cc
+src/system/jpeg_bits.c                            .text=8c0d74c4
+src/system/jpeg_encode_init.c                     .text=8c0d7690
+src/system/jpeg_markers.c                         .text=8c0d7748 .data=8c104490 .bss=8c2fe490
+src/system/jpeg_huffman.c                         .text=8c0d7a98
+src/system/jpeg_headers.c                         .text=8c0d7e98
+src/system/jpeg_encode.c                          .text=8c0d82e8
+src/system/jpeg_magnitude.c                       .text=8c0d86d4
+src/system/jpeg_send.c                            .text=8c0d881c
+src/system/jpeg_api.c                             .text=8c0d8a8c .bss=8c2fe548
+src/system/jpeg_objects.c                         .text=8c0d8d24 .bss=8c2fe498
+src/object/route_request.c                        .text=8c0d8eb4
+src/object/create_route_guide.c                   .text=8c0d8efc
+src/object/route_data.c                           .text=8c0d8f54 .bss=8c2fe550
+src/object/route.c                                .text=8c0d90c0
+src/menu/route_selection.c                        .text=8c0d94b8
+src/object/route_area.c                           .text=8c0d9700
+src/object/route_path.c                           .text=8c0d9b54
+src/object/route_nearest.c                        .text=8c0d9ed8
+src/task/trail_queue.c                            .text=8c0d9fd0 .bss=8c2cbb18
+src/task/trail_render.c                           .text=8c0da12c
+src/task/trail.c                                  .text=8c0da574
+src/task/trail_init.c                             .text=8c0da6d8
+src/task/trail_strip.c                            .text=8c0dac54
+src/task/trail_clip.c                             .text=8c0daf80
+src/stages/event_route_marker.c                   .text=8c0db004
+src/object/area_effects_2208.c                    .text=8c0db0d4 .bss=8c2fe5a0
+src/object/emit_effect_2208.c                     .text=8c0db188
+src/object/area_start_2208.c                      .text=8c0db244
+src/object/start_effect_slot_2208.c               .text=8c0db25c
+src/object/area_effect_slots_2208.c               .text=8c0db384
+src/object/area_effects_2209.c                    .text=8c0db490 .bss=8c2fe5c0
+src/object/area_start_2209.c                      .text=8c0db62c
+src/object/start_effect_slot_2209.c               .text=8c0db644
+src/object/area_effect_slots_2209.c               .text=8c0db76c
+src/stages/area_effects_1.c                       .text=8c0db878
+src/stages/area_effects_2.c                       .text=8c0dbb64
+src/graffiti/graffiti_pickup.c                    .text=8c0dbe68
+src/object/item_pickup.c                          .text=8c0dc244
+src/graffiti/graffiti_reader.c                    .text=8c0dc678 .bss=8c2fe780
+src/graffiti/graffiti_classify.c                  .text=8c0dcd84
+src/graffiti/graffiti_counts.c                    .text=8c0dd070
+src/graffiti/graffiti_drive.c                     .text=8c0dd24c
+src/graffiti/graffiti_entries.c                   .text=8c0dd290
+src/enemy/enemy_effect.c                          .text=8c0dd598
+src/camera/camera_cells.c                         .text=8c0ddb3c .bss=8c2e4bc4
+src/stages/camera_map.c                           .text=8c0ddc4c
+src/camera/camera_target.c                        .text=8c0ddc64
+src/stages/fading_prop.c                          .text=8c0ddc80
+src/stages/event_selection.c                      .text=8c0de0fc .bss=8c2fe7a0
+src/object/area_time.c                            .text=8c0de3ec .bss=8c2e4bb8
+src/event/script_effect_91.c                      .text=8c0de524
+src/event/script_effect_92.c                      .text=8c0de95c
+src/event/demo_timeline.c                         .text=8c0def20
+src/stages/light_prop.c                           .text=8c0df1a0
+src/stages/update_light_prop.c                    .text=8c0df40c
+src/stages/light_prop_draw.c                      .text=8c0df768
+src/stages/light_prop_prepare.c                   .text=8c0df7e8
+src/stages/light_prop_command.c                   .text=8c0df974
+src/effect/effect_map.c                           .text=8c0df9cc .bss=8c2cbb00
+src/camera/camera_position.c                      .text=8c0dfa9c
+src/enemy/rivals/animate_scene_enemy.c            .text=8c0dfab8
+src/enemy/rivals/scene_trio_motion.c              .text=8c0dfbb0
+src/enemy/rivals/scene_trio_effect.c              .text=8c0dfd90
+src/enemy/rivals/scene_trio_setup.c               .text=8c0e01dc
+src/enemy/rivals/scene_trio_update.c              .text=8c0e06c4
+src/enemy/rivals/scene_trio_actions.c             .text=8c0e0b08
+src/enemy/rivals/scene_trio_contact.c             .text=8c0e0df4
+src/enemy/rivals/register_scene_enemy.c           .text=8c0e0ee8
+src/enemy/rivals/scene_trio_move.c                .text=8c0e1010
+src/enemy/rivals/scene_trio_targets.c             .text=8c0e13c0
+src/stages/area_effects_3.c                       .text=8c0e1584
+src/menu/create_passport_menu.c                   .text=8c0e18f0
+src/menu/passport_menu.c                          .text=8c0e1934
+src/stages/prop_queue.c                           .text=8c0e2270
+src/stages/shibuya/hit_prop.c                     .text=8c0e2388
+src/stages/shibuya/swing_update.c                 .text=8c0e25e0
+src/stages/shibuya/hit_draw.c                     .text=8c0e27e8
+src/stages/kogane/track_prop.c                    .text=8c0e2a1c
+src/stages/kogane/update_track_prop.c             .text=8c0e2cd4
+src/stages/kogane/track_draw.c                    .text=8c0e2ff4
+src/stages/kogane/track_prop_prepare.c            .text=8c0e3080
+src/stages/kogane/track_queue.c                   .text=8c0e3270
+src/event/script_joint_effect.c                   .text=8c0e32f0
+src/event/script_trail.c                          .text=8c0e3968
+src/event/script_trail_draw.c                     .text=8c0e3c30
+src/event/script_trail_states.c                   .text=8c0e3ec8
+src/event/script_trail_step.c                     .text=8c0e3fd0
+src/enemy/enemy_impact.c                          .text=8c0e4360
+src/stages/benten/create_loop_prop.c              .text=8c0e4b78
+src/stages/benten/update_loop_prop.c              .text=8c0e4cec
+src/stages/benten/loop_draw.c                     .text=8c0e4e58
+src/event/subtitle.c                              .text=8c0e4f08 .bss=8c2fe7e8
+src/event/demo_caption.c                          .text=8c0e51d8
+src/event/demo_message.c                          .text=8c0e5640 .bss=8c2fe7f0
+src/stages/shibuya/track.c                        .text=8c0e5760
+src/stages/shibuya/track_update.c                 .text=8c0e59dc
+src/stages/shibuya/track_draw.c                   .text=8c0e5b1c
+src/stages/final/stage.c                          .text=8c0e5dc8
+src/stages/benten/override_tasks.c                .text=8c0e6550
+src/stages/benten/create_uv_prop.c                .text=8c0e6828
+src/stages/benten/group5.c                        .text=8c0e6890
+src/stages/benten/group3.c                        .text=8c0e6acc .bss=8c2fe800
+src/stages/benten/group3_signal.c                 .text=8c0e6b3c
+src/stages/benten/group3_init.c                   .text=8c0e6b5c
+src/stages/benten/prop.c                          .text=8c0e6c30
+src/stages/benten/group3_draw.c                   .text=8c0e6d3c
+src/task/event.c                                  .text=8c0e6e08
+src/graffiti/graffiti_miss.c                      .text=8c0e6e64
+src/event/demo_fade.c                             .text=8c0e6f24
+src/sound/effects/ambient_sound.c                 .text=8c0e6f54 .bss=8c2fe808
+src/sound/effects/update_ambient_sound.c          .text=8c0e720c
+src/sound/effects/play_effect.c                   .text=8c0e7384
+src/sound/music/create_sound_driver.c             .text=8c0e771c
+src/sound/effects/effect_task.c                   .text=8c0e7760
+src/sound/music/stream_driver.c                   .text=8c0e7870
+src/sound/effects/effect_state.c                  .text=8c0e79d4
+src/sound/effects/effect_transitions.c            .text=8c0e7b90
+src/sound/effects/stop_effect.c                   .text=8c0e7ef0
+src/sound/effects/effect_mix.c                    .text=8c0e7f10
+src/sound/effects/effect_status.c                 .text=8c0e83b0
+src/sound/effects/lookup_effect.c                 .text=8c0e8588
+src/sound/effects/channel_lookup.c                .text=8c0e8890
+src/sound/effects/effect_commands.c               .text=8c0e8bc8
+src/sound/music/playlist.c                        .text=8c0e8f00
+src/sound/music/stream_timer.c                    .text=8c0e8f90
+src/sound/music/stream_poll.c                     .text=8c0e9144
+src/sound/music/music_start.c                     .text=8c0e91e0
+src/sound/music/stream_update.c                   .text=8c0e93ac
+src/sound/music/music_queue.c                     .text=8c0e9588
+src/sound/music/stream_status.c                   .text=8c0e96fc
+src/task/task_update.c                            .text=8c0e98ac
+src/task/reset.c                                  .text=8c0e9b60 .data=8c1dd218
+src/camera/camera_light.c                         .text=8c0e9d90 .data=8c1dd280
+src/player/gesture_effect.c                       .text=8c0e9eac
+src/task/demo.c                                   .text=8c0ea160 .data=8c1dd290
+src/enemy/final/stagelast_group.c                 .text=8c0ea1dc
+src/enemy/final/update_group_target.c             .text=8c0ea3b0
+src/enemy/final/stagelast_group_draw.c            .text=8c0ea7a8
+src/enemy/final/create_trail_emitter.c            .text=8c0ea900
+src/stages/kogane/bounce.c                        .text=8c0eae3c
+src/stages/kogane/update_bounce.c                 .text=8c0eb100
+src/stages/kogane/bounce_draw.c                   .text=8c0eb450
+src/stages/kogane/bounce_prepare.c                .text=8c0eb4d0
+src/stages/kogane/bounce_command.c                .text=8c0eb6c0
+src/stages/kogane/once.c                          .text=8c0eb718
+src/stages/kogane/once_update.c                   .text=8c0eb964
+src/stages/kogane/once_draw.c                     .text=8c0eba80
+src/task/event_transitions.c                      .text=8c0ebd0c
+src/effect/pulse.c                                .text=8c0ebd44
+src/sound/effects/effect_queue.c                  .text=8c0ec20c
+src/sound/effects/effect_output.c                 .text=8c0ec44c
+src/enemy/final/stagelast_trail_task.c            .text=8c0ecb5c
+src/enemy/final/stagelast_trail_draw.c            .text=8c0ecd54
+src/enemy/final/stagelast_trail.c                 .text=8c0ecfec
+src/enemy/final/stagelast_trail_step.c            .text=8c0ed140
+src/enemy/final/register_trail_bodies.c           .text=8c0ed4d4
+src/enemy/final/stagelast_trail_hits.c            .text=8c0ed614
+src/enemy/final/create_set00.c                    .text=8c0ed71c .bss=8c2fe8e8
+src/enemy/final/animate_set00.c                   .text=8c0ed990
+src/enemy/final/stagelast_cycle.c                 .text=8c0edb00
+src/enemy/final/stagelast_set00.c                 .text=8c0edbc0
+src/enemy/final/stagelast_alt.c                   .text=8c0ee2f8 .bss=8c2fe7f8
+src/enemy/final/update_stagelast_alt.c            .text=8c0ee484
+src/enemy/final/stagelast_alt_draw.c              .text=8c0ee5f0
+src/hud/health_effect.c                           .text=8c0ee690
+src/object/area_effect.c                          .text=8c0eebd8
+src/stages/create_proximity_prop.c                .text=8c0eeed8
+src/object/update_proximity_prop.c                .text=8c0ef054
+src/stages/benten/proximity_draw.c                .text=8c0ef2b4
+src/stages/create_contact_prop.c                  .text=8c0ef354
+src/object/update_contact_prop.c                  .text=8c0ef4d0
+src/stages/benten/contact_draw.c                  .text=8c0ef654
+src/event/demo_tracks.c                           .text=8c0ef6f4 .data=8c1e6c20
+src/object/scene_load_init.c                      .text=8c0ef708
+src/object/update_scene_load.c                    .text=8c0ef730
+src/object/scene_load.c                           .text=8c0ef860
+src/event/demo_ending_task.c                      .text=8c0ef8d8
+src/event/ending_replay.c                         .text=8c0efa80
+src/event/demo_save_prompt.c                      .text=8c0efdc0 .bss=8c2fe930
+src/event/demo_stage.c                            .text=8c0f00cc
+src/stages/benten/create_body_loop.c              .text=8c0f0544
+src/stages/benten/update_body_loop.c              .text=8c0f06a0
+src/stages/benten/loop_prop.c                     .text=8c0f07e0
+src/enemy/enemy_sound_task.c                      .text=8c0f087c .bss=8c2fe938
+src/stages/benten/create_swing.c                  .text=8c0f0cd4
+src/stages/benten/trigger_update.c                .text=8c0f0e50
+src/stages/benten/swing_draw.c                    .text=8c0f1184
+src/stages/shibuya/motion_prop.c                  .text=8c0f1224
+src/stages/shibuya/motion_update.c                .text=8c0f13f8
+src/stages/shibuya/motion_draw.c                  .text=8c0f1500
+src/stages/shibuya/gate.c                         .text=8c0f1718
+src/stages/shibuya/gate_update.c                  .text=8c0f191c
+src/stages/shibuya/gate_draw.c                    .text=8c0f1abc
+src/sound/test/create_sound_test.c                .text=8c0f1cd0
+src/sound/test/sound_test.c                       .text=8c0f1d14
+src/sound/test/draw_sound_test.c                  .text=8c0f1e14
+src/sound/test/sound_test_timer.c                 .text=8c0f22d8
+src/sound/test/sound_test_code.c                  .text=8c0f23bc
+src/sound/test/sound_test_input.c                 .text=8c0f2d04
+src/sound/test/sound_test_name.c                  .text=8c0f2e10 .data=8c1fb1a0
+src/sound/test/sound_test_tracks.c                .text=8c0f3e64
+src/task/idle.c                                   .text=8c0f4190 .data=8c1fb628
+src/stages/extra/stage.c                          .text=8c0f4468 .bss=8c2fea30
+src/stages/bantam/stage.c                         .text=8c0f453c .bss=8c2fea38
+src/stages/bantam/spawn_model.c                   .text=8c0f4b18
+src/stages/grind_square/stage.c                   .text=8c0f4b94 .bss=8c2feaa8
+src/stages/grind_square/spawn_model.c             .text=8c0f515c
+src/menu/create_save_prompt.c                     .text=8c0f51d8
+src/menu/save_prompt.c                            .text=8c0f5218
+src/stages/bantam/area.c                          .text=8c0f53f4
+src/stages/bantam/init.c                          .text=8c0f5528 .bss=8c2fea40
+src/stages/bantam/draw.c                          .text=8c0f5630
+src/stages/bantam/load.c                          .text=8c0f5a60
+src/stages/bantam/tasks.c                         .text=8c0f5da4 .bss=8c2fea90
+src/stages/grind_square/area.c                    .text=8c0f60f0
+src/stages/grind_square/init.c                    .text=8c0f6224
+src/stages/grind_square/draw.c                    .text=8c0f6558
+src/stages/grind_square/load.c                    .text=8c0f68f8
+src/stages/grind_square/tasks.c                   .text=8c0f6c3c .bss=8c2feaa0
+src/menu/garage_mode_select.c                     .text=8c0f6f28 .bss=8c2feab0
+src/menu/garage_stats.c                           .text=8c0f7ae8
+src/menu/garage_characters.c                      .text=8c0f7cac
+src/menu/garage_map_task.c                        .text=8c0f7e7c
+src/menu/garage_map.c                             .text=8c0f8014 .bss=8c2feab8
+src/menu/garage_map_draw.c                        .text=8c0f87c0
+src/motion/script_tracks.c                        .text=8c0f8f18
+src/event/script_music.c                          .text=8c0f90f4
+src/stages/grind_square/create_animated.c         .text=8c0f9164
+src/stages/grind_square/update_animated.c         .text=8c0f9358
+src/stages/grind_square/animated_draw.c           .text=8c0f98b4
+src/enemy/turban/animate_turban.c                 .text=8c0f99a8
+src/enemy/turban/tilt.c                           .text=8c0f9b1c
+src/enemy/turban/transition_idle.c                .text=8c0f9bd8
+src/enemy/turban/stride.c                         .text=8c0f9d18
+src/enemy/turban/transition_run.c                 .text=8c0f9e0c
+src/enemy/turban/slow.c                           .text=8c0f9f54
+src/enemy/turban/transition.c                     .text=8c0f9ff0
+src/enemy/turban/anims.c                          .text=8c0fa0ec
+src/enemy/turban/turban.c                         .text=8c0fa448
+src/enemy/turban/update.c                         .text=8c0fa710
+src/enemy/turban/states.c                         .text=8c0fab40
+src/enemy/turban/path.c                           .text=8c0fb758
+src/enemy/turban/contact.c                        .text=8c0fbb78
+src/enemy/turban/register_turban.c                .text=8c0fbe08
+src/enemy/turban/move.c                           .text=8c0fc0c0
+src/enemy/turban/trail.c                          .text=8c0fc3ac
+src/enemy/turban/trail_draw.c                     .text=8c0fc87c
+src/menu/create_garage_notice.c                   .text=8c0fcde0
+src/menu/garage_notice.c                          .text=8c0fce20
+src/stages/bantam/motion.c                        .text=8c0fcff0
+src/stages/bantam/update_motion.c                 .text=8c0fd1b0
+src/stages/bantam/motion_draw.c                   .text=8c0fd3c0
+src/stages/bantam/motion_events.c                 .text=8c0fd5d4
+src/stages/create_lod_prop.c                      .text=8c0fd6b0
+src/stages/lod_prop.c                             .text=8c0fd73c
+src/draw/display.c                                .text=8c0fda7c .bss=8c2feac0
+src/enemy/denki/denki.c                           .text=8c0fe270
+src/enemy/denki/draw.c                            .text=8c0fe690
+src/enemy/denki/states.c                          .text=8c0fe96c
+src/enemy/denki/child.c                           .text=8c0ff16c
+src/enemy/denki/contacts.c                        .text=8c0ff750
+src/menu/create_garage_music.c                    .text=8c0ff8b0
+src/menu/garage_music.c                           .text=8c0ff8f0
+src/player/player_events.c                        .text=8c0ffd6c .bss=8c2feac8
+src/menu/training.c                               .text=8c1001ec
+src/stages/grind_square/factory.c                 .text=8c1005b0
+src/stages/grind_square/create_object.c           .text=8c1005d4
+src/stages/grind_square/uv.c                      .text=8c10063c
+src/stages/bantam/overrides.c                     .text=8c1008c8
+src/stages/bantam/create_gate.c                   .text=8c100b8c
+src/stages/bantam/gate_update.c                   .text=8c100d78
+src/stages/bantam/gate_draw.c                     .text=8c101220
+src/stages/bantam/create_barrier.c                .text=8c1012ec
+src/stages/bantam/barrier_update.c                .text=8c10149c
+src/stages/bantam/barrier_draw.c                  .text=8c101730
+src/stages/bantam/create_swing.c                  .text=8c101880
+src/stages/bantam/swing_update.c                  .text=8c101a58
+src/stages/bantam/swing_draw.c                    .text=8c101cc0
+src/task/sliding_panel.c                          .text=8c101db8
+src/menu/training_message.c                       .text=8c102594
+src/system/cpp_unwind.c                           .data=8c1027a8
+src/system/cpp_catch.s                            .exception=8c102873
+src/system/cpp_array_unwind.c                     .data=8c102880
+src/system/jpeg_tables.c                          .data=8c1028e0
+sdk/runtime/ctype.c                               C=8c102998
+sdk/runtime/consts.c                              C=8c102d28
+src/menu/progress_tables.c                        .data=8c102d90
+src/archives/partitions.c                         .data=8c102dc0
+src/motion/triangle.c                             .data=8c104240
+src/menu/ranking_layout.c                         .data=8c104268
+src/motion/unused_formats.c                       .data=8c1043c0
+src/collision/track_formats.c                     .data=8c1043e0
+src/motion/key_formats.c                          .data=8c104420
+src/unidentified_zeros.c                          .data=8c104492
+src/motion/matrix.src                             P=8c1044e0
+src/motion/vector.src                             P=8c1046dc NOP_PAD=8c10476c
+src/collision/distance.src                        P=8c104780
+src/collision/normals.src                         P=8c104a28 NOP_PAD=8c104b18
+src/collision/projected.src                       P=8c104b40 NOP_PAD=8c104f78
+src/motion/math.src                               P=8c104fa0 NOP_PAD=8c105094
+src/motion/shadow_faces.src                       P=8c1050a0
+src/motion/extrusion.src                          P=8c105340
+src/motion/interpolation.src                      P=8c1053f0 NOP_PAD=8c1054e0
+src/motion/radius.src                             P=8c105500
+src/motion/direction.src                          P=8c105520 NOP_PAD=8c1056ac
+src/system/fpu.src                                P=8c1056c0
+sdk/runtime/_rnext.c                              D=8c105760
+src/system/cpp_type.c                             .data=8c105768
+src/task/stage_scripts.c                          .data=8c105818
+src/draw/screen.c                                 DSG=8c106698
+src/menu/title_data.c                             DSG=8c106928
+src/menu/garage.c                                 DSG=8c106a20
+src/stages/shibuya/maps.c                         DSG=8c1070b8
+src/stages/shibuya/cells.c                        .data=8c1070d4
+src/stages/shibuya/models.c                       .data=8c107634
+src/stages/shibuya/objects_data.c                 DSG=8c108e88
+src/stages/kogane/placements.c                    DSG=8c108f44
+src/stages/kogane/models.c                        .data=8c109920
+src/player/player_dispatch.c                      DSG=8c10b824
+src/draw/light_defaults.c                         .data=8c10ba44 .bss=8c2c49a8
+src/player/player_lights.c                        DSG=8c10ba5c
+src/player/player_motion.c                        DSG=8c10ba88
+src/player/player_collision.c                     DSG=8c10e6d8
+src/player/player_surfaces.c                      DSG=8c10e86c
+src/menu/menu.c                                   DSG=8c10ee70
+src/event/opening.c                               DSG=8c10f0a8
+src/menu/character_select_data.c                  DSG=8c10f1c0
+src/textures/garage_menu.c                        .data=8c10f460
+src/textures/title.c                              .data=8c10f938
+src/menu/option_menu.c                            DSG=8c10f960
+src/save/icons.c                                  .data=8c10fa90
+src/save/storage.c                                .data=8c110334
+src/save/models.c                                 .data=8c174ba4
+src/save/metadata.c                               .data=8c174cb4
+src/save/labels.c                                 .data=8c174d2c
+src/hud/fullwidth_numbers.c                       DSG=8c174e18
+src/stages/shibuya/visibility_data.c              DSG=8c174e68
+src/stages/stage_dispatch_data.c                  DSG=8c176dcc
+src/stages/shibuya/return.c                       DSG=8c176ee8 DSGRETURN=8c176f34
+src/stages/shibuya/extra.c                        .data=8c176f38
+src/stages/benten/collision_data.c                DSG=8c176fe0
+src/stages/benten/visibility.c                    DSG=8c177008
+src/textures/garage.c                             .data=8c179198
+src/textures/game.c                               .data=8c179210
+src/menu/game_menu.c                              DSG=8c179258
+src/menu/player_select.c                          DSG=8c17a698
+src/stages/kogane/cells.c                         DSG=8c17a950
+src/stages/kogane/volumes.c                       DSG=8c17cbc8
+src/stages/kogane/lighting.c                      DSG=8c17d828
+src/player/player_actions.c                       DSG=8c17f698
+src/player/player_reactions.c                     DSG=8c17fd48
+src/effect/player_effects.c                       DSG=8c180318
+src/object/object_lights.c                        DSG=8c1804c8
+src/stages/benten/ranges.c                        DSG=8c180c00
+src/editor/mark_editor.c                          DSG=8c180e28
+src/draw/grid_path.c                              DSG=8c181050
+src/player/player_settings.c                      DSG=8c181270
+src/draw/game_display.c                           DSG=8c183b70
+src/demos/index.c                                 .data=8c183d60
+src/demos/demo_read.c                             DSG=8c183dfc
+src/player/player_hit_parts.c                     DSG=8c183e40
+src/textures/sega_background.c                    .data=8c183f60
+src/textures/sega_logo.c                          .data=8c183f98
+src/menu/logo_pages.c                             DSG=8c183fe0
+src/textures/sega_letters.c                       .data=8c1841f0
+src/stages/turn_axes.c                            DSG=8c184248
+src/textures/promo.c                              .data=8c184268
+src/effect/player_effect_assets.c                 DSG=8c184290
+src/hud/trick_names.c                             DSG=8c184418 CSG=8c184734
+src/archives/requests.c                           .data=8c184e70
+src/archives/names.c                              .data=8c195578
+src/player/player_sounds.c                        DSG=8c195c28
+src/stages/shibuya/textures.c                     .data=8c195d48
+src/archives/stage1_area.c                        .data=8c1a5d00
+src/stages/shibuya/area_plane.c                   DSG=8c1a5e70
+src/stages/kogane/textures.c                      .data=8c1a5e88
+src/archives/stage2_area.c                        .data=8c1b5220
+src/editor/mark_editor_3d.c                       DSG=8c1b5420
+src/textures/mark_editor.c                        .data=8c1b6130
+src/editor/editor_brush.c                         DSG=8c1b61a8
+src/stages/task_axes.c                            DSG=8c1b6220
+src/player/player_resume_data.c                   DSG=8c1b6270
+src/enemy/enemy_paths.c                           DSG=8c1b6318
+src/enemy/enemy_cache.c                           DSG=8c1b6398
+src/archives/enemy.c                              .data=8c1b6574
+src/enemy/enemy_resources.c                       DSG=8c1b6e10
+src/enemy/enemy_behaviors.c                       DSG=8c1b8580
+src/textures/enemy/police.c                       .data=8c1b8a68
+src/enemy/squad/riot_police_squads.c              DSG=8c1b8af0
+src/textures/enemy/riot_police.c                  .data=8c1b8f88
+src/textures/enemy/dog.c                          .data=8c1b9010
+src/textures/enemy/killer.c                       .data=8c1b9058
+src/enemy/squad/killer_squads.c                   DSG=8c1b90e0
+src/textures/enemy/bomb.c                         .data=8c1b92f8
+src/enemy/squad/bomb_squads.c                     DSG=8c1b93a0
+src/textures/enemy/karate.c                       .data=8c1b9678
+src/enemy/squad/parachutist_behavior.c            DSG=8c1b9760
+src/textures/enemy/parachutist.c                  .data=8c1b9ad8
+src/textures/enemy/fire_squad.c                   .data=8c1b9be0
+src/enemy/fire_squad/formations.c                 DSG=8c1b9df8
+src/textures/enemy/patrol_car.c                   .data=8c1ba360
+src/enemy/police_bike/behavior.c                  DSG=8c1ba4c8
+src/textures/enemy/police_bike.c                  .data=8c1ba668
+src/textures/enemy/sniper.c                       .data=8c1ba770
+src/enemy/onishima/behavior.c                     DSG=8c1ba7b8
+src/textures/enemy/onishima.c                     .data=8c1baa00
+src/enemy/enemy_shared_behavior.c                 DSG=8c1baa88
+src/textures/enemy/enemy_fx.c                     .data=8c1bab08
+src/enemy/pedestrians/npc_routes.c                DSG=8c1bace0
+src/enemy/guard/enemy_guard_data.c                DSG=8c1bb0b0 BSG=8c2c7888
+src/stages/stage_effects.c                        DSG=8c1bb350
+src/menu/results_menu.c                           DSG=8c1bb3e0
+src/enemy/enemy_vehicle.c                         DSG=8c1bb788 BSG=8c2c78c8
+src/enemy/enemy_pack.c                            DSG=8c1bb890
+src/demos/demo_capture.c                          DSG=8c1bbc40 BSG=8c2c78e0
+src/enemy/enemy_sounds.c                          DSG=8c1bbc80
+src/object/enemy_item.c                           DSG=8c1bbd60
+src/stages/benten/cells_data.c                    DSG=8c1bbde0
+src/stages/benten/models.c                        .data=8c1bc230
+src/stages/benten/objects.c                       DSG=8c1bddb0
+src/stages/benten/textures.c                      .data=8c1be128
+src/archives/stage3_zone.c                        .data=8c1c8980
+src/stages/benten/object_textures.c               DSG=8c1c8ae8
+src/enemy/squad/squad_group_states.c              DSG=8c1c8ba0
+src/textures/enemy/rocket.c                       .data=8c1c8bd8
+src/enemy/squad/squad.c                           DSG=8c1c8ca0 BSG=8c2c7938
+src/hud/font3d.c                                  DSG=8c1c8f90
+src/effect/impact_axis.c                          DSG=8c1c9c40
+src/enemy/beam/enemy_beam.c                       DSG=8c1c9c50 BSG=8c2c7978
+src/graffiti/graffiti_menu.c                      DSG=8c1c9e20
+src/object/mission_set_data.c                     DSG=8c1ca3e0
+src/textures/enemy/tank.c                         .data=8c1ca3e8
+src/enemy/tank/behavior.c                         DSG=8c1ca4e0 BSG=8c2c79a8
+src/enemy/helicopter/behavior.c                   DSG=8c1ca890 BSG=8c2c79d0
+src/textures/enemy/alternate_helicopter.c         .data=8c1cad90
+src/textures/enemy/helicopter.c                   .data=8c1caee8
+src/enemy/helicopter/materials.c                  DSG=8c1cb040
+src/textures/enemy/sedan.c                        .data=8c1cb060
+src/enemy/sedan/behavior.c                        DSG=8c1cb148
+src/enemy/enemy_vehicle_variants.c                DSG=8c1cb250 BSG=8c2c7a10
+src/enemy/enemy_chain_data.c                      DSG=8c1cb468
+src/vmu/lcd_images.c                              .data=8c1cb4d0
+src/system/expansion_ports.c                      DSG=8c1cbe30
+src/archives/letter_textures.c                    .data=8c1cbfb0
+src/motion/tables.c                               .data=8c1ce5f8
+src/motion/key_tables.c                           .data=8c1ce7d0
+src/text/font_textures.c                          .data=8c1ce848
+src/stages/stage_transitions.c                    DSG=8c1cf5d0
+src/event/script_effects.c                        DSG=8c1cfb68 DSGCURVE=8c1cfd48 DSGFRAME=8c1cff48
+src/hud/loading_text.c                            DSG=8c1cff50
+src/system/jpeg.c                                 DSG=8c1cff90
+src/menu/menu_selection.c                         DSG=8c1d09f8
+src/object/scene_bodies.c                         DSG=8c1d0a00
+src/save/save_names.c                             DSG=8c1d0b90
+src/enemy/enemy_effects.c                         DSG=8c1d0c30
+src/event/timeline_effects.c                      DSG=8c1d0d38 DSGMOTION=8c1d0d60 DSGMODEL=8c1d0d90
+src/enemy/enemy_actions.c                         DSG=8c1d0db0
+src/textures/enemy/crowd_a.c                      .data=8c1d0fa8
+src/textures/enemy/crowd_b.c                      .data=8c1d1250
+src/textures/enemy/crowd_c.c                      .data=8c1d1498
+src/effect/impact_effects.c                       DSG=8c1d1780 BSG=8c2fe7d0
+src/textures/enemy/love_shockers.c                .data=8c1d1980
+src/textures/enemy/poison_jam.c                   .data=8c1d1ab8
+src/textures/enemy/noise_tanks.c                  .data=8c1d1bc0
+src/textures/final.c                              .data=8c1d1cd8
+src/stages/final/models.c                         .data=8c1d24b0
+src/stages/benten/overrides.c                     .data=8c1d2668
+src/event/events.c                                DSG=8c1d26c8
+src/sound/effects/ambient_sources.c               DSG=8c1d4490
+src/sound/effects/effect_banks.c                  .data=8c1d44f0
+src/sound/music/stream_files.c                    .data=8c1d72c4
+src/sound/music/music_entries.c                   .data=8c1daa74
+src/demos/attract_replays.c                       DSG=8c1dd0b0
+src/stages/final/targets.c                        DSG=8c1ddd00 BSG=8c2fe810
+src/event/event_transitions.c                     DSG=8c1ddde8
+src/effect/pulse_data.c                           DSG=8c1e0468
+src/stages/final/trail.c                          DSG=8c1e04d0
+src/stages/final/set00.c                          DSG=8c1e0548 BSG=8c2fe868
+src/demos/demo_01.c                               .data=8c1e0590
+src/stages/final/alt.c                            DSG=8c1e0f18 BSG=8c2fe8f0
+src/demos/demo_08.c                               .data=8c1e0f40
+src/textures/options.c                            .data=8c1e1a28
+src/demos/demo_07.c                               .data=8c1e1c10
+src/demos/demo_06.c                               .data=8c1e2418
+src/object/area_effect_heights.c                  DSG=8c1e2d30
+src/demos/demo_17.c                               .data=8c1e2d48
+src/demos/demo_13.c                               .data=8c1e38a0
+src/demos/demo_15.c                               .data=8c1e45e8
+src/demos/demo_05.c                               .data=8c1e54a0
+src/demos/demo_14.c                               .data=8c1e5ee8
+src/demos/demo_transitions.c                      DSG=8c1e6f48
+src/demos/demo_09.c                               .data=8c1e7338
+src/demos/demo_29.c                               .data=8c1e80e0
+src/demos/demo_03.c                               .data=8c1ea5f8
+src/demos/demo_28.c                               .data=8c1eb100
+src/demos/demo_02.c                               .data=8c1edb78
+src/demos/demo_10.c                               .data=8c1eeee0
+src/demos/demo_04.c                               .data=8c1efc98
+src/demos/demo_12.c                               .data=8c1f0780
+src/demos/demo_11.c                               .data=8c1f1538
+src/demos/demo_18.c                               .data=8c1f22e0
+src/demos/demo_21.c                               .data=8c1f3188
+src/demos/demo_22.c                               .data=8c1f4f30
+src/demos/demo_23.c                               .data=8c1f5fe8
+src/enemy/enemy_sound_codes.c                     DSG=8c1f6d50
+src/demos/demo_27.c                               .data=8c1f6d88
+src/demos/demo_16.c                               .data=8c1f7270
+src/demos/demo_20.c                               .data=8c1f8028
+src/demos/demo_19.c                               .data=8c1f8c40
+src/demos/demo_25.c                               .data=8c1f9508
+src/demos/demo_24.c                               .data=8c1fa850
+src/demos/demo_30.c                               .data=8c1fac38
+src/stages/benten/swing_axis.c                    DSG=8c1faca0
+src/demos/demo_26.c                               .data=8c1facb0
+src/stages/bantam/swing_axis.c                    DSG=8c1fad18
+src/sound/test/songs.c                            .data=8c1fad28
+src/stages/bantam/visibility.c                    DSG=8c1fb6e0
+src/stages/grind_square/visibility.c              DSG=8c1fec78
+src/stages/bantam/cells.c                         .data=8c204a90
+src/stages/bantam/models.c                        .data=8c20501c
+src/stages/bantam/objects.c                       DSG=8c205da8
+src/textures/bantam.c                             .data=8c206398
+src/stages/bantam/object_textures.c               DSG=8c20c3f0
+src/stages/grind_square/cells.c                   DSG=8c20c560
+src/stages/grind_square/models.c                  .data=8c20cbb4
+src/stages/grind_square/objects.c                 .data=8c20d2b4 .bss=8c2fea98
+src/stages/grind_square/scroll.c                  DSG=8c20d914
+src/stages/grind_square/regions.c                 .data=8c21610c
+src/textures/grind_square.c                       .data=8c216170
+src/stages/grind_square/object_textures.c         DSG=8c21bb08
+src/demos/demo_32.c                               .data=8c21bc28
+src/demos/demo_31.c                               .data=8c21bc60
+src/demos/demo_33.c                               .data=8c21c3a8
+src/menu/garage_mode_assets.c                     DSG=8c21c3d0
+src/text/save_text.c                              .data=8c21c458
+src/demos/demo_34.c                               .data=8c21c548
+src/demos/demo_35.c                               .data=8c21c570
+src/menu/garage_map_assets.c                      DSG=8c21ccb8
+src/stages/grind_square/prop_scroll.c             DSG=8c21cd48
+src/textures/enemy/turban.c                       .data=8c21d078
+src/enemy/turban/data.c                           DSG=8c21d0f0
+src/textures/enemy/crowd_e.c                      .data=8c21d2f8
+src/draw/display_overlay.c                        DSG=8c21d520
+src/textures/enemy/denki.c                        .data=8c21d540
+src/enemy/denki/data.c                            DSG=8c21d868
+src/stages/bantam/overrides_data.c                DSG=8c21da38
+src/draw/sliding_panel.c                          DSG=8c21dac0
+src/textures/tutorial_01.c                        .data=8c21ddd0
+src/menu/tutorial_assets.c                        DSG=8c21ddf8
+sdk/middleware/sj_rbf.c                           PSG=8c21dec0 CSG=8c2a5858 DSG=8c2a90e8 BSG=8c300ae0
+sdk/middleware/mw_rna.c                           PSG=8c21e32c CSG=8c2a5898 DSG=8c2a9120 BSG=8c3016e0
+sdk/middleware/mw_rnacs.c                         PSG=8c21faa0
+sdk/middleware/mw_rnaer.c                         PSG=8c21fad8 DSG=8c2a9138 BSG=8c302ba8
+sdk/middleware/mw_sdbuf.c                         PSG=8c21fb4c BSG=8c302ca8
+sdk/middleware/mw_sdsb.c                          PSG=8c21fbb0 CSG=8c2a5a70 DSG=8c2a9140 BSG=8c302ce8
+sdk/sofdec/sj_mem_jgr.c                           PSG=8c220bc8 CSG=8c2a5fe0 DSG=8c2a91b8 BSG=8c303238
+sdk/middleware/sj_uni.c                           PSG=8c220edc CSG=8c2a5ff0 DSG=8c2a91f0 BSG=8c3036b8
+sdk/middleware/sj_utl.c                           PSG=8c2213ac
+sdk/shinobi/strt2cw.c                             PSG=8c2213ec CSG=8c2a60f8
+sdk/ninja/dma_kamui_lib.c                         PSG=8c2214e0 BSG=8c3042b8
+sdk/ninja/dummy.c                                 PSG=8c221a80
+sdk/ninja/fballoc_kamui_lib.c                     PSG=8c221ac0 CSG=8c2a6128 DSG=8c2aaa28 BSG=8c3044d8
+sdk/ninja/kamui111/hwinit_kamui_lib.c             PSG=8c224100
+sdk/ninja/inifile_kamui_lib.c                     PSG=8c2244c0 CSG=8c2a6148
+sdk/ninja/kamui111/internal_kamui_lib.c           PSG=8c224520 CSG=8c2a6168 DSG=8c2aaa80 BSG=8c32f4d8
+sdk/ninja/kamui111/interupt_kamui_lib.c           PSG=8c2249c0 DSG=8c2aacf8 BSG=8c32f9e0
+sdk/ninja/kmasm_kamui_lib.src                     PSG=8c2259c0
+sdk/ninja/kamui111/kmcalbac_kamui_lib.c           PSG=8c225a60
+sdk/ninja/kamui111/kmdevice_kamui_lib.c           PSG=8c226060 CSG=8c2a6250
+sdk/ninja/kamui111/kmframe_kamui_lib.c            PSG=8c2268a0 CSG=8c2a62a0 DSG=8c2aad00
+sdk/ninja/kamui111/kmglobal_kamui_lib.c           PSG=8c226c40
+sdk/ninja/kamui111/kmimem_kamui_lib.c             PSG=8c227380
+sdk/ninja/kamui111/kmsrvice_kamui_lib.c           PSG=8c227600
+sdk/ninja/kamui111/kmsurfac_kamui_lib.c           PSG=8c227a60 CSG=8c2a62d0 DSG=8c2aad08 BSG=8c32fa40
+sdk/ninja/kamui111/kmtex_kamui_lib.c              PSG=8c229420 CSG=8c2a6320
+sdk/ninja/kamui111/kmutil_kamui_lib.c             PSG=8c22a8c0 CSG=8c2a6510 DSG=8c2aad98
+sdk/ninja/kamui111/kmvertex_kamui_lib.c           PSG=8c22be80 CSG=8c2a6570 DSG=8c2aada0 BSG=8c32fa58
+sdk/ninja/kamui111/kmvtxbuf_kamui_lib.c           PSG=8c22d460 CSG=8c2a6590 DSG=8c2aaee8 BSG=8c32fad0
+sdk/ninja/kmvtxlst_kamui_lib.c                    PSG=8c22ed60 DSG=8c2aaef0
+sdk/ninja/njAddVector.c                           PSG=8c22ef80
+sdk/ninja/njBezier.c                              PSG=8c22efa0
+sdk/ninja/kamui111/bgplane_kamui_lib.c            PSG=8c22f080 DSG=8c2aaf50
+sdk/ninja/njCalcPoint.c                           PSG=8c230fa0
+sdk/ninja/njCalcPoints.c                          PSG=8c230ffc
+sdk/ninja/njCalcVector.c                          PSG=8c2310ac
+sdk/ninja/njCalcVectors.c                         PSG=8c231118
+sdk/ninja/njCameraMotion.c                        PSG=8c2311c4 DSG=8c2aaf98 CSG=8c2a6600
+sdk/ninja/njCheckBBox.c                           PSG=8c231e6c
+sdk/ninja/njCheckOverlappedRect.c                 PSG=8c231efc
+sdk/ninja/njCheckTextureFormat.c                  PSG=8c232e24
+sdk/ninja/njClearMatrix.c                         PSG=8c233490
+sdk/ninja/njCnkEasyBumpLight.c                    PSG=8c233548 CSG=8c2a6618
+sdk/ninja/njCnkEasyPolygon.c                      PSG=8c2336c4
+sdk/ninja/njCnkEasyPolygonClip.c                  PSG=8c233798
+sdk/ninja/njCnkEasyTexture.c                      PSG=8c233e0c
+sdk/ninja/njCnkEasyTextureBump.c                  PSG=8c233f24
+sdk/ninja/njCnkEasyTextureBumpClip.c              PSG=8c234238 BSG=8c32fbd0
+sdk/ninja/njCnkEasyTextureClip.c                  PSG=8c234a20
+sdk/ninja/njCnkEasyVertexSHV.c                    PSG=8c235168
+sdk/ninja/njCnkEasyVertexSHVN.c                   PSG=8c2351dc
+sdk/ninja/njCnkEasyVertexV.c                      PSG=8c235294
+sdk/ninja/njCnkEasyVertexV1.c                     PSG=8c235308
+sdk/ninja/njCnkEasyVertexVD8.c                    PSG=8c23537c
+sdk/ninja/njCnkEasyVertexVI.c                     PSG=8c2353f0
+sdk/ninja/njCnkEasyVertexVN.c                     PSG=8c235474
+sdk/ninja/njCnkEasyVertexVN1.c                    PSG=8c235534
+sdk/ninja/njCnkEasyVertexVND8.c                   PSG=8c2355f4
+sdk/ninja/njCnkEasyVertexVNNF.c                   PSG=8c235668
+sdk/ninja/njCnkEasyVertexVNX.c                    PSG=8c235770
+sdk/ninja/njCnkEasyVertexVNX1.c                   PSG=8c23586c
+sdk/ninja/njCnkModel.c                            PSG=8c235968 BSG=8c32fbd8
+sdk/ninja/njCnkModelClip.c                        PSG=8c2362e4
+sdk/ninja/njCnkModelE.c                           PSG=8c236388 DSG=8c2aafa8 BSG=8c32fc00
+sdk/ninja/njCnkModelS.c                           PSG=8c236cd0 DSG=8c2aafc8 BSG=8c32fc08
+sdk/ninja/njCnkModifier.c                         PSG=8c237768 BSG=8c32fc10
+sdk/ninja/njCnkModPolygon.c                       PSG=8c2379dc
+sdk/ninja/njCnkModVertex.c                        PSG=8c237ab8
+sdk/ninja/njCnkMotInt.c                           PSG=8c237b34
+sdk/ninja/njCnkMotionE.c                          PSG=8c23861c
+sdk/ninja/njCnkMotionS.c                          PSG=8c238e74
+sdk/ninja/njCnkMotSrc_jgr.c                       PSG=8c23971c DSG=8c2aaff8 CSG=8c2a6638 BSG=8c32fc30
+sdk/ninja/njCnkPolygon.c                          PSG=8c23ad40
+sdk/ninja/njCnkPolygonClip.c                      PSG=8c23b10c
+sdk/ninja/njCnkPolygonD8.c                        PSG=8c23b52c
+sdk/ninja/njCnkPolygonD8Clip.c                    PSG=8c23b914
+sdk/ninja/njCnkPolygonD8Db.c                      PSG=8c23bd70
+sdk/ninja/njCnkPolygonD8DbClip.c                  PSG=8c23c0f4
+sdk/ninja/njCnkPolygonD8DbNearClip.c              PSG=8c23c5a4
+sdk/ninja/njCnkPolygonD8Env.c                     PSG=8c23ca68
+sdk/ninja/njCnkPolygonD8EnvClip.c                 PSG=8c23cf28
+sdk/ninja/njCnkPolygonD8EnvDb.c                   PSG=8c23d438
+sdk/ninja/njCnkPolygonD8EnvDbClip.c               PSG=8c23d840
+sdk/ninja/njCnkPolygonD8NearClip.c                PSG=8c23ddbc
+sdk/ninja/njCnkPolygonDb.c                        PSG=8c23e268
+sdk/ninja/njCnkPolygonDbClip.c                    PSG=8c23e594
+sdk/ninja/njCnkPolygonDbNearClip.c                PSG=8c23ea10
+sdk/ninja/njCnkPolygonEnv.c                       PSG=8c23ef00
+sdk/ninja/njCnkPolygonEnvClip.c                   PSG=8c23f300
+sdk/ninja/njCnkPolygonEnvDb.c                     PSG=8c23f730
+sdk/ninja/njCnkPolygonEnvDbClip.c                 PSG=8c23fa74
+sdk/ninja/njCnkPolygonEnvFlat.c                   PSG=8c23fef8
+sdk/ninja/njCnkPolygonEnvFlatClip.c               PSG=8c2402d8
+sdk/ninja/njCnkPolygonEnvFlatDb.c                 PSG=8c24070c
+sdk/ninja/njCnkPolygonEnvFlatDbClip.c             PSG=8c240a30
+sdk/ninja/njCnkPolygonFlat.c                      PSG=8c240e48
+sdk/ninja/njCnkPolygonFlatClip.c                  PSG=8c24117c
+sdk/ninja/njCnkPolygonFlatDb.c                    PSG=8c241508
+sdk/ninja/njCnkPolygonFlatDbClip.c                PSG=8c24179c
+sdk/ninja/njCnkPolygonFlatDbNearClip.c            PSG=8c241b04
+sdk/ninja/njCnkPolygonFlatNearClip.c              PSG=8c241d7c
+sdk/ninja/njCnkPolygonIL.c                        PSG=8c242050
+sdk/ninja/njCnkPolygonILClip.c                    PSG=8c242244
+sdk/ninja/njCnkPolygonILDb.c                      PSG=8c242544
+sdk/ninja/njCnkPolygonILDbClip.c                  PSG=8c2426bc
+sdk/ninja/njCnkPolygonILDbNearClip.c              PSG=8c242978
+sdk/ninja/njCnkPolygonILEnv.c                     PSG=8c242dbc
+sdk/ninja/njCnkPolygonILEnvClip.c                 PSG=8c243150
+sdk/ninja/njCnkPolygonILEnvDb.c                   PSG=8c243538
+sdk/ninja/njCnkPolygonILEnvDbClip.c               PSG=8c243800
+sdk/ninja/njCnkPolygonILNearClip.c                PSG=8c243ba0
+sdk/ninja/njCnkPolygonNearClip.c                  PSG=8c244040
+sdk/ninja/njCnkPolygonVN.c                        PSG=8c244510
+sdk/ninja/njCnkPolygonVNClip.c                    PSG=8c244944
+sdk/ninja/njCnkPolygonVNDb.c                      PSG=8c244dcc
+sdk/ninja/njCnkPolygonVNDbClip.c                  PSG=8c245188
+sdk/ninja/njCnkPolygonVNDbNearClip.c              PSG=8c245670
+sdk/ninja/njCnkPolygonVNEnv.c                     PSG=8c2459a4
+sdk/ninja/njCnkPolygonVNEnvClip.c                 PSG=8c245e84
+sdk/ninja/njCnkPolygonVNEnvDb.c                   PSG=8c2463b8
+sdk/ninja/njCnkPolygonVNEnvDbClip.c               PSG=8c2467f4
+sdk/ninja/njCnkPolygonVNEnvFlat.c                 PSG=8c246d7c
+sdk/ninja/njCnkPolygonVNEnvFlatClip.c             PSG=8c247248
+sdk/ninja/njCnkPolygonVNEnvFlatDb.c               PSG=8c24776c
+sdk/ninja/njCnkPolygonVNEnvFlatDbClip.c           PSG=8c247b90
+sdk/ninja/njCnkPolygonVNFlat.c                    PSG=8c2480a8
+sdk/ninja/njCnkPolygonVNFlatClip.c                PSG=8c2484cc
+sdk/ninja/njCnkPolygonVNFlatDb.c                  PSG=8c248944
+sdk/ninja/njCnkPolygonVNFlatDbClip.c              PSG=8c248cd8
+sdk/ninja/njCnkPolygonVNIL.c                      PSG=8c249148
+sdk/ninja/njCnkPolygonVNILClip.c                  PSG=8c2494fc
+sdk/ninja/njCnkPolygonVNILDb.c                    PSG=8c2498f0
+sdk/ninja/njCnkPolygonVNILDbClip.c                PSG=8c249bf8
+sdk/ninja/njCnkPolygonVNILEnv.c                   PSG=8c249fa4
+sdk/ninja/njCnkPolygonVNILEnvClip.c               PSG=8c24a444
+sdk/ninja/njCnkPolygonVNILEnvDb.c                 PSG=8c24a928
+sdk/ninja/njCnkPolygonVNILEnvDbClip.c             PSG=8c24acec
+sdk/ninja/njCnkPolygonVNNearClip.c                PSG=8c24b188
+sdk/ninja/njCnkSetMaterial.c                      PSG=8c24b4cc
+sdk/ninja/njCnkShapeE.c                           PSG=8c24b718
+sdk/ninja/njCnkShapeS.c                           PSG=8c24bbbc DSG=8c2ab028
+sdk/ninja/njCnkShapeSrc.c                         PSG=8c24c820 DSG=8c2ab030 CSG=8c2a6668 BSG=8c32fc50
+sdk/ninja/njCnkSimpleBumpLight_jgr.c              PSG=8c24cd5c CSG=8c2a6680
+sdk/ninja/njCnkSimplePolygon.c                    PSG=8c24ced8
+sdk/ninja/njCnkSimplePolygonClip.c                PSG=8c24d088
+sdk/ninja/njCnkSimplePolygonD8.c                  PSG=8c24d29c
+sdk/ninja/njCnkSimplePolygonD8Clip.c              PSG=8c24d42c
+sdk/ninja/njCnkSimplePolygonD8Db.c                PSG=8c24d658
+sdk/ninja/njCnkSimplePolygonD8DbClip.c            PSG=8c24d754
+sdk/ninja/njCnkSimplePolygonD8DbNearClip.c        PSG=8c24d924
+sdk/ninja/njCnkSimplePolygonD8Env.c               PSG=8c24dd3c
+sdk/ninja/njCnkSimplePolygonD8EnvClip.c           PSG=8c24df5c
+sdk/ninja/njCnkSimplePolygonD8EnvDb.c             PSG=8c24e218
+sdk/ninja/njCnkSimplePolygonD8EnvDbClip.c         PSG=8c24e388
+sdk/ninja/njCnkSimplePolygonD8NearClip.c          PSG=8c24e5ec
+sdk/ninja/njCnkSimplePolygonDb.c                  PSG=8c24ea54
+sdk/ninja/njCnkSimplePolygonDbClip.c              PSG=8c24ece0
+sdk/ninja/njCnkSimplePolygonDbNearClip.c          PSG=8c24f034
+sdk/ninja/njCnkSimplePolygonEnv.c                 PSG=8c24f3a8
+sdk/ninja/njCnkSimplePolygonEnvClip.c             PSG=8c24f7f8
+sdk/ninja/njCnkSimplePolygonEnvDb.c               PSG=8c24fd70
+sdk/ninja/njCnkSimplePolygonEnvDbClip.c           PSG=8c2503b8
+sdk/ninja/njCnkSimplePolygonNearClip.c            PSG=8c250dfc
+sdk/ninja/njCnkSimpleTexture.c                    PSG=8c251140
+sdk/ninja/njCnkSimpleTextureBump.c                PSG=8c251338
+sdk/ninja/njCnkSimpleTextureBumpClip.c            PSG=8c251700 BSG=8c32fc70
+sdk/ninja/njCnkSimpleTextureClip.c                PSG=8c251f84
+sdk/ninja/njCnkSimpleTextureD8.c                  PSG=8c252208
+sdk/ninja/njCnkSimpleTextureD8Clip.c              PSG=8c2523c8
+sdk/ninja/njCnkSimpleTextureD8Db.c                PSG=8c2526b0
+sdk/ninja/njCnkSimpleTextureD8DbClip.c            PSG=8c2527fc
+sdk/ninja/njCnkSimpleTextureD8DbNearClip.c        PSG=8c252a80
+sdk/ninja/njCnkSimpleTextureD8Env.c               PSG=8c2530c4
+sdk/ninja/njCnkSimpleTextureD8EnvClip.c           PSG=8c2534d4
+sdk/ninja/njCnkSimpleTextureD8EnvDb.c             PSG=8c2537a0
+sdk/ninja/njCnkSimpleTextureD8EnvDbClip.c         PSG=8c253914
+sdk/ninja/njCnkSimpleTextureD8EnvDbNearClip.c     PSG=8c253b88
+sdk/ninja/njCnkSimpleTextureD8EnvNearClip.c       PSG=8c254214
+sdk/ninja/njCnkSimpleTextureD8NearClip.c          PSG=8c2548f0
+sdk/ninja/njCnkSimpleTextureDb.c                  PSG=8c254f80
+sdk/ninja/njCnkSimpleTextureDbClip.c              PSG=8c255250
+sdk/ninja/njCnkSimpleTextureDbNearClip.c          PSG=8c25560c
+sdk/ninja/njCnkSimpleTextureEnv.c                 PSG=8c255ab0
+sdk/ninja/njCnkSimpleTextureEnvClip.c             PSG=8c255f14
+sdk/ninja/njCnkSimpleTextureEnvDb.c               PSG=8c2564a0
+sdk/ninja/njCnkSimpleTextureEnvDbClip.c           PSG=8c256b00
+sdk/ninja/njCnkSimpleTextureEnvDbNearClip.c       PSG=8c25755c
+sdk/ninja/njCnkSimpleTextureEnvNearClip.c         PSG=8c257a3c
+sdk/ninja/njCnkSimpleTextureNearClip.c            PSG=8c257eac
+sdk/ninja/njCnkSimpleVertexSHV.c                  PSG=8c2582d8
+sdk/ninja/njCnkSimpleVertexSHVN.c                 PSG=8c258344
+sdk/ninja/njCnkSimpleVertexV.c                    PSG=8c2583e4
+sdk/ninja/njCnkSimpleVertexV1.c                   PSG=8c258450
+sdk/ninja/njCnkSimpleVertexVD8.c                  PSG=8c2584bc
+sdk/ninja/njCnkSimpleVertexVI.c                   PSG=8c258528
+sdk/ninja/njCnkSimpleVertexVN.c                   PSG=8c2585c0
+sdk/ninja/njCnkSimpleVertexVN1.c                  PSG=8c258664
+sdk/ninja/njCnkSimpleVertexVND8.c                 PSG=8c25870c
+sdk/ninja/njCnkSimpleVertexVNI.c                  PSG=8c2587a0
+sdk/ninja/njCnkSimpleVertexVNNF.c                 PSG=8c258860
+sdk/ninja/njCnkSimpleVertexVNS4.c                 PSG=8c2589a0
+sdk/ninja/njCnkSimpleVertexVNS5.c                 PSG=8c258aa0
+sdk/ninja/njCnkSimpleVertexVNX.c                  PSG=8c258b80
+sdk/ninja/njCnkSimpleVertexVNX1.c                 PSG=8c258c64
+sdk/ninja/njCnkSimpleVertexVNXD8.c                PSG=8c258d48
+sdk/ninja/njCnkSimpleVertexVS4.c                  PSG=8c258e2c
+sdk/ninja/njCnkSimpleVertexVS5.c                  PSG=8c258ef4
+sdk/ninja/njCnkTexture.c                          PSG=8c258f9c
+sdk/ninja/njCnkTextureClip.c                      PSG=8c25952c
+sdk/ninja/njCnkTextureD8.c                        PSG=8c259b14
+sdk/ninja/njCnkTextureD8Clip.c                    PSG=8c25a088
+sdk/ninja/njCnkTextureD8Db.c                      PSG=8c25a688
+sdk/ninja/njCnkTextureD8DbClip.c                  PSG=8c25ab48
+sdk/ninja/njCnkTextureD8DbNearClip.c              PSG=8c25b188
+sdk/ninja/njCnkTextureD8Env.c                     PSG=8c25b810
+sdk/ninja/njCnkTextureD8EnvClip.c                 PSG=8c25bcdc
+sdk/ninja/njCnkTextureD8EnvDb.c                   PSG=8c25c210
+sdk/ninja/njCnkTextureD8EnvDbClip.c               PSG=8c25c624
+sdk/ninja/njCnkTextureD8EnvDbNearClip.c           PSG=8c25cbac
+sdk/ninja/njCnkTextureD8EnvNearClip.c             PSG=8c25d218
+sdk/ninja/njCnkTextureD8NearClip.c                PSG=8c25d870
+sdk/ninja/njCnkTextureDb.c                        PSG=8c25df08
+sdk/ninja/njCnkTextureDbClip.c                    PSG=8c25e3a8
+sdk/ninja/njCnkTextureDbNearClip.c                PSG=8c25e9e0
+sdk/ninja/njCnkTextureEnv.c                       PSG=8c25f1d0
+sdk/ninja/njCnkTextureEnvClip.c                   PSG=8c25f5e0
+sdk/ninja/njCnkTextureEnvDb.c                     PSG=8c25fa20
+sdk/ninja/njCnkTextureEnvDbClip.c                 PSG=8c25fd74
+sdk/ninja/njCnkTextureEnvDbNearClip.c             PSG=8c260208
+sdk/ninja/njCnkTextureEnvFlat.c                   PSG=8c2606c8
+sdk/ninja/njCnkTextureEnvFlatClip.c               PSG=8c260ab8
+sdk/ninja/njCnkTextureEnvFlatDb.c                 PSG=8c260efc
+sdk/ninja/njCnkTextureEnvFlatDbClip.c             PSG=8c261230
+sdk/ninja/njCnkTextureEnvFlatDbNearClip.c         PSG=8c261658
+sdk/ninja/njCnkTextureEnvFlatNearClip.c           PSG=8c2619d8
+sdk/ninja/njCnkTextureEnvNearClip.c               PSG=8c261dac
+sdk/ninja/njCnkTextureFlat.c                      PSG=8c262264
+sdk/ninja/njCnkTextureFlatClip.c                  PSG=8c262690
+sdk/ninja/njCnkTextureFlatDb.c                    PSG=8c262b38
+sdk/ninja/njCnkTextureFlatDbClip.c                PSG=8c262ebc
+sdk/ninja/njCnkTextureFlatDbNearClip.c            PSG=8c26333c
+sdk/ninja/njCnkTextureFlatNearClip.c              PSG=8c2636d0
+sdk/ninja/njCnkTextureIL.c                        PSG=8c263ab8
+sdk/ninja/njCnkTextureILClip.c                    PSG=8c263e68
+sdk/ninja/njCnkTextureILDb.c                      PSG=8c264284
+sdk/ninja/njCnkTextureILDbClip.c                  PSG=8c264574
+sdk/ninja/njCnkTextureILDbNearClip.c              PSG=8c264950
+sdk/ninja/njCnkTextureILEnv.c                     PSG=8c265078
+sdk/ninja/njCnkTextureILEnvClip.c                 PSG=8c26541c
+sdk/ninja/njCnkTextureILEnvDb.c                   PSG=8c265814
+sdk/ninja/njCnkTextureILEnvDbClip.c               PSG=8c265aec
+sdk/ninja/njCnkTextureILEnvDbNearClip.c           PSG=8c265e9c
+sdk/ninja/njCnkTextureILEnvNearClip.c             PSG=8c266608
+sdk/ninja/njCnkTextureILNearClip.c                PSG=8c266dd0
+sdk/ninja/njCnkTextureNearClip.c                  PSG=8c267558
+sdk/ninja/njCnkTextureVN.c                        PSG=8c267d04
+sdk/ninja/njCnkTextureVNClip.c                    PSG=8c2682b8
+sdk/ninja/njCnkTextureVNDb.c                      PSG=8c2688d4
+sdk/ninja/njCnkTextureVNDbClip.c                  PSG=8c268dcc
+sdk/ninja/njCnkTextureVNDbNearClip.c              PSG=8c269438
+sdk/ninja/njCnkTextureVNEnv.c                     PSG=8c269924
+sdk/ninja/njCnkTextureVNEnvClip.c                 PSG=8c269e18
+sdk/ninja/njCnkTextureVNEnvDb.c                   PSG=8c26a35c
+sdk/ninja/njCnkTextureVNEnvDbClip.c               PSG=8c26a7a8
+sdk/ninja/njCnkTextureVNEnvFlat.c                 PSG=8c26ad44
+sdk/ninja/njCnkTextureVNEnvFlatClip.c             PSG=8c26b224
+sdk/ninja/njCnkTextureVNEnvFlatDb.c               PSG=8c26b758
+sdk/ninja/njCnkTextureVNEnvFlatDbClip.c           PSG=8c26bb88
+sdk/ninja/njCnkTextureVNFlat.c                    PSG=8c26c0b0
+sdk/ninja/njCnkTextureVNFlatClip.c                PSG=8c26c608
+sdk/ninja/njCnkTextureVNFlatDb.c                  PSG=8c26cbb8
+sdk/ninja/njCnkTextureVNFlatDbClip.c              PSG=8c26d054
+sdk/ninja/njCnkTextureVNIL.c                      PSG=8c26d5e8
+sdk/ninja/njCnkTextureVNILClip.c                  PSG=8c26daf4
+sdk/ninja/njCnkTextureVNILDb.c                    PSG=8c26e050
+sdk/ninja/njCnkTextureVNILDbClip.c                PSG=8c26e47c
+sdk/ninja/njCnkTextureVNILEnv.c                   PSG=8c26e980
+sdk/ninja/njCnkTextureVNILEnvClip.c               PSG=8c26ee30
+sdk/ninja/njCnkTextureVNILEnvDb.c                 PSG=8c26f32c
+sdk/ninja/njCnkTextureVNILEnvDbClip.c             PSG=8c26f6fc
+sdk/ninja/njCnkTextureVNNearClip.c                PSG=8c26fbb0
+sdk/ninja/njCnkVertexSHV.c                        PSG=8c270098
+sdk/ninja/njCnkVertexSHVN.c                       PSG=8c27012c
+sdk/ninja/njCnkVertexV.c                          PSG=8c2701c4
+sdk/ninja/njCnkVertexVD8.c                        PSG=8c27025c
+sdk/ninja/njCnkVertexVIN.c                        PSG=8c2702f4
+sdk/ninja/njCnkVertexVN.c                         PSG=8c2703b4
+sdk/ninja/njCnkVertexVND8.c                       PSG=8c270450
+sdk/ninja/njCnkVertexVNF.c                        PSG=8c2704ec
+sdk/ninja/njCnkVertexVNIN.c                       PSG=8c270588
+sdk/ninja/njCnkVertexVNNF.c                       PSG=8c27064c
+sdk/ninja/njCnkVertexVNS4.c                       PSG=8c2706ec
+sdk/ninja/njCnkVertexVNS5.c                       PSG=8c270818
+sdk/ninja/njCnkVertexVNUF.c                       PSG=8c270924
+sdk/ninja/njCnkVertexVNX.c                        PSG=8c2709c0
+sdk/ninja/njCnkVertexVNXD8.c                      PSG=8c270a94
+sdk/ninja/njCnkVertexVNXUF.c                      PSG=8c270b6c
+sdk/ninja/njCnkVertexVS4.c                        PSG=8c270c44
+sdk/ninja/njCnkVertexVS5.c                        PSG=8c270d6c
+sdk/ninja/njCnkVertexVUF.c                        PSG=8c270e74
+sdk/ninja/njCollisionCheckBB.c                    PSG=8c270f10 CSG=8c2a66a0
+sdk/ninja/njCollisionCheckBC.c                    PSG=8c2711ec CSG=8c2a6700
+sdk/ninja/njCollisionCheckBS.c                    PSG=8c271fa4 CSG=8c2a67d8
+sdk/ninja/njCollisionCheckCC.c                    PSG=8c2725d0
+sdk/ninja/njCollisionCheckSC.c                    PSG=8c272c24
+sdk/ninja/njCollisionCheckSS.c                    PSG=8c272e64
+sdk/ninja/njCombination.c                         PSG=8c272ebc
+sdk/ninja/njControl.c                             PSG=8c272eec
+sdk/ninja/njCos.c                                 PSG=8c272f90
+sdk/ninja/njCreateTextureSurface.c                PSG=8c272fa0
+sdk/ninja/njCubicBezier.c                         PSG=8c273000
+sdk/ninja/njDebug.c                               PSG=8c273094 DSG=8c2af138 CSG=8c2a68b0 BSG=8c32fc78
+sdk/ninja/njDetMatrix.c                           PSG=8c273b64
+sdk/ninja/njDistanceL2L.c                         PSG=8c273cc0
+sdk/ninja/njDistanceL2PL.c                        PSG=8c273fc4
+sdk/ninja/njDistanceP2L.c                         PSG=8c27409c
+sdk/ninja/njDistanceP2P.c                         PSG=8c274194
+sdk/ninja/njDistanceP2PL.c                        PSG=8c2741d8
+sdk/ninja/njDistancePL2PL.c                       PSG=8c274280
+sdk/ninja/njDraw.c                                PSG=8c2744bc
+sdk/ninja/njDrawPolygon2D.c                       PSG=8c274714 DSG=8c2af148 BSG=8c32fcc8
+sdk/ninja/njDrawPolygon3.c                        PSG=8c275114
+sdk/ninja/njDrawPolygon3D.c                       PSG=8c275968
+sdk/ninja/njDrawTexture3.c                        PSG=8c275bf0
+sdk/ninja/njFadeDisable.c                         PSG=8c276518
+sdk/ninja/njFraction.c                            PSG=8c276548 BSG=8c32fd90
+sdk/ninja/njGetBoxMinMax.c                        PSG=8c27655c
+sdk/ninja/njGetCapsuleMinMax.c                    PSG=8c276628
+sdk/ninja/njGetMatrix.c                           PSG=8c2766d4
+sdk/ninja/njGetPlaneNormal2.c                     PSG=8c276700
+sdk/ninja/njGetSphereMinMax.c                     PSG=8c276764
+sdk/ninja/njGetTextureNumG.c                      PSG=8c2767a8
+sdk/ninja/njInitCacheTexture.c                    PSG=8c2767b4 BSG=8c330b00
+sdk/ninja/njInitCamera.c                          PSG=8c2768a0
+sdk/ninja/njInitMatrix.c                          PSG=8c2768e0
+sdk/ninja/njInitView.c                            PSG=8c27698c
+sdk/ninja/njInnerProduct.c                        PSG=8c2769f8
+sdk/ninja/njInvertMatrix.c                        PSG=8c276a18
+sdk/ninja/njIsParalellL2L.c                       PSG=8c277220
+sdk/ninja/njIsParalellL2PL.c                      PSG=8c2772bc
+sdk/ninja/njIsParalellPL2PL.c                     PSG=8c277358
+sdk/ninja/njkm.c                                  PSG=8c2773f4 BSG=8c330b28
+sdk/ninja/njkmTexture.c                           PSG=8c27822c
+sdk/ninja/njkmModes.c                             PSG=8c278384
+sdk/ninja/njLightSystemInit.c                     PSG=8c2785d0
+sdk/ninja/njLoadTextureLN_jgr.c                   PSG=8c278644 CSG=8c2a68b8 DSG=8c2af1e0
+sdk/ninja/njLoadTextureNum.c                      PSG=8c279b48
+sdk/ninja/njLtSrcs3.c                             PSG=8c279b70 DSG=8c2af1e8 BSG=8c330b60
+sdk/ninja/njMemBlock.src                          PSG=8c27a3cc
+sdk/ninja/njMem.c                                 PSG=8c27a468
+sdk/ninja/njMirror.c                              PSG=8c27a498
+sdk/ninja/njMultiMatrix.c                         PSG=8c27a52c
+sdk/ninja/njOuterProduct.c                        PSG=8c27a700
+sdk/ninja/njPointCamereInterest.c                 PSG=8c27a748
+sdk/ninja/njPopMatrix.c                           PSG=8c27a85c
+sdk/ninja/njPopMatrixEx.c                         PSG=8c27a8a0
+sdk/ninja/njProjectScreen.c                       PSG=8c27a8e0
+sdk/ninja/njPushMatrix.c                          PSG=8c27a974
+sdk/ninja/njPushMatrixEx.c                        PSG=8c27a9f8
+sdk/ninja/njQuaternionEx.c                        PSG=8c27aa44 CSG=8c2a68c0
+sdk/ninja/njReadTexture.c                         PSG=8c27ac10
+sdk/ninja/njReleaseCacheTextureAll_jgr.c          PSG=8c27ad00
+sdk/ninja/njReleaseTexture.c                      PSG=8c27adac
+sdk/ninja/njReleaseTextureAll_jgr.c               PSG=8c27ae04
+sdk/ninja/njReleaseTextureNum_jgr.c               PSG=8c27af34
+sdk/ninja/njReLoadRectangleTexturePart_jgr.c      PSG=8c27b0d8 CSG=8c2a6900
+sdk/ninja/njReLoadTextureNum_jgr.c                PSG=8c27b378 CSG=8c2a6908
+sdk/ninja/njReLoadTextureNumG.c                   PSG=8c27b6f0
+sdk/ninja/njRgbPack.c                             PSG=8c27b774
+sdk/ninja/njRollCameraInterest.c                  PSG=8c27b980
+sdk/ninja/njRotate.c                              PSG=8c27ba2c
+sdk/ninja/njRotateEx.c                            PSG=8c27bdb0
+sdk/ninja/njRotateX.c                             PSG=8c27be48
+sdk/ninja/njRotateXYZ.c                           PSG=8c27bedc
+sdk/ninja/njRotateY.c                             PSG=8c27c0b0
+sdk/ninja/njRotateZ.c                             PSG=8c27c14c
+sdk/ninja/njRotateZXY.c                           PSG=8c27c1e8
+sdk/ninja/njRoundOff.c                            PSG=8c27c3bc
+sdk/ninja/njScale.c                               PSG=8c27c3e0
+sdk/ninja/njScaleEx.c                             PSG=8c27c48c
+sdk/ninja/njScalor.c                              PSG=8c27c4cc
+sdk/ninja/njScalor2.c                             PSG=8c27c4e0
+sdk/ninja/njSetAspect.c                           PSG=8c27c4f4
+sdk/ninja/njSetCamera.c                           PSG=8c27c50c
+sdk/ninja/njSetCameraAngle.c                      PSG=8c27c7b8
+sdk/ninja/njSetCameraDepthZ.c                     PSG=8c27c7c0
+sdk/ninja/njSetMatrix.c                           PSG=8c27c7f8
+sdk/ninja/njSetPerspective.c                      PSG=8c27c86c
+sdk/ninja/njSetScreen.c                           PSG=8c27c894
+sdk/ninja/njSetTextureInfo.c                      PSG=8c27c8ac
+sdk/ninja/njSetTextureNumG.c                      PSG=8c27c8cc
+sdk/ninja/njSetTextureParam.c                     PSG=8c27c99c
+sdk/ninja/njSetView.c                             PSG=8c27cae0
+sdk/ninja/njSin.c                                 PSG=8c27cc70
+sdk/ninja/njSprite.src                            PSG=8c27cc7c CSG=8c2a6910
+sdk/ninja/njSqrt.c                                PSG=8c27d824
+sdk/ninja/njSubVector.c                           PSG=8c27d854
+sdk/ninja/njSystem.c                              PSG=8c27d874 CSG=8c2a6928 DSG=8c2af280 BSG=8c330c80
+sdk/ninja/njTan.c                                 PSG=8c27f3ec
+sdk/ninja/njTexFile.c                             PSG=8c27f3fc DSG=8c2af2b0 BSG=8c338c88
+sdk/ninja/njTexinner_jgr.c                        PSG=8c27f988
+sdk/ninja/njTexList_jgr.c                         PSG=8c27fb50 DSG=8c2af2d8
+sdk/ninja/njTexLoad_jgr.c                         PSG=8c27ff84 BSG32=8c35cf20
+sdk/ninja/njTexLoadLow.c                          PSG=8c2801e0
+sdk/ninja/njTexLow_jgr.c                          PSG=8c280404 DSG=8c2af2e0
+sdk/ninja/njTexMemCopy.src                        PSG=8c2805c4
+sdk/ninja/njTexpvr_jgr.c                          PSG=8c280664
+sdk/ninja/njTexStride.c                           PSG=8c280870
+sdk/ninja/njTexture.c                             PSG=8c280b4c
+sdk/ninja/njTranslate.c                           PSG=8c280dfc
+sdk/ninja/njTranslateCameraPosition.c             PSG=8c280e64
+sdk/ninja/njTranslateEx.c                         PSG=8c280e80
+sdk/ninja/njTri_Filled.c                          PSG=8c280e98
+sdk/ninja/njTri_Filled_With_Tex.c                 PSG=8c2814d0
+sdk/ninja/njTri_Wired.c                           PSG=8c281bec
+sdk/ninja/njTri_Wired_With_Tex.c                  PSG=8c2820b0
+sdk/ninja/njUnitMatrix.c                          PSG=8c282624
+sdk/ninja/njUnitRotPortion.c                      PSG=8c282690
+sdk/ninja/njUnitTransPortion.c                    PSG=8c2826d8
+sdk/ninja/njUnitVector.c                          PSG=8c2826fc
+sdk/ninja/kamui111/tactrl_kamui_lib.c             PSG=8c282720 DSG=8c2af3a8
+sdk/ninja/kamui111/video_kamui_lib.c              PSG=8c283360 CSG=8c2a6af8
+sdk/shinobi/gdc_lib.src                           P=8c284548
+sdk/shinobi/fm.c                                  PSG=8c28464c CSG=8c2a6b50 DSG=8c2af3c0 BSG=8c338c90
+sdk/shinobi/fmcrc.c                               PSG=8c284dac CSG=8c2a6b98
+sdk/shinobi/gdctl.c                               PSG=8c284de8 CSG=8c2a6e78
+sdk/shinobi/gdDec.c                               PSG=8c285148 CSG=8c2a6ec8
+sdk/shinobi/gdfs.c                                PSG=8c285320 CSG=8c2a70c8 DSG=8c2af3c8 BSG=8c338d08
+sdk/shinobi/gdfsdir.c                             PSG=8c286654 CSG=8c2a7188
+sdk/shinobi/gdfshn.c                              PSG=8c286ba4
+sdk/shinobi/gdfsif.c                              PSG=8c287488 DSG=8c2af3d8
+sdk/shinobi/kcfg.src                              P=8c287728
+sdk/shinobi/kdapi.c                               PSG=8c287764 CSG=8c2a7190 BSG=8c338d68
+sdk/shinobi/lcdasm.src                            PSG=8c288bbc
+sdk/shinobi/lcdvms.c                              PSG=8c288c6c BSG=8c339338
+sdk/shinobi/mpapi.c                               PSG=8c288dcc CSG=8c2a7270 DSG=8c2af3e0 BSG=8c339938
+sdk/shinobi/mpasm.src                             PSG=8c289774
+sdk/shinobi/mpdrv.c                               PSG=8c289788 CSG=8c2a7298 DSG=8c2af3e8
+sdk/shinobi/mpsmp.src                             PSG=8c28aa1c
+sdk/shinobi/pdmain.c                              PSG=8c28ad60 CSG=8c2a7348 BSG=8c33ab38
+sdk/shinobi/pdvib.c                               PSG=8c28b424 CSG=8c2a7398 BSG=8c33b0c0
+sdk/shinobi/pdvibmx.c                             PSG=8c28b8a0 CSG=8c2a73f0
+sdk/shinobi/rfiber.c                              PSG=8c28b974 BSG=8c33b360
+sdk/shinobi/sg_syBrd.c                            PSG=8c28bd7c
+sdk/shinobi/sg_sybt.c                             PSG=8c28be08 CSG=8c2a73f8
+sdk/shinobi/sg_syCbl.c                            PSG=8c28be68 CSG=8c2a7428
+sdk/shinobi/sg_sycf.c                             PSG=8c28be8c CSG=8c2a7458 DSG=8c2af3f8
+sdk/shinobi/sg_syrtc.c                            PSG=8c28c0d4 CSG=8c2a7488 BSG=8c33ce68
+sdk/shinobi/sh4tmr.c                              PSG=8c28c6d0 CSG=8c2a7518 BSG=8c33ce80
+sdk/shinobi/sy_g2_aica_fifo_is_empty.c            PSG=8c28ca7c
+sdk/shinobi/sy_g2_aica_fifo_wait_empty.c          PSG=8c28ca90
+sdk/shinobi/sy_g2_dma_close.c                     PSG=8c28cacc
+sdk/shinobi/sy_g2_dma_end_interrupt_handler.c     PSG=8c28cb10
+sdk/shinobi/sy_g2_dma_is_busy.c                   PSG=8c28cb9c
+sdk/shinobi/r10/sy_g2_dma_open.c                  PSG=8c28cbec
+sdk/shinobi/sy_g2_dma_reset.c                     PSG=8c28cd04
+sdk/shinobi/sy_g2_dma_resume.c                    PSG=8c28cdfc
+sdk/shinobi/sy_g2_dma_resume_all.c                PSG=8c28ce1c
+sdk/shinobi/sy_g2_dma_set_prm.c                   PSG=8c28ce60
+sdk/shinobi/sy_g2_dma_set_protect.c               PSG=8c28cef8 DSG=8c2af400
+sdk/shinobi/sy_g2_dma_suspend.c                   PSG=8c28cf5c
+sdk/shinobi/sy_g2_dma_suspend_all.c               PSG=8c28cfa4
+sdk/shinobi/sy_g2_dma_trigger.c                   PSG=8c28cfe8
+sdk/shinobi/sy_g2_fifo_is_empty.c                 PSG=8c28d0c4
+sdk/shinobi/sy_g2_fifo_wait_empty.c               PSG=8c28d0d8
+sdk/shinobi/r10/sy_g2_read.c                      PSG=8c28d114
+sdk/shinobi/sy_g2_sys_init.c                      PSG=8c28d25c
+sdk/shinobi/r10/sy_g2_write.c                     PSG=8c28d464
+sdk/shinobi/r10/sybtcfg.c                         PSG=8c28d608 CSG=8c2a7578
+sdk/shinobi/sybtfl.src                            P=8c28d704
+sdk/shinobi/syCache_jgr.c                         PSG=8c28d754 CSG=8c2a75a8 BSG=8c33cfc8
+sdk/shinobi/syChain.c                             PSG=8c28e0dc CSG=8c2a75e0 BSG=8c33cfe0
+sdk/shinobi/syhw.c                                PSG=8c28e5a0 CSG=8c2a7618 DSG=8c2af418
+sdk/shinobi/syIntChkDump.c                        PSG=8c28e6b8 CSG=8c2a7928 BSG=8c33e2e0
+sdk/shinobi/syIntChkIsr.src                       PSG=8c28e97c
+sdk/shinobi/syIntChkScif.c                        PSG=8c28ea74 BSG=8c33e2e8
+sdk/shinobi/syIntCtrl.c                           PSG=8c28ecf4 CSG=8c2a7ba0
+sdk/shinobi/syIntIsr.src                          PSG=8c28eeec
+sdk/shinobi/syMalloc.c                            PSG=8c28f2c8 CSG=8c2a7bd8 BSG=8c33e2f8
+sdk/shinobi/syMmu.c                               PSG=8c28f6fc CSG=8c2a7c20
+sdk/shinobi/sySq.c                                PSG=8c28f80c CSG=8c2a7c58 BSG=8c33e330
+sdk/shinobi/vms_rw.c                              PSG=8c28f978 CSG=8c2a7c90 BSG=8c33e398
+sdk/shinobi/vmsapi.c                              PSG=8c28fc10 CSG=8c2a7c98 DSG=8c2af420 BSG=8c33e3a0
+sdk/shinobi/vmsasm.src                            PSG=8c290868
+sdk/shinobi/vmscmd.c                              PSG=8c290898 BSG=8c33e3b8
+sdk/shinobi/vmsfib.c                              PSG=8c290e78 BSG=8c3407d8
+sdk/shinobi/vmsio.c                               PSG=8c290ee4 CSG=8c2a7d00 DSG=8c2af428
+sdk/shinobi/vmsphys.c                             PSG=8c2914a4 CSG=8c2a7d20 DSG=8c2af430 BSG=8c3407e0
+sdk/shinobi/vmsutil.c                             PSG=8c295498 DSG=8c2af598
+sdk/ninja/njCnkModelE_jgr.c                       PSG=8c29587c DSG=8c2af5b8 BSG=8c346b48
+sdk/ninja/njCnkTextureE_jgr.c                     PSG=8c2960ac
+sdk/ninja/njCnkPolygonE_jgr.c                     PSG=8c296b58
+src/motion/chunk_vertices.src                     P=8c297420
+sdk/sofdec/lsc_crs.c                              PSG=8c297550
+sdk/sofdec/adx_baif.c                             PSG=8c297580 CSG=8c2a7d38
+sdk/sofdec/adx_bau.c                              PSG=8c297c6c CSG=8c2a7d48 DSG=8c2af5c8
+sdk/sofdec/adx_bsc_jgr.c                          PSG=8c2983d0 BSG=8c346b70
+sdk/sofdec/adx_bsps_jgr.c                         PSG=8c298bd4 CSG=8c2a7d58
+sdk/sofdec/adx_bwav.c                             PSG=8c298e9c CSG=8c2a7d60 DSG=8c2af7c8
+sdk/sofdec/adx_crs.c                              PSG=8c2994dc DSG=8c2af7d8
+sdk/sofdec/adx_dcd.c                              PSG=8c29953c
+sdk/sofdec/adx_dcd2.c                             PSG=8c299944
+sdk/sofdec/adx_dcda.c                             PSG=8c299a5c
+sdk/sofdec/adx_errs.c                             PSG=8c299c58 DSG=8c2af7e0 BSG=8c3470d0
+sdk/sofdec/adx_fcch.c                             PSG=8c299cec CSG=8c2a7d80
+sdk/sofdec/adx_fini.c                             PSG=8c299ff8 BSG=8c3471d0
+sdk/sofdec/adx_fs.c                               PSG=8c29a090 CSG=8c2a7d88 BSG=8c3488f8
+sdk/sofdec/adx_inis.c                             PSG=8c29ae34 CSG=8c2a83f8 DSG=8c2af7e8
+sdk/sofdec/adx_link.c                             PSG=8c29aff8 CSG=8c2a8400
+sdk/sofdec/adx_rnas_jgr.c                         PSG=8c29b138
+sdk/sofdec/adx_sjd.c                              PSG=8c29b25c BSG=8c34c9f8
+sdk/sofdec/adx_stms.c                             PSG=8c29b9dc CSG=8c2a8c60 DSG=8c2afce8 BSG=8c34ced8
+sdk/sofdec/adx_tlk.c                              PSG=8c29bfec CSG=8c2a8d38 DSG=8c2afcf0
+sdk/sofdec/adx_tlk3.c                             PSG=8c29caa8
+sdk/sofdec/adx_tlk2.c                             PSG=8c29cc6c CSG=8c2a8d68
+sdk/sofdec/adx_tsvr.c                             PSG=8c29ceb0 CSG=8c2a8e50 DSG=8c2afd08
+sdk/sofdec/adx_xpnd.c                             PSG=8c29d9a0 DSG=8c2afd10 BSG=8c34db58
+sdk/sofdec/lsc.c                                  PSG=8c29dbbc CSG=8c2a8ec0 DSG=8c2afd18
+sdk/sofdec/adx_meter.c                            PSG=8c29e180 DSG=8c2afd28 BSG=8c34dcf8
+sdk/sofdec/lsc_err.c                              PSG=8c29e4bc DSG=8c2afd30 BSG=8c34de78
+sdk/sofdec/lsc_fs.c                               PSG=8c29e524
+sdk/sofdec/lsc_ini.c                              PSG=8c29e574 CSG=8c2a8fc0 DSG=8c2afd38 BSG=8c34df78
+sdk/sofdec/lsc_svr.c                              PSG=8c29e64c CSG=8c2a8ff0 BSG=8c34f718
+sdk/sound/sd_arm7_reset_rel.c                     PSG=8c29e988
+sdk/sound/sd_bank_download.c                      PSG=8c29ea00
+sdk/sound/sd_drv_check_execute.c                  PSG=8c29ea6c
+sdk/sound/sd_drv_finish.c                         PSG=8c29eaf4 BSG=8c35a118
+sdk/sound/sd_drv_get_execute_counter.c            PSG=8c29ec8c
+sdk/sound/sd_drv_get_info.c                       PSG=8c29ed00
+sdk/sound/sd_drv_init.c                           PSG=8c29ee04
+sdk/sound/sd_drv_midi_set_pan.c                   PSG=8c29ef48 BSG=8c35a130
+sdk/sound/sd_drv_midi_set_pitch.c                 PSG=8c29efc0 BSG=8c35a148
+sdk/sound/sd_drv_midi_set_speed.c                 PSG=8c29f044 BSG=8c35a160
+sdk/sound/sd_drv_midi_set_vol.c                   PSG=8c29f0cc BSG=8c35a178
+sdk/sound/sd_drv_pstm_set_pan.c                   PSG=8c29f144 BSG=8c35a190
+sdk/sound/sd_drv_pstm_set_pitch.c                 PSG=8c29f204 BSG=8c35a1a8
+sdk/sound/sd_drv_pstm_set_vol.c                   PSG=8c29f2d8 BSG=8c35a1c0
+sdk/sound/sd_drv_shot_set_pan.c                   PSG=8c29f398 BSG=8c35a1d8
+sdk/sound/sd_drv_shot_set_pitch.c                 PSG=8c29f410 BSG=8c35a1f0
+sdk/sound/sd_drv_shot_set_vol.c                   PSG=8c29f494 BSG=8c35a208
+sdk/sound/sd_host_cmd_2nd_buf_init.c              PSG=8c29f50c DSG=8c2afd58 BSG=8c35a228
+sdk/sound/sd_host_cmd_2nd_buf_send.c              PSG=8c29f5b8
+sdk/sound/sd_host_cmd_prim_buf_flush.c            PSG=8c29f6c8
+sdk/sound/sd_host_cmd_prim_buf_init.c             PSG=8c29f7d0 BSG=8c35a230
+sdk/sound/sd_host_cmd_prim_buf_set.c              PSG=8c29f884
+sdk/sound/sd_host_cmd_server.c                    PSG=8c29f900
+sdk/sound/sd_host_cmd_set.c                       PSG=8c29f95c
+sdk/sound/sd_lib_init.c                           PSG=8c29fa24
+sdk/sound/sd_memblk_check.c                       PSG=8c29fad0
+sdk/sound/sd_memblk_cpu_transfer.c                PSG=8c29fb40
+sdk/sound/sd_memblk_create.c                      PSG=8c29fbe4
+sdk/sound/sd_memblk_destroy.c                     PSG=8c29fca8
+sdk/sound/sd_memblk_dma_transfer.c                PSG=8c29fd90 DSG=8c2afd78 BSG=8c35a238
+sdk/sound/sd_memblk_end_transfer_handller.c       PSG=8c29ff30
+sdk/sound/sd_memblk_execute_callback.c            PSG=8c29fff8
+sdk/sound/sd_memblk_get_stat.c                    PSG=8c2a0044
+sdk/sound/sd_memblk_get_transfer_mode.c           PSG=8c2a00bc
+sdk/sound/sd_memblk_init.c                        PSG=8c2a00d4 BSG=8c35c240
+sdk/sound/sd_memblk_queue_get_push_num.c          PSG=8c2a01d8
+sdk/sound/sd_memblk_queue_init.c                  PSG=8c2a0218 DSG=8c2afd80 BSG=8c35c248
+sdk/sound/sd_memblk_queue_pop.c                   PSG=8c2a0308
+sdk/sound/sd_memblk_queue_push.c                  PSG=8c2a03ec
+sdk/sound/sd_memblk_server.c                      PSG=8c2a04bc
+sdk/sound/sd_memblk_set_prm.c                     PSG=8c2a0534
+sdk/sound/sd_memblk_set_real_use_adr.c            PSG=8c2a05d4
+sdk/sound/sd_memblk_set_real_use_callback.c       PSG=8c2a05fc
+sdk/sound/sd_memblk_set_real_use_prm.c            PSG=8c2a062c
+sdk/sound/sd_memblk_set_real_use_sz.c             PSG=8c2a06bc
+sdk/sound/sd_memblk_set_stat.c                    PSG=8c2a06e4
+sdk/sound/sd_memblk_set_transfer_mode.c           PSG=8c2a070c
+sdk/sound/sd_memblk_set_user_set_adr.c            PSG=8c2a0778
+sdk/sound/sd_memblk_set_user_set_callback.c       PSG=8c2a07a0
+sdk/sound/sd_memblk_set_user_set_prm.c            PSG=8c2a07d0
+sdk/sound/sd_memblk_set_user_set_sz.c             PSG=8c2a0860
+sdk/sound/sd_memblk_transfer.c                    PSG=8c2a0888
+sdk/sound/sd_midi_close_port.c                    PSG=8c2a0a04
+sdk/sound/sd_midi_continue.c                      PSG=8c2a0a7c BSG=8c35c258
+sdk/sound/sd_midi_get_cur_adr.c                   PSG=8c2a0ae0
+sdk/sound/sd_midi_get_drct_lev.c                  PSG=8c2a0b60
+sdk/sound/sd_midi_get_err.c                       PSG=8c2a0be4
+sdk/sound/sd_midi_get_flg.c                       PSG=8c2a0c90
+sdk/sound/sd_midi_get_fx_lev.c                    PSG=8c2a0d78
+sdk/sound/sd_midi_get_pan.c                       PSG=8c2a0dfc
+sdk/sound/sd_midi_get_pitch.c                     PSG=8c2a0e80
+sdk/sound/sd_midi_get_speed.c                     PSG=8c2a0f08
+sdk/sound/sd_midi_get_stat.c                      PSG=8c2a0f90
+sdk/sound/sd_midi_get_total_beat_time.c           PSG=8c2a1080
+sdk/sound/sd_midi_get_vol.c                       PSG=8c2a10f0
+sdk/sound/sd_midi_open_port.c                     PSG=8c2a1174
+sdk/sound/sd_midi_play.c                          PSG=8c2a11c4 BSG=8c35c270
+sdk/sound/sd_midi_reset_prm.c                     PSG=8c2a12ac BSG=8c35c288
+sdk/sound/sd_midi_reset_prm_wrk.c                 PSG=8c2a1324 DSG=8c2afd88
+sdk/sound/sd_midi_server.c                        PSG=8c2a1398
+sdk/sound/sd_midi_set_fx_lev.c                    PSG=8c2a15b4 BSG=8c35c2a0
+sdk/sound/sd_midi_set_pan.c                       PSG=8c2a1648
+sdk/sound/sd_midi_set_pitch.c                     PSG=8c2a16fc
+sdk/sound/sd_midi_set_vol.c                       PSG=8c2a17b0
+sdk/sound/sd_midi_stop.c                          PSG=8c2a1864 BSG=8c35c2b8
+sdk/sound/sd_module_check_port.c                  PSG=8c2a18e0
+sdk/sound/sd_module_close_port.c                  PSG=8c2a1928
+sdk/sound/sd_module_open_port.c                   PSG=8c2a1964
+sdk/sound/sd_module_ref_init.c                    PSG=8c2a1a8c
+sdk/sound/sd_move_snd_mem_to_wrk_mem.c            PSG=8c2a1c54
+sdk/sound/sd_move_wrk_mem_to_snd_mem.c            PSG=8c2a1cc8
+sdk/sound/sd_multi_unit_download.c                PSG=8c2a1d68
+sdk/sound/sd_pstm_close_port.c                    PSG=8c2a1e88
+sdk/sound/sd_pstm_close_port_mw.c                 PSG=8c2a1f58
+sdk/sound/sd_pstm_get_cur_adr.c                   PSG=8c2a1f64
+sdk/sound/sd_pstm_get_cur_adr_mw.c                PSG=8c2a2078
+sdk/sound/sd_pstm_get_flg.c                       PSG=8c2a2084
+sdk/sound/sd_pstm_is_trans_wave_data.c            PSG=8c2a21bc
+sdk/sound/sd_pstm_on_mem_server.c                 PSG=8c2a22f8
+sdk/sound/sd_pstm_on_mem_stop.c                   PSG=8c2a24b8
+sdk/sound/sd_pstm_open_port.c                     PSG=8c2a2530
+sdk/sound/sd_pstm_open_port_mw.c                  PSG=8c2a27cc
+sdk/sound/sd_pstm_play.c                          PSG=8c2a2a68 BSG=8c35c2d0
+sdk/sound/sd_pstm_play_mw.c                       PSG=8c2a2cd4
+sdk/sound/sd_pstm_reset_prm.c                     PSG=8c2a2d00 BSG=8c35c2e8
+sdk/sound/sd_pstm_reset_prm_mw.c                  PSG=8c2a2dd4
+sdk/sound/sd_pstm_reset_prm_wrk.c                 PSG=8c2a2de0 DSG=8c2afda8
+sdk/sound/sd_pstm_server.c                        PSG=8c2a2e94
+sdk/sound/sd_pstm_set_base_prm.c                  PSG=8c2a31cc
+sdk/sound/sd_pstm_set_base_prm_mw.c               PSG=8c2a32e0
+sdk/sound/sd_pstm_set_drct_lev.c                  PSG=8c2a331c BSG=8c35c300
+sdk/sound/sd_pstm_set_drct_lev_mw.c               PSG=8c2a33f4
+sdk/sound/sd_pstm_set_fx_ch.c                     PSG=8c2a3400 BSG=8c35c318
+sdk/sound/sd_pstm_set_fx_ch_mw.c                  PSG=8c2a34f8
+sdk/sound/sd_pstm_set_pan.c                       PSG=8c2a3504
+sdk/sound/sd_pstm_set_pan_mw.c                    PSG=8c2a3670
+sdk/sound/sd_pstm_set_pitch.c                     PSG=8c2a367c
+sdk/sound/sd_pstm_set_pitch_mw.c                  PSG=8c2a37e8
+sdk/sound/sd_pstm_set_use_ch_mw.c                 PSG=8c2a37f4
+sdk/sound/sd_pstm_set_use_slot_num.c              PSG=8c2a3800
+sdk/sound/sd_pstm_set_vol.c                       PSG=8c2a3888
+sdk/sound/sd_pstm_set_vol_mw.c                    PSG=8c2a39f0
+sdk/sound/sd_pstm_stop.c                          PSG=8c2a39fc BSG=8c35c330
+sdk/sound/sd_pstm_stop_mw.c                       PSG=8c2a3ab0
+sdk/sound/sd_pstm_stop_wrk.c                      PSG=8c2a3abc
+sdk/sound/sd_pstm_trans_wave_data.c               PSG=8c2a3b68 BSG=8c35c348
+sdk/sound/sd_shot_close_port.c                    PSG=8c2a3d70
+sdk/sound/sd_shot_get_cur_adr.c                   PSG=8c2a3de8
+sdk/sound/sd_shot_get_drct_lev.c                  PSG=8c2a3e3c
+sdk/sound/sd_shot_get_err.c                       PSG=8c2a3ec4
+sdk/sound/sd_shot_get_flg.c                       PSG=8c2a3f70
+sdk/sound/sd_shot_get_fx_lev.c                    PSG=8c2a405c
+sdk/sound/sd_shot_get_pan.c                       PSG=8c2a40e4
+sdk/sound/sd_shot_get_pitch.c                     PSG=8c2a416c
+sdk/sound/sd_shot_get_stat.c                      PSG=8c2a41f8
+sdk/sound/sd_shot_get_total_smp_frame.c           PSG=8c2a42e0
+sdk/sound/sd_shot_get_vol.c                       PSG=8c2a4358
+sdk/sound/sd_shot_open_port.c                     PSG=8c2a43d0
+sdk/sound/sd_shot_play.c                          PSG=8c2a444c BSG=8c35c748
+sdk/sound/sd_shot_reset_prm.c                     PSG=8c2a4534 BSG=8c35c760
+sdk/sound/sd_shot_reset_prm_wrk.c                 PSG=8c2a4598 DSG=8c2afdc8
+sdk/sound/sd_shot_server.c                        PSG=8c2a460c
+sdk/sound/sd_shot_set_fx_lev.c                    PSG=8c2a47b8 BSG=8c35c778
+sdk/sound/sd_shot_set_pan.c                       PSG=8c2a482c
+sdk/sound/sd_shot_set_pitch.c                     PSG=8c2a48e0
+sdk/sound/sd_shot_set_vol.c                       PSG=8c2a4994
+sdk/sound/sd_shot_stop.c                          PSG=8c2a4a48 BSG=8c35c790
+sdk/sound/sd_snd_clear_fx_prg.c                   PSG=8c2a4ac4 BSG=8c35c7a8
+sdk/sound/sd_snd_mem_allocate_bank.c              PSG=8c2a4b14
+sdk/sound/sd_snd_mem_clear.c                      PSG=8c2a4cb0 DSG=8c2afde8
+sdk/sound/sd_snd_mem_get_bank_stat.c              PSG=8c2a4ce8
+sdk/sound/sd_snd_mem_read_sint32.c                PSG=8c2a4e60
+sdk/sound/sd_snd_mem_read_sint8.c                 PSG=8c2a4eb0
+sdk/sound/sd_snd_mem_read_uint16.c                PSG=8c2a4eec
+sdk/sound/sd_snd_mem_read_uint32.c                PSG=8c2a4f34
+sdk/sound/sd_snd_mem_read_uint8.c                 PSG=8c2a4f84
+sdk/sound/sd_arm7_reset_keep.c                    PSG=8c2a4fc0
+sdk/sound/sd_snd_mem_write_sint32.c               PSG=8c2a5030
+sdk/sound/sd_snd_mem_write_uint32.c               PSG=8c2a5088
+sdk/sound/sd_snd_mem_write_uint8.c                PSG=8c2a50e0
+sdk/sound/sd_snd_set_fx_prg.c                     PSG=8c2a5130 BSG=8c35c7c0
+sdk/sound/sd_snd_set_master_vol.c                 PSG=8c2a51bc BSG=8c35c7d8
+sdk/sound/sd_snd_set_pan_mode.c                   PSG=8c2a5218 BSG=8c35c7f0
+sdk/sound/sd_snd_stop_all.c                       PSG=8c2a5294 BSG=8c35c808
+sdk/sound/sd_sys_err_trap.c                       PSG=8c2a5344 DSG=8c2afdf0
+sdk/sound/sd_sys_finish.c                         PSG=8c2a5374
+sdk/sound/sd_sys_flush_host_cmd.c                 PSG=8c2a5444
+sdk/sound/sd_sys_server.c                         PSG=8c2a5470
+sdk/sound/sd_sys_set_err_callback.c               PSG=8c2a54d0
+sdk/sound/sd_sys_set_slot_max.c                   PSG=8c2a5510 BSG=8c35c820
+sdk/sound/sd_sys_vsync_server.c                   PSG=8c2a55d0
+sdk/sound/sd_sys_wrk_init.c                       PSG=8c2a5654
+sdk/sound/sd_util_calculation_fade.c              PSG=8c2a5764
+sdk/network/sg_dpldr.c                            PSG=8c2a57bc CSG=8c2a90d0
+sdk/shinobi/strt1cw.c                             CSG=8c2a6038
+sdk/shinobi/version168.c                          CSG=8c2a6d98
+sdk/shinobi/lcd_jgr.c                             CSG=8c2a7200
+sdk/shinobi/mpgbl.c                               CSG=8c2a72c8 BSG=8c339a38
+sdk/shinobi/sy_g2_version.c                       DSG=8c2af410 CSG=8c2a7548
+sdk/sofdec/adx_qtbl.c                             CSG=8c2a8420
+sdk/sofdec/adx_version.c                          CSG=8c2a8e20
+sdk/sound/sd_build.c                              CSG=8c2a9098
+sdk/ninja/debugvq.c                               DSG=8c2a9228
+sdk/ninja/njCnkDispatch.c                         DSG=8c2ab048
+sdk/ninja/njCnkTableS.c                           DSG=8c2ad098
+sdk/ninja/njGlobal.c                              DSG=8c2af170 DSG32=8c2afe00 BSG=8c32fd98 BSG32=8c35c840
+sdk/ninja/njTextureSizes.c                        DSG=8c2af308
+sdk/shinobi/sy_g2_variable.c                      DSG=8c2af408 BSG=8c33ce90
+sdk/sound/sd_global_variable.c                    DSG=8c2afd50 BSG=8c35a220
+sdk/runtime/errno.c                               B=8c2afe80
+src/system/cpp_static.c                           .bss=8c2afe90
+src/save/menu_state.c                             .bss=8c2c4b24
+src/stages/shibuya/sound_timer.c                  .bss=8c2c4dc0
+src/stages/object_slots.c                         .bss=8c2c4dc8
+src/stages/shibuya/collision_state.c              .bss=8c2c4ee0
+src/stages/benten/collision_state.c               .bss=8c2c4fa0
+src/menu/compact_fade.c                           .bss=8c2c5004
+src/menu/compact_stick.c                          .bss=8c2c5010
+src/stages/kogane/state.c                         .bss=8c2c5480
+src/stages/stage_number.c                         .bss=8c2c5578
+src/enemy/enemy_frame_points.c                    .bss=8c2c7430
+src/enemy/enemy_motion_variants.c                 .bss=8c2c75d0
+src/enemy/enemy_base_joint.c                      .bss=8c2c7780
+src/enemy/enemy_joint_points.c                    .bss=8c2c7790
+src/stages/backdrop_state.c                       .bss=8c2e49d0
+src/stages/range_c_state.c                        .bss=8c2e49fc
+src/stages/stage_range_state.c                    .bss=8c2e4a10
+src/stages/range_a_state.c                        .bss=8c2e4a24
+src/input/controller_state.c                      .bss=8c2e656c
+src/task/pool_count.c                             .bss=8c2eb978
+src/collision/state.c                             .bss=8c2f8444
+src/enemy/enemy_effect_points.c                   .bss=8c2fe788
+src/enemy/rivals/scene_enemy_points.c             .bss=8c2fe7a8
+src/motion/matrix_stack.c                         .bss=8c2feae0
+sdk/ninja/chunk_light.c                           BSG=8c346b08
+sdk/sound/sd_buffer.c                             BSG=8c34f738

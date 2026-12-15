@@ -1,0 +1,45 @@
+/* DEMO35.AFS's texture lists */
+#include "sets.h"
+
+TEXTURE_SET(set_00, 82) = {
+    INIT_NAMES_AND_LIST(set_00),
+    {IMAGE(0x000000), IMAGE(0x000d80), IMAGE(0x002b00), IMAGE(0x004880),
+     IMAGE(0x006600), IMAGE(0x006980), IMAGE(0x006d00), IMAGE(0x007080),
+     IMAGE(0x007400), IMAGE(0x00d180), IMAGE(0x00d500), IMAGE(0x00f280),
+     IMAGE(0x011000), IMAGE(0x011d80), IMAGE(0x012b00), IMAGE(0x014880),
+     IMAGE(0x016600), IMAGE(0x018380), IMAGE(0x01a100), IMAGE(0x01be80),
+     IMAGE(0x01dc00), IMAGE(0x023980), IMAGE(0x029700), IMAGE(0x02a480),
+     IMAGE(0x02a800), IMAGE(0x030580), IMAGE(0x032300), IMAGE(0x034080),
+     IMAGE(0x035e00), IMAGE(0x037b80), IMAGE(0x039900), IMAGE(0x03b680),
+     IMAGE(0x03d400), IMAGE(0x03f180), IMAGE(0x044f00), IMAGE(0x046c80),
+     IMAGE(0x047a00), IMAGE(0x049780), IMAGE(0x04f500), IMAGE(0x055280),
+     IMAGE(0x05b000), IMAGE(0x060d80), IMAGE(0x066b00), IMAGE(0x06c880),
+     IMAGE(0x072600), IMAGE(0x078380), IMAGE(0x079100), IMAGE(0x079e80),
+     IMAGE(0x07bc00), IMAGE(0x07bcd0), IMAGE(0x07ca50), IMAGE(0x07cb50),
+     IMAGE(0x07ced0), IMAGE(0x07ec50), IMAGE(0x0809d0), IMAGE(0x081750),
+     IMAGE(0x0874d0), IMAGE(0x08d250), IMAGE(0x0a2fd0), IMAGE(0x0b8d50),
+     IMAGE(0x0cead0), IMAGE(0x0d0850), IMAGE(0x0d25d0), IMAGE(0x0d4350),
+     IMAGE(0x0d60d0), IMAGE(0x0d7e50), IMAGE(0x0d9bd0), IMAGE(0x0df950),
+     IMAGE(0x0e06d0), IMAGE(0x0e07d0), IMAGE(0x0e2550), IMAGE(0x0e42d0),
+     IMAGE(0x0e6050), IMAGE(0x0e7dd0), IMAGE(0x0e9b50), IMAGE(0x0eb8d0),
+     IMAGE(0x0ed650), IMAGE(0x0ef3d0), IMAGE(0x0f1150), IMAGE(0x0f2ed0),
+     IMAGE(0x0f4c50), IMAGE(0x0f69d0)}};
+TEXTURE_SET(set_01, 1) = {INIT_NAMES_AND_LIST(set_01), {IMAGE(0x0f6d50)}};
+TEXTURE_SET(set_02, 1) = {INIT_NAMES_AND_LIST(set_02), {IMAGE(0x0f7ad0)}};
+TEXTURE_SET(set_03, 1) = {INIT_NAMES_AND_LIST(set_03), {IMAGE(0x0f8850)}};
+TEXTURE_SET(set_04, 11) = {INIT_NAMES_AND_LIST(set_04),
+                           {IMAGE(0x07cb50), IMAGE(0x07ec50), IMAGE(0x0f95d0),
+                            IMAGE(0x0fb350), IMAGE(0x0fb6d0), IMAGE(0x0fc450),
+                            IMAGE(0x0fc7d0), IMAGE(0x0fe550), IMAGE(0x0fe8d0),
+                            IMAGE(0x0fec50), IMAGE(0x0fefd0)}};
+TEXTURE_SET(set_05, 10) = {INIT_NAMES_AND_LIST(set_05),
+                           {IMAGE(0x07ced0), IMAGE(0x0809d0), IMAGE(0x100d50),
+                            IMAGE(0x106ad0), IMAGE(0x10c850), IMAGE(0x1125d0),
+                            IMAGE(0x113350), IMAGE(0x1140d0), IMAGE(0x0fc7d0),
+                            IMAGE(0x114e50)}};
+TEXTURE_SET(set_06, 1) = {INIT_NAMES_AND_LIST(set_06), {IMAGE(0x115bd0)}};
+TEXTURE_SET(set_07, 1) = {INIT_NAMES_AND_LIST(set_07), {IMAGE(0x116950)}};
+
+TextureBinding demo_35_textures[] = {BIND(set_00), BIND(set_01), BIND(set_02),
+                                     BIND(set_03), BIND(set_04), BIND(set_05),
+                                     BIND(set_06), BIND(set_07), {0, 0}};

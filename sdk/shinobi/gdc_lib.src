@@ -1,0 +1,136 @@
+; the boot ROM's GD-ROM drive calls. shinobi.h declares all but three, whose
+; prototypes stand above their code. each call puts its number within its
+; group in R7, and its group in R6: GDC_GROUP for the gdGdc calls and
+; BTGDC_GROUP for the gdBtGdc ones. the call then jumps to the boot ROM's
+; drive entry. a jump leaves PR alone, so the boot ROM returns straight to
+; the caller. R4 and R5 carry the call's arguments through unchanged
+
+        .EXPORT     _gdGdcReqCmd
+        .EXPORT     _gdGdcGetCmdStat
+        .EXPORT     _gdGdcExecServer
+        .EXPORT     _gdGdcInitSystem
+        .EXPORT     _gdGdcGetDrvStat
+        .EXPORT     _gdGdcG1DmaEnd
+        .EXPORT     _gdGdcReqDmaTrans
+        .EXPORT     _gdGdcCheckDmaTrans
+        .EXPORT     _gdGdcReadAbort
+        .EXPORT     _gdGdcReset
+        .EXPORT     _gdGdcChangeDataType
+        .EXPORT     _gdBtGdcReInitEntry
+        .EXPORT     _gdBtGdcAddDesc
+
+; the word here holds the address of the boot ROM's drive entry
+GDC_VECTOR:     .EQU    H'8C0000BC
+GDC_GROUP:      .EQU    0
+BTGDC_GROUP:    .EQU    -1
+
+        .SECTION    P,CODE,ALIGN=4
+
+_gdGdcReqCmd:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #0,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+_gdGdcGetCmdStat:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #1,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+_gdGdcExecServer:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #2,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+_gdGdcInitSystem:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #3,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+_gdGdcGetDrvStat:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #4,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+_gdGdcG1DmaEnd:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #5,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+_gdGdcReqDmaTrans:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #6,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+_gdGdcCheckDmaTrans:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #7,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+_gdGdcReadAbort:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #8,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+_gdGdcReset:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #9,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+; Sint32 gdGdcChangeDataType(Sint32 *param)
+_gdGdcChangeDataType:
+        MOV         #GDC_GROUP,R6
+        MOV.L       #10,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+; Sint32 gdBtGdcReInitEntry(void)
+_gdBtGdcReInitEntry:
+        MOV         #BTGDC_GROUP,R6
+        MOV.L       #0,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+; Sint32 gdBtGdcAddDesc(Sint32 descriptor, Uint32 address)
+_gdBtGdcAddDesc:
+        MOV         #BTGDC_GROUP,R6
+        MOV.L       #1,R7
+        MOV.L       #GDC_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+        .END

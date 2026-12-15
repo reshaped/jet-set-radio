@@ -1,0 +1,23 @@
+# Each group keeps the spacing in ../content.txt until the next listed start.
+# Name                            JET       JET_PAL   records [strings] if changed
+title_menu_colors                 8c1064c8  8c106928
+stage1_attract_data               8c174a08  8c174e68
+player_names                      8c17a43c  8c17a89c
+player_effect_sounds              8c195790  8c195c28
+editor_kana_keys                  8c1b4f98  8c1b5430
+editor_latin_keys                 8c1b50c4  8c1b555c       20
+police_motions                    8c1b6d4c  8c1b71e4
+enemy_sound_channels              8c1bb7e8  8c1bbc80
+font3d_english_codes              8c1c8b18  8c1c8fb0       62
+font3d_japanese_codes             8c1c8c10  8c1c90a8
+graffiti_single_byte              8c1c9988  8c1c9e20
+lcd_images                        8c1cb038  8c1cb4d0
+stage_primary_steps               8c1cf138  8c1cf5d0
+music_files                       8c1d6e2c  8c1d72c4      246
+japanese_files                    8c1d853c  8c1d89d4
+music_clips                       8c1da5dc  8c1daa74      922
+music_entries                     8c1dc2ac  8c1dc744      199
+attract_replays                   8c1dcc18  8c1dd0b0
+sound_test_strings                8c1fad08  8c1fb1a0     1159  119
+stage5_visible                    8c1fb364  8c1fb7fc
+save_prompts                      8c21c014  8c21c4ac      155  15

@@ -1,0 +1,134 @@
+#ifndef JGR_SOUND_TEST_STRINGS_H
+#define JGR_SOUND_TEST_STRINGS_H
+
+typedef struct {
+    char end[23];
+    char play[24];
+    char stop[24];
+    char next[26];
+    char prev[26];
+    char next_ten[27];
+    char prev_ten[27];
+    char music[6];
+    char arrow[3];
+    char stars[3];
+    char number[4];
+    char string[3];
+    char time[5];
+    char clock[16];
+    char name[6];
+    char stopped[11];
+    char title[6];
+    char garage[7];
+    char djdemo_1[9];
+    char djdemo_2[9];
+    char ending[7];
+    char stage_1_1a[11];
+    char stage_1_1b[11];
+    char stage_1_2a[11];
+    char stage_1_2b[11];
+    char stage_1_3a[11];
+    char stage_1_3b[11];
+    char stage_1_4a[11];
+    char stage_1_4b[11];
+    char stage_2_1a[11];
+    char stage_2_1b[11];
+    char stage_2_2a[11];
+    char stage_2_2b[11];
+    char stage_2_3a[11];
+    char stage_2_3b[11];
+    char stage_2_4a[11];
+    char stage_2_4b[11];
+    char stage_3_1a[11];
+    char stage_3_1b[11];
+    char stage_3_2a[11];
+    char stage_3_2b[11];
+    char stage_3_3a[11];
+    char stage_3_3b[11];
+    char stage_3_4a[11];
+    char stage_3_4b[11];
+    char stage_3_5a[11];
+    char stage_3_5b[11];
+    char stage_4_1a[11];
+    char trial_01[9];
+    char trial_02[9];
+    char trial_03[9];
+    char trial_04[9];
+    char trial_05[9];
+    char trial_06[9];
+    char trial_07[9];
+    char trial_08[9];
+    char trial_09[9];
+    char trial_10[9];
+    char trial_11[9];
+    char trial_12[9];
+    char trial_13[9];
+    char trial_14[9];
+    char trial_15[9];
+    char trial_16[9];
+    char trial_17[9];
+    char trial_18[9];
+#if defined(JGR_EU) || defined(JGR_JP)
+    char trial_19[9];
+    char trial_20[9];
+    char trial_21[9];
+#endif
+    char pract_tn[9];
+    char pract_01[9];
+    char pract_02[9];
+    char pract_03[9];
+    char pract_04[9];
+    char pract_05[9];
+    char pract_06[9];
+    char pract_07[9];
+    char pract_08[9];
+    char pract_09[9];
+    char pract_10[9];
+    char pract_11[9];
+    char pract_12[9];
+    char pract_13[9];
+    char pract_14[9];
+    char pract_15[9];
+    char pract_16[9];
+    char pract_17[9];
+    char pract_18[9];
+#if defined(JGR_EU) || defined(JGR_JP)
+    char pract_19[9];
+    char pract_20[9];
+    char pract_21[9];
+#endif
+    char corn_1[7];
+    char corn_2[7];
+    char corn_3[7];
+    char combo_1[8];
+    char combo_2[8];
+    char combo_3[8];
+    char garam_1[8];
+    char garam_2[8];
+    char garam_3[8];
+    char yoyo_1[7];
+    char yoyo_2[7];
+    char yoyo_3[7];
+    char soda_1[7];
+    char soda_2[7];
+    char soda_3[7];
+    char gum_1[6];
+    char gum_2[6];
+    char gum_3[6];
+    char cube_1[7];
+    char cube_2[7];
+    char cube_3[7];
+    char bis_1[6];
+    char bis_2[6];
+    char bis_3[6];
+    char suger_1[8];
+    char suger_2[8];
+    char suger_3[8];
+    char unknown[11];
+} SoundTestStrings;
+
+/* the sound test's labels, as one block of strings of fixed sizes. the Japanese
+ * and European releases add trial_19 to trial_21 and pract_19 to pract_21 */
+extern SoundTestStrings sound_test_strings;
+
+#endif

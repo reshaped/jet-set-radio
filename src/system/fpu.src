@@ -1,0 +1,100 @@
+        .SECTION P,CODE,ALIGN=32
+        .EXPORT _clear_fpu_registers
+        .EXPORT _enable_divide_exception
+        .EXPORT _disable_divide_exception
+        .EXPORT _save_fpu_registers
+
+; the caller must leave FPSCR.PR 0, which FLDI0 needs
+_clear_fpu_registers:
+        FLDI0   FR0
+        FLDI0   FR1
+        FLDI0   FR2
+        FLDI0   FR3
+        FLDI0   FR4
+        FLDI0   FR5
+        FLDI0   FR6
+        FLDI0   FR7
+        FLDI0   FR8
+        FLDI0   FR9
+        FLDI0   FR10
+        FLDI0   FR11
+        FLDI0   FR12
+        FLDI0   FR13
+        FLDI0   FR14
+        FLDI0   FR15
+        RTS
+        NOP
+
+; this function and the next build H'400 in R3 as 32 << 5: FPSCR's enable
+; bit for division by zero
+_enable_divide_exception:
+        STS     FPSCR,R1
+        MOV     #32,R3
+        SHLL2   R3
+        SHLL2   R3
+        SHLL    R3
+        OR      R3,R1
+        LDS     R1,FPSCR
+        RTS
+        NOP
+        NOP
+
+_disable_divide_exception:
+        STS     FPSCR,R1
+        MOV     #32,R3
+        SHLL2   R3
+        SHLL2   R3
+        SHLL    R3
+        NOT     R3,R3
+        AND     R3,R1
+        LDS     R1,FPSCR
+        RTS
+        NOP
+        NOP
+
+; store both banks in the 128 bytes at R4, each in register order: the bank
+; active at entry from +64, and the other from +0. the caller must leave
+; FPSCR.SZ 0, so that each FMOV.S stores one register
+_save_fpu_registers:
+        MOV     #1,R1
+        SHLL8   R1
+        SHLR    R1
+        ADD     R1,R4
+        FMOV.S  FR15,@-R4
+        FMOV.S  FR14,@-R4
+        FMOV.S  FR13,@-R4
+        FMOV.S  FR12,@-R4
+        FMOV.S  FR11,@-R4
+        FMOV.S  FR10,@-R4
+        FMOV.S  FR9,@-R4
+        FMOV.S  FR8,@-R4
+        FMOV.S  FR7,@-R4
+        FMOV.S  FR6,@-R4
+        FMOV.S  FR5,@-R4
+        FMOV.S  FR4,@-R4
+        FMOV.S  FR3,@-R4
+        FMOV.S  FR2,@-R4
+        FMOV.S  FR1,@-R4
+        FMOV.S  FR0,@-R4
+        FRCHG
+        FMOV.S  FR15,@-R4
+        FMOV.S  FR14,@-R4
+        FMOV.S  FR13,@-R4
+        FMOV.S  FR12,@-R4
+        FMOV.S  FR11,@-R4
+        FMOV.S  FR10,@-R4
+        FMOV.S  FR9,@-R4
+        FMOV.S  FR8,@-R4
+        FMOV.S  FR7,@-R4
+        FMOV.S  FR6,@-R4
+        FMOV.S  FR5,@-R4
+        FMOV.S  FR4,@-R4
+        FMOV.S  FR3,@-R4
+        FMOV.S  FR2,@-R4
+        FMOV.S  FR1,@-R4
+        FMOV.S  FR0,@-R4
+        FRCHG
+        RTS
+        NOP
+        .RES.W  1      ; pad the section to 160 bytes, a multiple of 4
+        .END

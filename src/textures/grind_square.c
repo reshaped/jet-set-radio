@@ -1,0 +1,813 @@
+/* Grind Square's scenery and prop lists. group N's scenery models take
+ * near lists from stage6_groupN_textures and lod lists from
+ * stage6_groupN_lod_textures (stages/grind_square/models.c). a model drawn
+ * beyond its lod distance takes its lod list. no two scenery models share a
+ * list */
+#include "textures/lists.h"
+#include "textures/archives.h"
+#include "textures/stage6.h"
+
+#define IMAGE(offset) (demo_buffer + (offset))
+
+/* group 0's lod lists */
+DEFINE_LIST(stage6_01_set_000, 6) = {
+    IMAGE(0x000000), IMAGE(0x004820), IMAGE(0x00a5a0),
+    IMAGE(0x00b320), IMAGE(0x00c0a0), IMAGE(0x00ce20),
+};
+DEFINE_LIST(stage6_01_set_001, 6) = {
+    IMAGE(0x000000), IMAGE(0x004820), IMAGE(0x00a5a0),
+    IMAGE(0x00b320), IMAGE(0x00c0a0), IMAGE(0x00ce20),
+};
+DEFINE_LIST(stage6_01_set_002, 6) = {
+    IMAGE(0x000000), IMAGE(0x004820), IMAGE(0x00dba0),
+    IMAGE(0x00e920), IMAGE(0x00f6a0), IMAGE(0x010420),
+};
+DEFINE_LIST(stage6_01_set_003, 6) = {
+    IMAGE(0x000000), IMAGE(0x004820), IMAGE(0x00dba0),
+    IMAGE(0x00e920), IMAGE(0x00f6a0), IMAGE(0x010420),
+};
+DEFINE_LIST(stage6_01_set_004, 4) = {
+    IMAGE(0x0107a0),
+    IMAGE(0x020fc0),
+    IMAGE(0x0227e0),
+    IMAGE(0x033000),
+};
+DEFINE_LIST(stage6_01_set_005, 5) = {
+    IMAGE(0x043820), IMAGE(0x048040), IMAGE(0x04c860),
+    IMAGE(0x020fc0), IMAGE(0x051080),
+};
+DEFINE_LIST(stage6_01_set_006, 16) = {
+    IMAGE(0x0528a0), IMAGE(0x0534c0), IMAGE(0x057ce0), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x05dd60), IMAGE(0x062580),
+    IMAGE(0x063da0), IMAGE(0x0745c0), IMAGE(0x075de0), IMAGE(0x0534c0),
+    IMAGE(0x077600), IMAGE(0x078e20), IMAGE(0x07d640), IMAGE(0x07ee60),
+};
+DEFINE_LIST(stage6_01_set_007, 6) = {
+    IMAGE(0x0534c0), IMAGE(0x057ce0), IMAGE(0x078e20),
+    IMAGE(0x08f680), IMAGE(0x0534c0), IMAGE(0x078e20),
+};
+DEFINE_LIST(stage6_01_set_008, 6) = {
+    IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+    IMAGE(0x05dd60), IMAGE(0x093ea0), IMAGE(0x0227e0),
+};
+DEFINE_LIST(stage6_01_set_009, 4) = {
+    IMAGE(0x059500),
+    IMAGE(0x05ad20),
+    IMAGE(0x05c540),
+    IMAGE(0x093ea0),
+};
+DEFINE_LIST(stage6_01_set_010, 17) = {
+    IMAGE(0x099c20), IMAGE(0x0aa440), IMAGE(0x0bac60), IMAGE(0x0bc480),
+    IMAGE(0x0c0ca0), IMAGE(0x0c24c0), IMAGE(0x0c3ce0), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x0c5500), IMAGE(0x0c7280),
+    IMAGE(0x0c8aa0), IMAGE(0x0ca2c0), IMAGE(0x063da0), IMAGE(0x0daae0),
+    IMAGE(0x0aa440),
+};
+DEFINE_LIST(stage6_01_set_011, 19) = {
+    IMAGE(0x0dc300), IMAGE(0x0ddb20), IMAGE(0x0df340), IMAGE(0x0bac60),
+    IMAGE(0x0e0b60), IMAGE(0x0e1780), IMAGE(0x0e2fa0), IMAGE(0x0bc480),
+    IMAGE(0x057ce0), IMAGE(0x0c24c0), IMAGE(0x0e4d20), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x0e6aa0), IMAGE(0x0c7280),
+    IMAGE(0x063da0), IMAGE(0x0daae0), IMAGE(0x075de0),
+};
+DEFINE_LIST(stage6_01_set_012, 9) = {
+    IMAGE(0x0e82c0), IMAGE(0x0f8ae0), IMAGE(0x0dc300),
+    IMAGE(0x0e0b60), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x0fa860), IMAGE(0x0fb480),
+};
+DEFINE_LIST(stage6_01_set_013, 7) = {
+    IMAGE(0x0fc0a0), IMAGE(0x0fde20), IMAGE(0x0ffba0), IMAGE(0x101920),
+    IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+};
+DEFINE_LIST(stage6_01_set_014, 8) = {
+    IMAGE(0x1036a0), IMAGE(0x0fc0a0), IMAGE(0x0fde20), IMAGE(0x101920),
+    IMAGE(0x0e0b60), IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+};
+DEFINE_LIST(stage6_01_set_015, 9) = {
+    IMAGE(0x105420), IMAGE(0x115c40), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x062580),
+    IMAGE(0x093ea0), IMAGE(0x117460), IMAGE(0x118c80),
+};
+DEFINE_LIST(stage6_01_set_016, 8) = {
+    IMAGE(0x105420), IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+    IMAGE(0x093ea0), IMAGE(0x11a4a0), IMAGE(0x11ecc0), IMAGE(0x08f680),
+};
+DEFINE_LIST(stage6_01_set_017, 4) = {
+    IMAGE(0x059500),
+    IMAGE(0x05ad20),
+    IMAGE(0x05c540),
+    IMAGE(0x093ea0),
+};
+DEFINE_LIST(stage6_01_set_018, 4) = {
+    IMAGE(0x1234e0),
+    IMAGE(0x0e82c0),
+    IMAGE(0x043820),
+    IMAGE(0x08f680),
+};
+DEFINE_LIST(stage6_01_set_019, 9) = {
+    IMAGE(0x127d00), IMAGE(0x1234e0), IMAGE(0x043820),
+    IMAGE(0x129520), IMAGE(0x12b2a0), IMAGE(0x12cac0),
+    IMAGE(0x12d6e0), IMAGE(0x12e300), IMAGE(0x12ef20),
+};
+DEFINE_LIST(stage6_01_set_020, 4) = {
+    IMAGE(0x099c20),
+    IMAGE(0x0c8aa0),
+    IMAGE(0x12fb40),
+    IMAGE(0x131360),
+};
+DEFINE_LIST(stage6_01_set_021, 5) = {
+    IMAGE(0x099c20), IMAGE(0x131360), IMAGE(0x132b80),
+    IMAGE(0x1343a0), IMAGE(0x12b2a0),
+};
+DEFINE_LIST(stage6_01_set_022, 5) = {
+    IMAGE(0x0aa440), IMAGE(0x135bc0), IMAGE(0x07ee60),
+    IMAGE(0x0227e0), IMAGE(0x0ca2c0),
+};
+DEFINE_LIST(stage6_01_set_023, 5) = {
+    IMAGE(0x043820), IMAGE(0x05dd60), IMAGE(0x077600),
+    IMAGE(0x135bc0), IMAGE(0x07ee60),
+};
+DEFINE_LIST(stage6_01_set_024, 14) = {
+    IMAGE(0x0534c0), IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+    IMAGE(0x13a3e0), IMAGE(0x077600), IMAGE(0x093ea0), IMAGE(0x078e20),
+    IMAGE(0x07d640), IMAGE(0x13bc00), IMAGE(0x14c420), IMAGE(0x07ee60),
+    IMAGE(0x0ca2c0), IMAGE(0x15cc40),
+};
+DEFINE_LIST(stage6_01_set_025, 3) = {IMAGE(0x0528a0), IMAGE(0x078e20),
+                                     IMAGE(0x051080)};
+DEFINE_LIST(stage6_01_set_026, 11) = {
+    IMAGE(0x0107a0), IMAGE(0x15d460), IMAGE(0x0df340), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x13bc00), IMAGE(0x14c420),
+    IMAGE(0x0ca2c0), IMAGE(0x15ec80), IMAGE(0x08f680),
+};
+DEFINE_LIST(stage6_01_set_027, 1) = {IMAGE(0x160a00)};
+DEFINE_LIST(stage6_01_set_028, 7) = {
+    IMAGE(0x0aa440), IMAGE(0x127d00), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x162220), IMAGE(0x07ee60),
+};
+DEFINE_LIST(stage6_01_set_029, 8) = {
+    IMAGE(0x099c20), IMAGE(0x0ddb20), IMAGE(0x129520), IMAGE(0x163fa0),
+    IMAGE(0x165d20), IMAGE(0x167aa0), IMAGE(0x169820), IMAGE(0x0daae0),
+};
+DEFINE_LIST(stage6_01_set_030, 4) = {
+    IMAGE(0x099c20),
+    IMAGE(0x129520),
+    IMAGE(0x165d20),
+    IMAGE(0x167aa0),
+};
+DEFINE_LIST(stage6_01_set_031, 4) = {
+    IMAGE(0x1234e0),
+    IMAGE(0x043820),
+    IMAGE(0x07ee60),
+    IMAGE(0x0227e0),
+};
+DEFINE_LIST(stage6_01_set_032, 8) = {
+    IMAGE(0x0df340), IMAGE(0x1234e0), IMAGE(0x129520), IMAGE(0x17a040),
+    IMAGE(0x17bdc0), IMAGE(0x17db40), IMAGE(0x07ee60), IMAGE(0x17f360),
+};
+DEFINE_LIST(stage6_01_set_033, 11) = {
+    IMAGE(0x0bac60), IMAGE(0x180b80), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x0c5500), IMAGE(0x1823a0), IMAGE(0x0ca2c0),
+    IMAGE(0x063da0), IMAGE(0x0fb480), IMAGE(0x0daae0),
+};
+DEFINE_LIST(stage6_01_set_034, 8) = {
+    IMAGE(0x0107a0), IMAGE(0x15d460), IMAGE(0x078e20), IMAGE(0x0e1780),
+    IMAGE(0x0e2fa0), IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+};
+DEFINE_LIST(stage6_01_set_035, 5) = {
+    IMAGE(0x0e1780), IMAGE(0x057ce0), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540),
+};
+DEFINE_LIST(stage6_01_set_036, 7) = {
+    IMAGE(0x0ddb20), IMAGE(0x0e0b60), IMAGE(0x182fc0), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x063da0), IMAGE(0x0fb480),
+};
+DEFINE_LIST(stage6_01_set_037, 7) = {
+    IMAGE(0x0ddb20), IMAGE(0x0e0b60), IMAGE(0x182fc0), IMAGE(0x1847e0),
+    IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+};
+DEFINE_LIST(stage6_01_set_038, 7) = {
+    IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x033000), IMAGE(0x185400),
+    IMAGE(0x186020), IMAGE(0x0745c0), IMAGE(0x0fa860),
+};
+DEFINE_LIST(stage6_01_set_039, 11) = {
+    IMAGE(0x187da0), IMAGE(0x1889c0), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x1895e0), IMAGE(0x186020), IMAGE(0x18ae00),
+    IMAGE(0x15ec80), IMAGE(0x0745c0), IMAGE(0x08f680),
+};
+/* group 0's near lists */
+DEFINE_LIST(stage6_01_set_040, 6) = {
+    IMAGE(0x000000), IMAGE(0x004820), IMAGE(0x00a5a0),
+    IMAGE(0x00b320), IMAGE(0x00c0a0), IMAGE(0x00ce20),
+};
+DEFINE_LIST(stage6_01_set_041, 6) = {
+    IMAGE(0x000000), IMAGE(0x004820), IMAGE(0x00a5a0),
+    IMAGE(0x00b320), IMAGE(0x00c0a0), IMAGE(0x00ce20),
+};
+DEFINE_LIST(stage6_01_set_042, 6) = {
+    IMAGE(0x000000), IMAGE(0x004820), IMAGE(0x00dba0),
+    IMAGE(0x00e920), IMAGE(0x00f6a0), IMAGE(0x010420),
+};
+DEFINE_LIST(stage6_01_set_043, 6) = {
+    IMAGE(0x000000), IMAGE(0x004820), IMAGE(0x00dba0),
+    IMAGE(0x00e920), IMAGE(0x00f6a0), IMAGE(0x010420),
+};
+DEFINE_LIST(stage6_01_set_044, 4) = {
+    IMAGE(0x0107a0),
+    IMAGE(0x020fc0),
+    IMAGE(0x0227e0),
+    IMAGE(0x033000),
+};
+DEFINE_LIST(stage6_01_set_045, 5) = {
+    IMAGE(0x043820), IMAGE(0x048040), IMAGE(0x04c860),
+    IMAGE(0x020fc0), IMAGE(0x051080),
+};
+DEFINE_LIST(stage6_01_set_046, 1) = {IMAGE(0x160a00)};
+DEFINE_LIST(stage6_01_set_047, 16) = {
+    IMAGE(0x0528a0), IMAGE(0x0534c0), IMAGE(0x057ce0), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x05dd60), IMAGE(0x062580),
+    IMAGE(0x063da0), IMAGE(0x0745c0), IMAGE(0x075de0), IMAGE(0x0534c0),
+    IMAGE(0x077600), IMAGE(0x078e20), IMAGE(0x07d640), IMAGE(0x07ee60),
+};
+DEFINE_LIST(stage6_01_set_048, 6) = {
+    IMAGE(0x0534c0), IMAGE(0x057ce0), IMAGE(0x078e20),
+    IMAGE(0x08f680), IMAGE(0x0534c0), IMAGE(0x078e20),
+};
+DEFINE_LIST(stage6_01_set_049, 7) = {
+    IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x05dd60),
+    IMAGE(0x093ea0), IMAGE(0x0227e0), IMAGE(0x0745c0),
+};
+DEFINE_LIST(stage6_01_set_050, 4) = {
+    IMAGE(0x059500),
+    IMAGE(0x05ad20),
+    IMAGE(0x05c540),
+    IMAGE(0x093ea0),
+};
+DEFINE_LIST(stage6_01_set_051, 1) = {IMAGE(0x160a00)};
+DEFINE_LIST(stage6_01_set_052, 19) = {
+    IMAGE(0x099c20), IMAGE(0x0aa440), IMAGE(0x0dc300), IMAGE(0x0df340),
+    IMAGE(0x0bac60), IMAGE(0x0bc480), IMAGE(0x0c0ca0), IMAGE(0x0c24c0),
+    IMAGE(0x0c3ce0), IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+    IMAGE(0x0c5500), IMAGE(0x0c7280), IMAGE(0x0c8aa0), IMAGE(0x0ca2c0),
+    IMAGE(0x063da0), IMAGE(0x0daae0), IMAGE(0x0aa440),
+};
+DEFINE_LIST(stage6_01_set_053, 25) = {
+    IMAGE(0x0ddb20), IMAGE(0x07ee60), IMAGE(0x0aa440), IMAGE(0x0dc300),
+    IMAGE(0x0ddb20), IMAGE(0x0df340), IMAGE(0x0bac60), IMAGE(0x0e0b60),
+    IMAGE(0x129520), IMAGE(0x0e1780), IMAGE(0x0e2fa0), IMAGE(0x0bc480),
+    IMAGE(0x057ce0), IMAGE(0x0c24c0), IMAGE(0x0e4d20), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x0e6aa0), IMAGE(0x169820),
+    IMAGE(0x0c7280), IMAGE(0x18c620), IMAGE(0x063da0), IMAGE(0x0daae0),
+    IMAGE(0x075de0),
+};
+DEFINE_LIST(stage6_01_set_054, 9) = {
+    IMAGE(0x0e82c0), IMAGE(0x0f8ae0), IMAGE(0x0dc300),
+    IMAGE(0x0e0b60), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x0fa860), IMAGE(0x0fb480),
+};
+DEFINE_LIST(stage6_01_set_055, 7) = {
+    IMAGE(0x0fc0a0), IMAGE(0x0fde20), IMAGE(0x0ffba0), IMAGE(0x101920),
+    IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+};
+DEFINE_LIST(stage6_01_set_056, 10) = {
+    IMAGE(0x1036a0), IMAGE(0x0fc0a0), IMAGE(0x0fde20), IMAGE(0x18de40),
+    IMAGE(0x101920), IMAGE(0x0e0b60), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x0daae0),
+};
+DEFINE_LIST(stage6_01_set_057, 9) = {
+    IMAGE(0x105420), IMAGE(0x115c40), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x062580),
+    IMAGE(0x093ea0), IMAGE(0x117460), IMAGE(0x118c80),
+};
+DEFINE_LIST(stage6_01_set_058, 9) = {
+    IMAGE(0x105420), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x077600), IMAGE(0x093ea0),
+    IMAGE(0x11a4a0), IMAGE(0x11ecc0), IMAGE(0x08f680),
+};
+DEFINE_LIST(stage6_01_set_059, 4) = {
+    IMAGE(0x059500),
+    IMAGE(0x05ad20),
+    IMAGE(0x05c540),
+    IMAGE(0x093ea0),
+};
+DEFINE_LIST(stage6_01_set_060, 4) = {
+    IMAGE(0x0e82c0),
+    IMAGE(0x043820),
+    IMAGE(0x0c8aa0),
+    IMAGE(0x08f680),
+};
+DEFINE_LIST(stage6_01_set_061, 9) = {
+    IMAGE(0x127d00), IMAGE(0x1234e0), IMAGE(0x043820),
+    IMAGE(0x129520), IMAGE(0x12b2a0), IMAGE(0x12cac0),
+    IMAGE(0x12d6e0), IMAGE(0x12e300), IMAGE(0x12ef20),
+};
+DEFINE_LIST(stage6_01_set_062, 7) = {
+    IMAGE(0x099c20), IMAGE(0x0c8aa0), IMAGE(0x12fb40), IMAGE(0x131360),
+    IMAGE(0x132b80), IMAGE(0x1343a0), IMAGE(0x12b2a0),
+};
+DEFINE_LIST(stage6_01_set_063, 6) = {
+    IMAGE(0x099c20), IMAGE(0x0ddb20), IMAGE(0x131360),
+    IMAGE(0x132b80), IMAGE(0x1343a0), IMAGE(0x12b2a0),
+};
+DEFINE_LIST(stage6_01_set_064, 6) = {
+    IMAGE(0x0aa440), IMAGE(0x04c860), IMAGE(0x135bc0),
+    IMAGE(0x07ee60), IMAGE(0x0227e0), IMAGE(0x0ca2c0),
+};
+DEFINE_LIST(stage6_01_set_065, 6) = {
+    IMAGE(0x15d460), IMAGE(0x043820), IMAGE(0x05dd60),
+    IMAGE(0x077600), IMAGE(0x135bc0), IMAGE(0x07ee60),
+};
+DEFINE_LIST(stage6_01_set_066, 2) = {IMAGE(0x160a00), IMAGE(0x0227e0)};
+DEFINE_LIST(stage6_01_set_067, 14) = {
+    IMAGE(0x0534c0), IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+    IMAGE(0x13a3e0), IMAGE(0x077600), IMAGE(0x093ea0), IMAGE(0x078e20),
+    IMAGE(0x07d640), IMAGE(0x13bc00), IMAGE(0x14c420), IMAGE(0x07ee60),
+    IMAGE(0x0ca2c0), IMAGE(0x15cc40),
+};
+DEFINE_LIST(stage6_01_set_068, 5) = {
+    IMAGE(0x0528a0), IMAGE(0x0534c0), IMAGE(0x078e20),
+    IMAGE(0x07d640), IMAGE(0x051080),
+};
+DEFINE_LIST(stage6_01_set_069, 1) = {IMAGE(0x160a00)};
+DEFINE_LIST(stage6_01_set_070, 11) = {
+    IMAGE(0x0107a0), IMAGE(0x15d460), IMAGE(0x0df340), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540), IMAGE(0x13bc00), IMAGE(0x14c420),
+    IMAGE(0x0ca2c0), IMAGE(0x15ec80), IMAGE(0x08f680),
+};
+DEFINE_LIST(stage6_01_set_071, 1) = {IMAGE(0x160a00)};
+DEFINE_LIST(stage6_01_set_072, 9) = {
+    IMAGE(0x0aa440), IMAGE(0x127d00), IMAGE(0x0534c0),
+    IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+    IMAGE(0x162220), IMAGE(0x18fbc0), IMAGE(0x07ee60),
+};
+DEFINE_LIST(stage6_01_set_073, 8) = {
+    IMAGE(0x099c20), IMAGE(0x0ddb20), IMAGE(0x129520), IMAGE(0x163fa0),
+    IMAGE(0x165d20), IMAGE(0x167aa0), IMAGE(0x169820), IMAGE(0x0daae0),
+};
+DEFINE_LIST(stage6_01_set_074, 4) = {
+    IMAGE(0x099c20),
+    IMAGE(0x129520),
+    IMAGE(0x165d20),
+    IMAGE(0x167aa0),
+};
+DEFINE_LIST(stage6_01_set_075, 4) = {
+    IMAGE(0x1234e0),
+    IMAGE(0x043820),
+    IMAGE(0x07ee60),
+    IMAGE(0x0227e0),
+};
+DEFINE_LIST(stage6_01_set_076, 10) = {
+    IMAGE(0x0df340), IMAGE(0x1234e0), IMAGE(0x043820), IMAGE(0x129520),
+    IMAGE(0x17a040), IMAGE(0x17bdc0), IMAGE(0x17db40), IMAGE(0x07ee60),
+    IMAGE(0x063da0), IMAGE(0x17f360),
+};
+DEFINE_LIST(stage6_01_set_077, 1) = {IMAGE(0x160a00)};
+DEFINE_LIST(stage6_01_set_078, 11) = {
+    IMAGE(0x0bac60), IMAGE(0x180b80), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x0c5500), IMAGE(0x1823a0), IMAGE(0x0ca2c0),
+    IMAGE(0x063da0), IMAGE(0x0fb480), IMAGE(0x0daae0),
+};
+DEFINE_LIST(stage6_01_set_079, 8) = {
+    IMAGE(0x0107a0), IMAGE(0x15d460), IMAGE(0x078e20), IMAGE(0x0e1780),
+    IMAGE(0x0e2fa0), IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+};
+DEFINE_LIST(stage6_01_set_080, 5) = {
+    IMAGE(0x0e1780), IMAGE(0x057ce0), IMAGE(0x059500),
+    IMAGE(0x05ad20), IMAGE(0x05c540),
+};
+DEFINE_LIST(stage6_01_set_081, 1) = {IMAGE(0x160a00)};
+DEFINE_LIST(stage6_01_set_082, 12) = {
+    IMAGE(0x0aa440), IMAGE(0x0ddb20), IMAGE(0x1913e0), IMAGE(0x0e0b60),
+    IMAGE(0x182fc0), IMAGE(0x1847e0), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x118c80), IMAGE(0x063da0), IMAGE(0x0fb480),
+};
+DEFINE_LIST(stage6_01_set_083, 7) = {
+    IMAGE(0x0ddb20), IMAGE(0x0e0b60), IMAGE(0x182fc0), IMAGE(0x1847e0),
+    IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x05c540),
+};
+DEFINE_LIST(stage6_01_set_084, 7) = {
+    IMAGE(0x059500), IMAGE(0x05ad20), IMAGE(0x033000), IMAGE(0x185400),
+    IMAGE(0x186020), IMAGE(0x0745c0), IMAGE(0x0fa860),
+};
+DEFINE_LIST(stage6_01_set_085, 11) = {
+    IMAGE(0x187da0), IMAGE(0x1889c0), IMAGE(0x059500), IMAGE(0x05ad20),
+    IMAGE(0x05c540), IMAGE(0x1895e0), IMAGE(0x186020), IMAGE(0x18ae00),
+    IMAGE(0x15ec80), IMAGE(0x0745c0), IMAGE(0x08f680),
+};
+
+/* bind_stage6_objects makes sets 086, 087 and 088 stage_object_texture_a,
+ * stage_object_texture_b and stage_object_texture_d */
+DEFINE_LIST(stage6_01_set_086, 1) = {IMAGE(0x192c00)};
+DEFINE_LIST(stage6_01_set_087, 1) = {IMAGE(0x192c00)};
+
+/* each list counts 1 of its eight images, so process_transition loads only
+ * the first. a prop item draws with set 088 and cycles its texture number
+ * through all eight (object/prop_item_draw.c) */
+DEFINE_PARTIAL_LIST(stage6_01_set_088, 8, 1) = {
+    IMAGE(0x192ca0), IMAGE(0x1934c0), IMAGE(0x193ce0), IMAGE(0x194500),
+    IMAGE(0x194d20), IMAGE(0x195540), IMAGE(0x195d60), IMAGE(0x196580),
+};
+DEFINE_PARTIAL_LIST(stage6_01_set_089, 8, 1) = {
+    IMAGE(0x192ca0), IMAGE(0x1934c0), IMAGE(0x193ce0), IMAGE(0x194500),
+    IMAGE(0x194d20), IMAGE(0x195540), IMAGE(0x195d60), IMAGE(0x196580),
+};
+
+DEFINE_LIST(stage6_01_set_090, 1) = {IMAGE(0x196da0)};
+
+/* the tables of groups 4 and 5 in stages/grind_square/object_textures.c
+ * point into these lists */
+DEFINE_LIST(stage6_01_set_091, 1) = {IMAGE(0x1975c0)};
+DEFINE_LIST(stage6_01_set_092, 1) = {IMAGE(0x19bddc)};
+DEFINE_LIST(stage6_01_set_093, 1) = {IMAGE(0x19bddc)};
+DEFINE_LIST(stage6_01_set_094, 1) = {IMAGE(0x19bddc)};
+DEFINE_LIST(stage6_01_set_095, 1) = {IMAGE(0x19bddc)};
+DEFINE_LIST(stage6_01_set_096, 1) = {IMAGE(0x1a05f8)};
+DEFINE_LIST(stage6_01_set_097, 1) = {IMAGE(0x1a05f8)};
+DEFINE_LIST(stage6_01_set_098, 2) = {IMAGE(0x1a4e18), IMAGE(0x1a6b98)};
+DEFINE_LIST(stage6_01_set_099, 2) = {IMAGE(0x1a4e18), IMAGE(0x1a6b98)};
+DEFINE_LIST(stage6_01_set_100, 1) = {IMAGE(0x1a8918)};
+DEFINE_LIST(stage6_01_set_101, 1) = {IMAGE(0x1a8918)};
+DEFINE_LIST(stage6_01_set_102, 1) = {IMAGE(0x1a8918)};
+DEFINE_LIST(stage6_01_set_103, 1) = {IMAGE(0x1a8918)};
+DEFINE_LIST(stage6_01_set_104, 1) = {IMAGE(0x1ad134)};
+DEFINE_LIST(stage6_01_set_105, 1) = {IMAGE(0x1ad134)};
+DEFINE_LIST(stage6_01_set_106, 1) = {IMAGE(0x1ad134)};
+DEFINE_LIST(stage6_01_set_107, 1) = {IMAGE(0x1ad134)};
+DEFINE_LIST(stage6_01_set_108, 1) = {IMAGE(0x1b1950)};
+DEFINE_LIST(stage6_01_set_109, 1) = {IMAGE(0x1b1950)};
+DEFINE_LIST(stage6_01_set_110, 1) = {IMAGE(0x1b6170)};
+DEFINE_LIST(stage6_01_set_111, 1) = {IMAGE(0x1b6170)};
+DEFINE_LIST(stage6_01_set_112, 1) = {IMAGE(0x1b6170)};
+DEFINE_LIST(stage6_01_set_113, 1) = {IMAGE(0x1b6170)};
+DEFINE_LIST(stage6_01_set_114, 1) = {IMAGE(0x1ba98c)};
+DEFINE_LIST(stage6_01_set_115, 1) = {IMAGE(0x1ba98c)};
+DEFINE_LIST(stage6_01_set_116, 1) = {IMAGE(0x1ba98c)};
+DEFINE_LIST(stage6_01_set_117, 1) = {IMAGE(0x1ba98c)};
+DEFINE_LIST(stage6_01_set_118, 1) = {IMAGE(0x1bf1a8)};
+DEFINE_LIST(stage6_01_set_119, 1) = {IMAGE(0x1bf1a8)};
+DEFINE_LIST(stage6_01_set_120, 1) = {IMAGE(0x1bf1a8)};
+DEFINE_LIST(stage6_01_set_121, 1) = {IMAGE(0x1bf1a8)};
+DEFINE_LIST(stage6_01_set_122, 1) = {IMAGE(0x1c39c4)};
+DEFINE_LIST(stage6_01_set_123, 1) = {IMAGE(0x1c39c4)};
+DEFINE_LIST(stage6_01_set_124, 1) = {IMAGE(0x1c81e4)};
+DEFINE_LIST(stage6_01_set_125, 1) = {IMAGE(0x1c81e4)};
+DEFINE_LIST(stage6_01_set_126, 1) = {IMAGE(0x1c81e4)};
+DEFINE_LIST(stage6_01_set_127, 1) = {IMAGE(0x1c81e4)};
+DEFINE_LIST(stage6_01_set_128, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_129, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_130, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_131, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_132, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_133, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_134, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_135, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_136, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_137, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_138, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_139, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_140, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_141, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_142, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_143, 2) = {IMAGE(0x1c81e4), IMAGE(0x1cca00)};
+DEFINE_LIST(stage6_01_set_144, 2) = {IMAGE(0x1ce21c), IMAGE(0x1c39c4)};
+DEFINE_LIST(stage6_01_set_145, 2) = {IMAGE(0x1ce21c), IMAGE(0x1c39c4)};
+DEFINE_LIST(stage6_01_set_146, 1) = {IMAGE(0x1cfa3c)};
+DEFINE_LIST(stage6_01_set_147, 1) = {IMAGE(0x1cfa3c)};
+DEFINE_LIST(stage6_01_set_148, 1) = {IMAGE(0x1cfa3c)};
+DEFINE_LIST(stage6_01_set_149, 1) = {IMAGE(0x1cfa3c)};
+DEFINE_LIST(stage6_01_set_150, 1) = {IMAGE(0x1d4258)};
+DEFINE_LIST(stage6_01_set_151, 1) = {IMAGE(0x1d4258)};
+DEFINE_LIST(stage6_01_set_152, 1) = {IMAGE(0x1d8a78)};
+DEFINE_LIST(stage6_01_set_153, 1) = {IMAGE(0x1d8a78)};
+DEFINE_LIST(stage6_01_set_154, 1) = {IMAGE(0x1d8a78)};
+DEFINE_LIST(stage6_01_set_155, 1) = {IMAGE(0x1d8a78)};
+DEFINE_LIST(stage6_01_set_156, 1) = {IMAGE(0x1dd294)};
+DEFINE_LIST(stage6_01_set_157, 1) = {IMAGE(0x1dd294)};
+DEFINE_LIST(stage6_01_set_158, 1) = {IMAGE(0x1e1ab4)};
+DEFINE_LIST(stage6_01_set_159, 1) = {IMAGE(0x1e1ab4)};
+DEFINE_LIST(stage6_01_set_160, 1) = {IMAGE(0x1e1ab4)};
+DEFINE_LIST(stage6_01_set_161, 1) = {IMAGE(0x1e1ab4)};
+DEFINE_LIST(stage6_01_set_162, 1) = {IMAGE(0x1e62d0)};
+DEFINE_LIST(stage6_01_set_163, 1) = {IMAGE(0x1e62d0)};
+DEFINE_LIST(stage6_01_set_164, 1) = {IMAGE(0x1e62d0)};
+DEFINE_LIST(stage6_01_set_165, 1) = {IMAGE(0x1e62d0)};
+
+/* group 2's lod lists, then from set 174 its near lists */
+DEFINE_LIST(stage6_01_set_166, 2) = {IMAGE(0x1eaaec), IMAGE(0x1eaaec)};
+DEFINE_LIST(stage6_01_set_167, 1) = {IMAGE(0x1ec30c)};
+DEFINE_LIST(stage6_01_set_168, 1) = {IMAGE(0x1edb2c)};
+DEFINE_LIST(stage6_01_set_169, 5) = {
+    IMAGE(0x127d00), IMAGE(0x12cac0), IMAGE(0x12d6e0),
+    IMAGE(0x12e300), IMAGE(0x12ef20),
+};
+DEFINE_LIST(stage6_01_set_170, 3) = {IMAGE(0x1f38ac), IMAGE(0x1f80cc),
+                                     IMAGE(0x1f98ec)};
+DEFINE_LIST(stage6_01_set_171, 1) = {IMAGE(0x1fb10c)};
+DEFINE_LIST(stage6_01_set_172, 1) = {IMAGE(0x1ff92c)};
+DEFINE_LIST(stage6_01_set_173, 4) = {
+    IMAGE(0x20414c),
+    IMAGE(0x20896c),
+    IMAGE(0x20d18c),
+    IMAGE(0x20ddac),
+};
+DEFINE_LIST(stage6_01_set_174, 2) = {IMAGE(0x1eaaec), IMAGE(0x1eaaec)};
+DEFINE_LIST(stage6_01_set_175, 1) = {IMAGE(0x1ec30c)};
+DEFINE_LIST(stage6_01_set_176, 1) = {IMAGE(0x1edb2c)};
+DEFINE_LIST(stage6_01_set_177, 5) = {
+    IMAGE(0x127d00), IMAGE(0x12cac0), IMAGE(0x12d6e0),
+    IMAGE(0x12e300), IMAGE(0x12ef20),
+};
+DEFINE_LIST(stage6_01_set_178, 3) = {IMAGE(0x1f38ac), IMAGE(0x1f80cc),
+                                     IMAGE(0x1f98ec)};
+DEFINE_LIST(stage6_01_set_179, 1) = {IMAGE(0x1fb10c)};
+DEFINE_LIST(stage6_01_set_180, 1) = {IMAGE(0x1ff92c)};
+DEFINE_LIST(stage6_01_set_181, 4) = {
+    IMAGE(0x20414c),
+    IMAGE(0x20896c),
+    IMAGE(0x20d18c),
+    IMAGE(0x20ddac),
+};
+
+/* group 3's lod lists, then from set 217 its near lists */
+DEFINE_LIST(stage6_01_set_182, 8) = {
+    IMAGE(0x1edb2c), IMAGE(0x2125cc), IMAGE(0x21434c), IMAGE(0x215b6c),
+    IMAGE(0x21738c), IMAGE(0x18fbc0), IMAGE(0x08f680), IMAGE(0x051080),
+};
+DEFINE_LIST(stage6_01_set_183, 1) = {IMAGE(0x218bac)};
+DEFINE_LIST(stage6_01_set_184, 10) = {
+    IMAGE(0x21a3cc), IMAGE(0x22abec), IMAGE(0x22f40c), IMAGE(0x169820),
+    IMAGE(0x23fc2c), IMAGE(0x11ecc0), IMAGE(0x25044c), IMAGE(0x25051c),
+    IMAGE(0x254d3c), IMAGE(0x254e0c),
+};
+DEFINE_LIST(stage6_01_set_185, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_186, 7) = {
+    IMAGE(0x15d460), IMAGE(0x21a3cc), IMAGE(0x11a4a0), IMAGE(0x25684c),
+    IMAGE(0x254d3c), IMAGE(0x256a6c), IMAGE(0x256b0c),
+};
+DEFINE_LIST(stage6_01_set_187, 14) = {
+    IMAGE(0x25b32c), IMAGE(0x26bb4c), IMAGE(0x22abec), IMAGE(0x27c36c),
+    IMAGE(0x25044c), IMAGE(0x27c43c), IMAGE(0x25051c), IMAGE(0x27c50c),
+    IMAGE(0x27dd2c), IMAGE(0x27ddfc), IMAGE(0x25684c), IMAGE(0x254d3c),
+    IMAGE(0x256b0c), IMAGE(0x28261c),
+};
+DEFINE_LIST(stage6_01_set_188, 14) = {
+    IMAGE(0x22abec), IMAGE(0x22f40c), IMAGE(0x28283c), IMAGE(0x169820),
+    IMAGE(0x27c36c), IMAGE(0x25044c), IMAGE(0x29305c), IMAGE(0x27c43c),
+    IMAGE(0x25051c), IMAGE(0x254d3c), IMAGE(0x29312c), IMAGE(0x29394c),
+    IMAGE(0x256b0c), IMAGE(0x293b6c),
+};
+DEFINE_LIST(stage6_01_set_189, 4) = {
+    IMAGE(0x21a3cc),
+    IMAGE(0x169820),
+    IMAGE(0x25044c),
+    IMAGE(0x29394c),
+};
+DEFINE_LIST(stage6_01_set_190, 8) = {
+    IMAGE(0x293c4c), IMAGE(0x11a4a0), IMAGE(0x27c36c), IMAGE(0x25044c),
+    IMAGE(0x27c43c), IMAGE(0x254d3c), IMAGE(0x29846c), IMAGE(0x118c80),
+};
+DEFINE_LIST(stage6_01_set_191, 3) = {IMAGE(0x29853c), IMAGE(0x22f40c),
+                                     IMAGE(0x299d5c)};
+DEFINE_LIST(stage6_01_set_192, 10) = {
+    IMAGE(0x099c20), IMAGE(0x26bb4c), IMAGE(0x299e3c), IMAGE(0x27c36c),
+    IMAGE(0x27c43c), IMAGE(0x25684c), IMAGE(0x254d3c), IMAGE(0x29312c),
+    IMAGE(0x29846c), IMAGE(0x256b0c),
+};
+DEFINE_LIST(stage6_01_set_193, 13) = {
+    IMAGE(0x21a3cc), IMAGE(0x22abec), IMAGE(0x23fc2c), IMAGE(0x11a4a0),
+    IMAGE(0x27c36c), IMAGE(0x25051c), IMAGE(0x254d3c), IMAGE(0x29846c),
+    IMAGE(0x29e65c), IMAGE(0x256b0c), IMAGE(0x29e73c), IMAGE(0x256a6c),
+    IMAGE(0x256b0c),
+};
+DEFINE_LIST(stage6_01_set_194, 4) = {
+    IMAGE(0x23fc2c),
+    IMAGE(0x29e81c),
+    IMAGE(0x27c50c),
+    IMAGE(0x0227e0),
+};
+DEFINE_LIST(stage6_01_set_195, 11) = {
+    IMAGE(0x29853c), IMAGE(0x28283c), IMAGE(0x11a4a0), IMAGE(0x27c36c),
+    IMAGE(0x25051c), IMAGE(0x27ddfc), IMAGE(0x256a6c), IMAGE(0x2a303c),
+    IMAGE(0x2a325c), IMAGE(0x29e65c), IMAGE(0x29e73c),
+};
+DEFINE_LIST(stage6_01_set_196, 19) = {
+    IMAGE(0x25b32c), IMAGE(0x26bb4c), IMAGE(0x29853c), IMAGE(0x169820),
+    IMAGE(0x23fc2c), IMAGE(0x293c4c), IMAGE(0x11ecc0), IMAGE(0x2a332c),
+    IMAGE(0x27c36c), IMAGE(0x25044c), IMAGE(0x25051c), IMAGE(0x256a6c),
+    IMAGE(0x2a7b4c), IMAGE(0x256b0c), IMAGE(0x2a7ecc), IMAGE(0x293b6c),
+    IMAGE(0x29853c), IMAGE(0x169820), IMAGE(0x23fc2c),
+};
+DEFINE_LIST(stage6_01_set_197, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_198, 2) = {IMAGE(0x169820), IMAGE(0x254d3c)};
+DEFINE_LIST(stage6_01_set_199, 9) = {
+    IMAGE(0x2a96ec), IMAGE(0x169820), IMAGE(0x23fc2c),
+    IMAGE(0x29e81c), IMAGE(0x29305c), IMAGE(0x27c43c),
+    IMAGE(0x27ddfc), IMAGE(0x254d3c), IMAGE(0x29394c),
+};
+DEFINE_LIST(stage6_01_set_200, 4) = {
+    IMAGE(0x11a4a0),
+    IMAGE(0x2a332c),
+    IMAGE(0x254d3c),
+    IMAGE(0x2b9f0c),
+};
+DEFINE_LIST(stage6_01_set_201, 11) = {
+    IMAGE(0x21a3cc), IMAGE(0x25b32c), IMAGE(0x23fc2c), IMAGE(0x27c36c),
+    IMAGE(0x27c43c), IMAGE(0x254d3c), IMAGE(0x29394c), IMAGE(0x256a6c),
+    IMAGE(0x29e65c), IMAGE(0x256b0c), IMAGE(0x29e73c),
+};
+DEFINE_LIST(stage6_01_set_202, 8) = {
+    IMAGE(0x26bb4c), IMAGE(0x22abec), IMAGE(0x2a96ec), IMAGE(0x27c43c),
+    IMAGE(0x25051c), IMAGE(0x29846c), IMAGE(0x2bab2c), IMAGE(0x2babfc),
+};
+DEFINE_LIST(stage6_01_set_203, 4) = {
+    IMAGE(0x22abec),
+    IMAGE(0x2a96ec),
+    IMAGE(0x25044c),
+    IMAGE(0x27c43c),
+};
+DEFINE_LIST(stage6_01_set_204, 7) = {
+    IMAGE(0x22abec), IMAGE(0x22f40c), IMAGE(0x2a96ec), IMAGE(0x28283c),
+    IMAGE(0x27c36c), IMAGE(0x25044c), IMAGE(0x254d3c),
+};
+DEFINE_LIST(stage6_01_set_205, 3) = {IMAGE(0x28283c), IMAGE(0x169820),
+                                     IMAGE(0x27c43c)};
+DEFINE_LIST(stage6_01_set_206, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_207, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_208, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_209, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_210, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_211, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_212, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_213, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_214, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_215, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_216, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_217, 8) = {
+    IMAGE(0x1edb2c), IMAGE(0x2125cc), IMAGE(0x21434c), IMAGE(0x215b6c),
+    IMAGE(0x21738c), IMAGE(0x18fbc0), IMAGE(0x08f680), IMAGE(0x051080),
+};
+DEFINE_LIST(stage6_01_set_218, 1) = {IMAGE(0x218bac)};
+DEFINE_LIST(stage6_01_set_219, 10) = {
+    IMAGE(0x21a3cc), IMAGE(0x22abec), IMAGE(0x22f40c), IMAGE(0x169820),
+    IMAGE(0x23fc2c), IMAGE(0x11ecc0), IMAGE(0x25044c), IMAGE(0x25051c),
+    IMAGE(0x254d3c), IMAGE(0x254e0c),
+};
+DEFINE_LIST(stage6_01_set_220, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_221, 7) = {
+    IMAGE(0x15d460), IMAGE(0x21a3cc), IMAGE(0x11a4a0), IMAGE(0x25684c),
+    IMAGE(0x254d3c), IMAGE(0x256a6c), IMAGE(0x256b0c),
+};
+DEFINE_LIST(stage6_01_set_222, 15) = {
+    IMAGE(0x25b32c), IMAGE(0x26bb4c), IMAGE(0x22abec), IMAGE(0x11a4a0),
+    IMAGE(0x27c36c), IMAGE(0x25044c), IMAGE(0x27c43c), IMAGE(0x25051c),
+    IMAGE(0x27c50c), IMAGE(0x27dd2c), IMAGE(0x27ddfc), IMAGE(0x25684c),
+    IMAGE(0x254d3c), IMAGE(0x256b0c), IMAGE(0x28261c),
+};
+DEFINE_LIST(stage6_01_set_223, 14) = {
+    IMAGE(0x22abec), IMAGE(0x22f40c), IMAGE(0x28283c), IMAGE(0x169820),
+    IMAGE(0x27c36c), IMAGE(0x25044c), IMAGE(0x29305c), IMAGE(0x27c43c),
+    IMAGE(0x25051c), IMAGE(0x254d3c), IMAGE(0x29312c), IMAGE(0x29394c),
+    IMAGE(0x256b0c), IMAGE(0x293b6c),
+};
+DEFINE_LIST(stage6_01_set_224, 4) = {
+    IMAGE(0x21a3cc),
+    IMAGE(0x169820),
+    IMAGE(0x25044c),
+    IMAGE(0x29394c),
+};
+DEFINE_LIST(stage6_01_set_225, 8) = {
+    IMAGE(0x293c4c), IMAGE(0x11a4a0), IMAGE(0x27c36c), IMAGE(0x25044c),
+    IMAGE(0x27c43c), IMAGE(0x254d3c), IMAGE(0x29846c), IMAGE(0x118c80),
+};
+DEFINE_LIST(stage6_01_set_226, 3) = {IMAGE(0x29853c), IMAGE(0x22f40c),
+                                     IMAGE(0x299d5c)};
+DEFINE_LIST(stage6_01_set_227, 10) = {
+    IMAGE(0x099c20), IMAGE(0x26bb4c), IMAGE(0x299e3c), IMAGE(0x27c36c),
+    IMAGE(0x27c43c), IMAGE(0x25684c), IMAGE(0x254d3c), IMAGE(0x29312c),
+    IMAGE(0x29846c), IMAGE(0x256b0c),
+};
+DEFINE_LIST(stage6_01_set_228, 13) = {
+    IMAGE(0x21a3cc), IMAGE(0x22abec), IMAGE(0x23fc2c), IMAGE(0x11a4a0),
+    IMAGE(0x27c36c), IMAGE(0x25051c), IMAGE(0x254d3c), IMAGE(0x29846c),
+    IMAGE(0x29e65c), IMAGE(0x256b0c), IMAGE(0x29e73c), IMAGE(0x256a6c),
+    IMAGE(0x256b0c),
+};
+DEFINE_LIST(stage6_01_set_229, 4) = {
+    IMAGE(0x23fc2c),
+    IMAGE(0x29e81c),
+    IMAGE(0x27c50c),
+    IMAGE(0x0227e0),
+};
+DEFINE_LIST(stage6_01_set_230, 11) = {
+    IMAGE(0x29853c), IMAGE(0x28283c), IMAGE(0x11a4a0), IMAGE(0x27c36c),
+    IMAGE(0x25051c), IMAGE(0x27ddfc), IMAGE(0x256a6c), IMAGE(0x2a303c),
+    IMAGE(0x2a325c), IMAGE(0x29e65c), IMAGE(0x29e73c),
+};
+DEFINE_LIST(stage6_01_set_231, 19) = {
+    IMAGE(0x25b32c), IMAGE(0x26bb4c), IMAGE(0x29853c), IMAGE(0x169820),
+    IMAGE(0x23fc2c), IMAGE(0x293c4c), IMAGE(0x11ecc0), IMAGE(0x2a332c),
+    IMAGE(0x27c36c), IMAGE(0x25044c), IMAGE(0x25051c), IMAGE(0x256a6c),
+    IMAGE(0x2a7b4c), IMAGE(0x256b0c), IMAGE(0x2a7ecc), IMAGE(0x293b6c),
+    IMAGE(0x29853c), IMAGE(0x169820), IMAGE(0x23fc2c),
+};
+DEFINE_LIST(stage6_01_set_232, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_233, 2) = {IMAGE(0x169820), IMAGE(0x254d3c)};
+DEFINE_LIST(stage6_01_set_234, 9) = {
+    IMAGE(0x2a96ec), IMAGE(0x169820), IMAGE(0x23fc2c),
+    IMAGE(0x29e81c), IMAGE(0x29305c), IMAGE(0x27c43c),
+    IMAGE(0x27ddfc), IMAGE(0x254d3c), IMAGE(0x29394c),
+};
+DEFINE_LIST(stage6_01_set_235, 4) = {
+    IMAGE(0x11a4a0),
+    IMAGE(0x2a332c),
+    IMAGE(0x254d3c),
+    IMAGE(0x2b9f0c),
+};
+DEFINE_LIST(stage6_01_set_236, 14) = {
+    IMAGE(0x21a3cc), IMAGE(0x25b32c), IMAGE(0x23fc2c), IMAGE(0x27c36c),
+    IMAGE(0x29305c), IMAGE(0x27c43c), IMAGE(0x2baccc), IMAGE(0x254d3c),
+    IMAGE(0x29394c), IMAGE(0x256a6c), IMAGE(0x29e65c), IMAGE(0x256b0c),
+    IMAGE(0x29e73c), IMAGE(0x08f680),
+};
+DEFINE_LIST(stage6_01_set_237, 8) = {
+    IMAGE(0x26bb4c), IMAGE(0x22abec), IMAGE(0x2a96ec), IMAGE(0x27c43c),
+    IMAGE(0x25051c), IMAGE(0x29846c), IMAGE(0x2bab2c), IMAGE(0x2babfc),
+};
+DEFINE_LIST(stage6_01_set_238, 4) = {
+    IMAGE(0x22abec),
+    IMAGE(0x2a96ec),
+    IMAGE(0x25044c),
+    IMAGE(0x27c43c),
+};
+DEFINE_LIST(stage6_01_set_239, 7) = {
+    IMAGE(0x22abec), IMAGE(0x22f40c), IMAGE(0x2a96ec), IMAGE(0x28283c),
+    IMAGE(0x27c36c), IMAGE(0x25044c), IMAGE(0x254d3c),
+};
+DEFINE_LIST(stage6_01_set_240, 3) = {IMAGE(0x28283c), IMAGE(0x169820),
+                                     IMAGE(0x27c43c)};
+DEFINE_LIST(stage6_01_set_241, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_242, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_243, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_244, 2) = {IMAGE(0x25502c), IMAGE(0x0534c0)};
+DEFINE_LIST(stage6_01_set_245, 2) = {IMAGE(0x25502c), IMAGE(0x0534c0)};
+DEFINE_LIST(stage6_01_set_246, 2) = {IMAGE(0x25502c), IMAGE(0x0534c0)};
+DEFINE_LIST(stage6_01_set_247, 2) = {IMAGE(0x25502c), IMAGE(0x0534c0)};
+DEFINE_LIST(stage6_01_set_248, 2) = {IMAGE(0x25502c), IMAGE(0x0534c0)};
+DEFINE_LIST(stage6_01_set_249, 1) = {IMAGE(0x25502c)};
+DEFINE_LIST(stage6_01_set_250, 2) = {IMAGE(0x25502c), IMAGE(0x0534c0)};
+DEFINE_LIST(stage6_01_set_251, 2) = {IMAGE(0x25502c), IMAGE(0x0534c0)};
+DEFINE_LIST(stage6_01_set_252, 8) = {
+    IMAGE(0x000000), IMAGE(0x2bad9c), IMAGE(0x2c0b1c), IMAGE(0x2c689c),
+    IMAGE(0x2cb0bc), IMAGE(0x15d460), IMAGE(0x004820), IMAGE(0x2cf8dc),
+};
+
+/* the list of group 1's one model, which has no lod list */
+DEFINE_LIST(stage6_01_set_253, 8) = {
+    IMAGE(0x000000), IMAGE(0x2bad9c), IMAGE(0x2c0b1c), IMAGE(0x2c689c),
+    IMAGE(0x2cb0bc), IMAGE(0x15d460), IMAGE(0x004820), IMAGE(0x2cf8dc),
+};
+DEFINE_LIST(stage6_01_set_254, 1) = {IMAGE(0x2d565c)};
+
+/* the backdrop's third layer (stages/grind_square/stage.c) */
+DEFINE_LIST(stage6_01_set_255, 1) = {IMAGE(0x2e5e7c)};
+
+#define BIND(id) BIND_LIST(stage6_01_set_##id)
+
+TextureBinding stage6_01_textures[] = {
+    BIND(000), BIND(001), BIND(002), BIND(003), BIND(004), BIND(005), BIND(006),
+    BIND(007), BIND(008), BIND(009), BIND(010), BIND(011), BIND(012), BIND(013),
+    BIND(014), BIND(015), BIND(016), BIND(017), BIND(018), BIND(019), BIND(020),
+    BIND(021), BIND(022), BIND(023), BIND(024), BIND(025), BIND(026), BIND(027),
+    BIND(028), BIND(029), BIND(030), BIND(031), BIND(032), BIND(033), BIND(034),
+    BIND(035), BIND(036), BIND(037), BIND(038), BIND(039), BIND(040), BIND(041),
+    BIND(042), BIND(043), BIND(044), BIND(045), BIND(046), BIND(047), BIND(048),
+    BIND(049), BIND(050), BIND(051), BIND(052), BIND(053), BIND(054), BIND(055),
+    BIND(056), BIND(057), BIND(058), BIND(059), BIND(060), BIND(061), BIND(062),
+    BIND(063), BIND(064), BIND(065), BIND(066), BIND(067), BIND(068), BIND(069),
+    BIND(070), BIND(071), BIND(072), BIND(073), BIND(074), BIND(075), BIND(076),
+    BIND(077), BIND(078), BIND(079), BIND(080), BIND(081), BIND(082), BIND(083),
+    BIND(084), BIND(085), BIND(086), BIND(087), BIND(088), BIND(089), BIND(090),
+    BIND(091), BIND(092), BIND(093), BIND(094), BIND(095), BIND(096), BIND(097),
+    BIND(098), BIND(099), BIND(100), BIND(101), BIND(102), BIND(103), BIND(104),
+    BIND(105), BIND(106), BIND(107), BIND(108), BIND(109), BIND(110), BIND(111),
+    BIND(112), BIND(113), BIND(114), BIND(115), BIND(116), BIND(117), BIND(118),
+    BIND(119), BIND(120), BIND(121), BIND(122), BIND(123), BIND(124), BIND(125),
+    BIND(126), BIND(127), BIND(128), BIND(129), BIND(130), BIND(131), BIND(132),
+    BIND(133), BIND(134), BIND(135), BIND(136), BIND(137), BIND(138), BIND(139),
+    BIND(140), BIND(141), BIND(142), BIND(143), BIND(144), BIND(145), BIND(146),
+    BIND(147), BIND(148), BIND(149), BIND(150), BIND(151), BIND(152), BIND(153),
+    BIND(154), BIND(155), BIND(156), BIND(157), BIND(158), BIND(159), BIND(160),
+    BIND(161), BIND(162), BIND(163), BIND(164), BIND(165), BIND(166), BIND(167),
+    BIND(168), BIND(169), BIND(170), BIND(171), BIND(172), BIND(173), BIND(174),
+    BIND(175), BIND(176), BIND(177), BIND(178), BIND(179), BIND(180), BIND(181),
+    BIND(182), BIND(183), BIND(184), BIND(185), BIND(186), BIND(187), BIND(188),
+    BIND(189), BIND(190), BIND(191), BIND(192), BIND(193), BIND(194), BIND(195),
+    BIND(196), BIND(197), BIND(198), BIND(199), BIND(200), BIND(201), BIND(202),
+    BIND(203), BIND(204), BIND(205), BIND(206), BIND(207), BIND(208), BIND(209),
+    BIND(210), BIND(211), BIND(212), BIND(213), BIND(214), BIND(215), BIND(216),
+    BIND(217), BIND(218), BIND(219), BIND(220), BIND(221), BIND(222), BIND(223),
+    BIND(224), BIND(225), BIND(226), BIND(227), BIND(228), BIND(229), BIND(230),
+    BIND(231), BIND(232), BIND(233), BIND(234), BIND(235), BIND(236), BIND(237),
+    BIND(238), BIND(239), BIND(240), BIND(241), BIND(242), BIND(243), BIND(244),
+    BIND(245), BIND(246), BIND(247), BIND(248), BIND(249), BIND(250), BIND(251),
+    BIND(252), BIND(253), BIND(254), BIND(255), {0, 0}};

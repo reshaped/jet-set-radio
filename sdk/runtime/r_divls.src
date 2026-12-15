@@ -1,0 +1,102 @@
+        .IMPORT     __errno
+        .EXPORT     __divls
+
+        .SECTION    P,CODE,ALIGN=4
+
+; signed division for compiled code: R0 = R1 / R0, rounded toward zero. it
+; changes R0, R1 and SR's Q, M and T bits, and no other register. a zero
+; divisor sets errno to 1102, the H'44E below, and returns 0
+__divls:
+        TST         R0,R0
+        MOV.L       R2,@-R15
+        BT          divls_divide_by_zero
+        MOV.L       R3,@-R15
+        MOV         #0,R2
+        DIV0S       R2,R1           ; T and Q, the dividend's sign
+        SUBC        R3,R3           ; R3, the dividend's sign extension
+        SUBC        R2,R1           ; R1 - 1 if negative, its one's complement
+        DIV0S       R0,R3           ; Q and M, the signs of both operands
+; each ROTCL shifts a dividend bit out of R1 and a quotient bit in
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        DIV1        R0,R3
+        ROTCL       R1
+        ADDC        R2,R1           ; a negative quotient to two's complement
+        MOV         R1,R0
+        MOV.L       @R15+,R3
+        RTS
+        MOV.L       @R15+,R2
+divls_divide_by_zero:
+        MOV.L       divls_errno_address,R1
+        MOV.L       divls_errno_value,R2
+        MOV         #0,R0
+        MOV.L       R2,@R1
+        RTS
+        MOV.L       @R15+,R2
+        .ALIGN      4
+divls_errno_address:
+        .DATA.L     __errno
+divls_errno_value:
+        .DATA.L     H'0000044E
+        .END

@@ -1,0 +1,136 @@
+        .SECTION P,CODE,ALIGN=4
+        .EXPORT _triangle_normal
+        .EXPORT _triangle_normal_points
+        .EXPORT _lines_parallel
+        .EXPORT _line_parallel_to_plane
+
+; a Line's direction and a Plane's normal follow a Vec3 of VEC3_SIZE bytes,
+; and NORMAL's stores go down from VEC3_SIZE past dst. the parallel tests'
+; tolerance, 1/128 as a float, is TOLERANCE_HIGH shifted left 24
+VEC3_SIZE:      .EQU    12
+TOLERANCE_HIGH: .EQU    60
+
+; a, b and c start in FV8, FV0 and FV4. NORMAL stores the cross product
+; (b - a) x (c - b), unnormalized, at dst and returns
+        .MACRO  NORMAL dst
+        FSUB    FR0,FR4
+        FSUB    FR1,FR5
+        FSUB    FR2,FR6
+        FSUB    FR8,FR0
+        FSUB    FR9,FR1
+        FSUB    FR10,FR2
+        FMOV    FR4,FR8
+        FMOV    FR5,FR9
+        FMOV    FR6,FR10
+        FMUL    FR1,FR6
+        FMUL    FR2,FR4
+        FMUL    FR0,FR5
+        FMUL    FR2,FR9
+        FMUL    FR0,FR10
+        FMUL    FR1,FR8
+        FSUB    FR9,FR6
+        FSUB    FR10,FR4
+        FSUB    FR8,FR5
+        ADD     #VEC3_SIZE,\dst
+        FMOV.S  FR5,@-\dst
+        FMOV.S  FR4,@-\dst
+        RTS
+        FMOV.S  FR6,@-\dst
+        .ENDM
+
+; R4 points to a, b and c in a row, and R5 to the normal
+_triangle_normal:
+        FMOV.S  @R4+,FR8
+        FMOV.S  @R4+,FR9
+        FMOV.S  @R4+,FR10
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        FMOV.S  @R4+,FR4
+        FMOV.S  @R4+,FR5
+        FMOV.S  @R4+,FR6
+        NORMAL  R5
+
+; R4, R5 and R6 point to a, b and c, and R7 to the normal
+_triangle_normal_points:
+        FMOV.S  @R4+,FR8
+        FMOV.S  @R4+,FR9
+        FMOV.S  @R4+,FR10
+        FMOV.S  @R5+,FR0
+        FMOV.S  @R5+,FR1
+        FMOV.S  @R5+,FR2
+        FMOV.S  @R6+,FR4
+        FMOV.S  @R6+,FR5
+        FMOV.S  @R6+,FR6
+        NORMAL  R7
+
+; R4 and R5 point to the lines
+_lines_parallel:
+        ADD     #VEC3_SIZE,R4
+        ADD     #VEC3_SIZE,R5
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        FMOV.S  @R5+,FR4
+        FMOV.S  @R5+,FR5
+        FMOV.S  @R5+,FR6
+        FLDI0   FR3
+        FLDI0   FR7
+        MOV     #TOLERANCE_HIGH,R0
+        SHLL16  R0
+        SHLL8   R0
+        FIPR    FV0,FV0
+        FIPR    FV4,FV4
+        LDS     R0,FPUL
+        FSTS    FPUL,FR10
+        FMOV    FR3,FR8
+        FMOV    FR7,FR9
+        FLDI0   FR7
+        FSRRA   FR8
+        FSRRA   FR9
+        FIPR    FV4,FV0
+        FMUL    FR9,FR8
+        FMUL    FR8,FR3
+        FLDI1   FR0
+        FABS    FR3
+        FSUB    FR10,FR0
+        FCMP/GT FR0,FR3
+        BT      parallel
+        RTS
+        XOR     R0,R0
+parallel:
+        RTS
+        MOV     #1,R0
+
+; R4 points to the line and R5 to the plane
+_line_parallel_to_plane:
+        ADD     #VEC3_SIZE,R4
+        ADD     #VEC3_SIZE,R5
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        FMOV.S  @R5+,FR4
+        FMOV.S  @R5+,FR5
+        FMOV.S  @R5+,FR6
+        FLDI0   FR3
+        MOV     #TOLERANCE_HIGH,R0
+        SHLL16  R0
+        FIPR    FV4,FV0
+        SHLL8   R0
+        LDS     R0,FPUL
+        FSTS    FPUL,FR10
+        FABS    FR3
+        FCMP/GT FR3,FR10
+        BT      parallel_to_plane
+        RTS
+        XOR     R0,R0
+parallel_to_plane:
+        RTS
+        MOV     #1,R0
+
+; NOPs that follow this code in the image. the port's link discards NOP_PAD
+        .SECTION NOP_PAD,CODE,ALIGN=4
+        .AREPEAT 8
+        NOP
+        .AENDR
+        .END

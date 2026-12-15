@@ -1,0 +1,23 @@
+        .SECTION P,CODE,ALIGN=32
+        .EXPORT _transform_radius
+
+; float transform_radius(float radius)
+; return the length of XMTRX times (d, d, d, 0), for d = radius * 0.5774, an
+; approximation of radius / sqrt(3). the vector is radius long along
+; (1, 1, 1), and its fourth component of 0 keeps out the translation
+_transform_radius:
+        MOV.L   diagonal,R0
+        LDS     R0,FPUL
+        FSTS    FPUL,FR0
+        FMUL    FR0,FR4
+        FMOV    FR4,FR5
+        FMOV    FR4,FR6
+        FLDI0   FR7
+        FTRV    XMTRX,FV4
+        FIPR    FV4,FV4
+        FSQRT   FR7
+        RTS
+        FMOV    FR7,FR0
+diagonal:
+        .DATA.L H'3F13D07D   ; 0.5774f
+        .END

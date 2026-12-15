@@ -1,0 +1,4 @@
+# File       load address   executable ranges (exclusive ends)
+1ST_READ.BIN 8c010000 8c010000-8c010030 8c010080-8c014828 8c018fe8-8c046b38 bss=_bss_start,_bss32_end
+JET.BIN 8c010000 8c010000-8c010030 8c010080-8c10233c 8c104080-8c105300 8c21da28-8c2a53b8 bss=_bss_start,_bss32_end
+JET_PAL.BIN 8c010000 8c010000-8c010030 8c010080-8c1027a8 8c1044e0-8c105760 8c21dec0-8c2a5858 bss=_bss_start,_bss32_end

@@ -1,0 +1,59 @@
+; the VMS file system's copy of long words, and its reads and writes of a
+; card's 16-bit words in each byte order. every address must be aligned for
+; its access: src and dst to 4 bytes, and buf + offset to 2
+
+        .EXPORT     _vmsfs_memcpyl
+        .EXPORT     _vmsfs_getword_big
+        .EXPORT     _vmsfs_getword_little
+        .EXPORT     _vmsfs_setword_big
+        .EXPORT     _vmsfs_setword_little
+
+        .SECTION    PSG,CODE,ALIGN=4
+
+; void vmsfs_memcpyl(void *dst, const void *src, Sint32 size)
+; copy size / 4 long words from src to dst, with size read as unsigned.
+; size must be 4 or more: the count is tested after each long word, so a
+; count of 0 copies 2^32
+_vmsfs_memcpyl:
+        SHLR2       R6
+?copy:
+        MOV.L       @R5+,R1
+        DT          R6
+        MOV.L       R1,@R4
+        BF/S        ?copy
+        ADD         #4,R4
+        RTS
+        NOP
+
+; Uint16 vmsfs_getword_big(void *buf, Sint32 offset)
+; the big-endian word at buf + offset
+_vmsfs_getword_big:
+        ADD         R5,R4
+        MOV.W       @R4,R1
+        SWAP.B      R1,R1
+        RTS
+        EXTU.W      R1,R0
+
+; Uint16 vmsfs_getword_little(void *buf, Sint32 offset)
+; the little-endian word at buf + offset
+_vmsfs_getword_little:
+        ADD         R5,R4
+        MOV.W       @R4,R1
+        RTS
+        EXTU.W      R1,R0
+
+; void vmsfs_setword_big(void *buf, Sint32 offset, Uint16 value)
+; store value at buf + offset, big-endian
+_vmsfs_setword_big:
+        SWAP.B      R6,R6
+        ADD         R5,R4
+        RTS
+        MOV.W       R6,@R4
+
+; void vmsfs_setword_little(void *buf, Sint32 offset, Uint16 value)
+; store value at buf + offset, little-endian
+_vmsfs_setword_little:
+        ADD         R5,R4
+        RTS
+        MOV.W       R6,@R4
+        .END

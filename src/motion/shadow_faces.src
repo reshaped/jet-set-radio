@@ -1,0 +1,293 @@
+; the triangles of a shadow volume, from the strips of a mesh's volume chunk
+        .SECTION P,CODE,ALIGN=32
+        .EXPORT _shadow_faces
+        .EXPORT _clear_shadow_edges
+
+; the bytes of an index, of a triangle's three indices, and of the two
+; triangles that a side or a face turned to the light writes
+INDEX_SIZE:     .EQU    2
+TRIANGLE_SIZE:  .EQU    6
+TRIANGLE_PAIR_SIZE: .EQU 12
+; the byte offset of front_edges's last word, word SHADOW_POINT_LIMIT - 1
+FRONT_EDGES_LAST: .EQU  124
+
+; zero words 31 down to 1 of a front_edges table from R0 and R1, which
+; hold 0. ptr starts at word 31 and ends at word 1
+        .MACRO  CLEAR_HIGH ptr
+        MOV.L   R0,@\ptr
+        .AREPEAT 15
+        MOV.L   R1,@-\ptr
+        MOV.L   R0,@-\ptr
+        .AENDR
+        .ENDM
+
+; call visit_triangle on the strip's next triangle, with the index at R4 in
+; R0 and the two after it in second and third. visit_triangle takes R0, R1
+; and R2 as the corners in order, so passing R2 and R1 reverses the winding.
+; R4 steps one index, and DT sets T at the strip's last triangle
+        .MACRO  VISIT second,third
+        MOV     R4,R3
+        ADD     #INDEX_SIZE,R4
+        MOV.W   @R3+,R0
+        MOV.W   @R3+,\second
+        BSR     visit_triangle
+        MOV.W   @R3+,\third
+        DT      R6
+        .ENDM
+
+; a and b are the indices of an edge's ends, and a' and b' those of their far
+; ends: a and b plus the vertex count in R5. where a face turned to the light
+; shares the edge, SIDE writes the two triangles of the side between the edge
+; and its far end, a b' b and a a' b', and R6 counts the two. where no such
+; face shares it, SIDE branches to the label done
+        .MACRO  SIDE a,b,done
+        MOV     \a,R12
+        MOV     #1,R13
+        SHLL2   R12
+        SHLD    \b,R13
+        ADD     R10,R12
+        MOV.L   @R12,R12
+        TST     R13,R12
+        BT      \done
+        ADD     #TRIANGLE_PAIR_SIZE,R8
+        MOV     \b,R13
+        MOV     \a,R12
+        MOV     R8,R3
+        ADD     R5,R13
+        ADD     R5,R12
+        MOV.W   R13,@-R3
+        MOV.W   R12,@-R3
+        MOV.W   \a,@-R3
+        MOV.W   \b,@-R3
+        MOV.W   R13,@-R3
+        MOV.W   \a,@-R3
+        ADD     #2,R6
+        .ENDM
+
+; int shadow_faces(short *indices, int strips, ShadowWork *work)
+; R7 holds work->points, R10 work->front_edges and R11 work->light. R8 walks
+; work->indices and R9 work->back_faces. FPUL holds work->count. MACL counts
+; the triangles written, and MACH the faces turned away
+_shadow_faces:
+        MOV.L   R8,@-R15
+        MOV.L   R9,@-R15
+        MOV.L   R10,@-R15
+        MOV.L   R11,@-R15
+        MOV.L   R12,@-R15
+        MOV.L   R13,@-R15
+        MOV.L   R14,@-R15
+        STS.L   PR,@-R15
+        MOV.L   @(0,R6),R7
+        MOV.L   @(4,R6),R0
+        MOV.L   @(8,R6),R8
+        MOV.L   @(12,R6),R9
+        MOV.L   @(16,R6),R10
+        MOV.L   @(20,R6),R11
+        XOR     R1,R1
+        LDS     R0,FPUL
+        LDS     R1,MACL
+        LDS     R1,MACH
+        MOV     #FRONT_EDGES_LAST,R2
+        MOV     R10,R3
+        XOR     R0,R0
+        ADD     R2,R3
+        XOR     R1,R1
+        CLEAR_HIGH R3
+        MOV.L   R1,@-R3
+
+; a strip's length is negative where its first triangle winds the other
+; way. R6 counts its triangles, two fewer than its indices
+next_strip:
+        MOV.W   @R4+,R6
+        CMP/PZ  R6
+        BT      positive
+        NEG     R6,R6
+        ADD     #-2,R6
+negative_pair:
+        VISIT   R2,R1
+        BT      strip_end
+        VISIT   R1,R2
+        BF      negative_pair
+        BRA     strip_end
+        NOP
+positive:
+        ADD     #-2,R6
+positive_pair:
+        VISIT   R1,R2
+        BT      strip_end
+        VISIT   R2,R1
+        BF      positive_pair
+strip_end:
+        ADD     #4,R4
+        DT      R5
+        BF      next_strip
+
+; the sides: R9 goes back to the first face turned away, and R7 counts them
+        STS     MACH,R7
+        STS     MACL,R6
+        TST     R7,R7
+        BT      finish
+        STS     FPUL,R5
+        MOV     R7,R0
+        ADD     R0,R0
+        ADD     R7,R0
+        SHLL    R0
+        SUB     R0,R9
+; save_back stored the face as c b a, so its edges come in reverse
+back_face:
+        MOV.W   @R9+,R0
+        MOV.W   @R9+,R1
+        MOV.W   @R9+,R2
+        SIDE    R0,R1,side_12
+side_12:
+        SIDE    R1,R2,side_20
+side_20:
+        SIDE    R2,R0,side_end
+side_end:
+        DT      R7
+        BF      back_face
+; end work->indices with a 0 word and a CHUNK_END word, and return the count
+; of triangles
+finish:
+        ADD     #4,R8
+        MOV     #-1,R1
+        XOR     R0,R0
+        EXTU.B  R1,R1
+        MOV.W   R1,@-R8
+        MOV.W   R0,@-R8
+        LDS.L   @R15+,PR
+        MOV.L   @R15+,R14
+        MOV.L   @R15+,R13
+        MOV.L   @R15+,R12
+        MOV.L   @R15+,R11
+        MOV.L   @R15+,R10
+        MOV.L   @R15+,R9
+        MOV.L   @R15+,R8
+        RTS
+        MOV     R6,R0
+
+; index = index * 12, the byte offset of its Vec3. R3 is overwritten
+        .MACRO OFFSET index
+        MOV     \index,R3
+        ADD     \index,\index
+        ADD     R3,\index
+        SHLL2   \index
+        .ENDM
+
+; OR the bits a and b into the word at base. R3 is overwritten
+        .MACRO MARK base,a,b
+        MOV.L   @\base,R3
+        OR      \a,R3
+        OR      \b,R3
+        MOV.L   R3,@\base
+        .ENDM
+
+; visit the triangle of the indices R0, R1 and R2, as a, b and c, which R12
+; to R14 keep. FV4 gets (b - a) x (c - b) and FV0 the light, each in y, z, x
+; order. a dot product under 0 marks a face turned to the light
+visit_triangle:
+        MOV     R0,R12
+        MOV     R1,R13
+        MOV     R2,R14
+        OFFSET  R0
+        OFFSET  R1
+        OFFSET  R2
+        ADD     R7,R0
+        ADD     R7,R1
+        ADD     R7,R2
+        FMOV.S  @R0+,FR8
+        FMOV.S  @R0+,FR9
+        FMOV.S  @R0+,FR10
+        FMOV.S  @R1+,FR0
+        FMOV.S  @R1+,FR1
+        FMOV.S  @R1+,FR2
+        FMOV.S  @R2+,FR4
+        FMOV.S  @R2+,FR5
+        FMOV.S  @R2+,FR6
+        FSUB    FR0,FR4
+        FSUB    FR1,FR5
+        FSUB    FR2,FR6
+        FSUB    FR8,FR0
+        FSUB    FR9,FR1
+        FSUB    FR10,FR2
+        FMOV    FR4,FR8
+        FMOV    FR5,FR9
+        FMOV    FR6,FR10
+        FMUL    FR1,FR6
+        FMUL    FR2,FR4
+        FMUL    FR0,FR5
+        FMUL    FR2,FR9
+        FMUL    FR0,FR10
+        FMUL    FR1,FR8
+        FSUB    FR9,FR6
+        FSUB    FR10,FR4
+        FSUB    FR8,FR5
+        MOV     R11,R0
+        FMOV.S  @R0+,FR2
+        FMOV.S  @R0+,FR0
+        FMOV.S  @R0+,FR1
+        FLDI0   FR7
+        FIPR    FV4,FV0
+        FCMP/GT FR3,FR7
+        BF      save_back
+
+; a face turned to the light writes a b c and its far end c' b' a', and MACL
+; counts the two. bit b of front_edges word a marks the edge between a and b,
+; both ways round
+        STS     FPUL,R3
+        MOV     R12,R0
+        MOV     R13,R1
+        MOV     R14,R2
+        ADD     #TRIANGLE_PAIR_SIZE,R8
+        ADD     R3,R0
+        ADD     R3,R1
+        ADD     R3,R2
+        STS     MACL,R3
+        MOV.W   R0,@-R8
+        MOV.W   R1,@-R8
+        MOV.W   R2,@-R8
+        MOV.W   R14,@-R8
+        MOV.W   R13,@-R8
+        MOV.W   R12,@-R8
+        ADD     #2,R3
+        ADD     #TRIANGLE_PAIR_SIZE,R8
+        LDS     R3,MACL
+        MOV     #1,R0
+        MOV     #1,R1
+        MOV     #1,R2
+        SHLD    R12,R0
+        SHLD    R13,R1
+        SHLD    R14,R2
+        SHLL2   R12
+        SHLL2   R13
+        SHLL2   R14
+        ADD     R10,R12
+        ADD     R10,R13
+        ADD     R10,R14
+        MARK    R12,R1,R2
+        MARK    R13,R2,R0
+        MARK    R14,R0,R1
+        RTS
+        NOP
+; a face turned away goes to work->back_faces for the sides
+save_back:
+        ADD     #TRIANGLE_SIZE,R9
+        STS     MACH,R0
+        MOV.W   R12,@-R9
+        MOV.W   R13,@-R9
+        MOV.W   R14,@-R9
+        ADD     #1,R0
+        ADD     #TRIANGLE_SIZE,R9
+        RTS
+        LDS     R0,MACH
+
+; void clear_shadow_edges(unsigned front_edges[SHADOW_POINT_LIMIT])
+_clear_shadow_edges:
+        MOV     #FRONT_EDGES_LAST,R2
+        XOR     R0,R0
+        ADD     R2,R4
+        XOR     R1,R1
+        CLEAR_HIGH R4
+        RTS
+        MOV.L   R1,@-R4
+        .END

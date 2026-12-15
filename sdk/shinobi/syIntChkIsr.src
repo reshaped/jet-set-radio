@@ -1,0 +1,152 @@
+; void syIntBrkRteRte(void)
+; the handler syIntInit gives every code from H'40 to H'800. it extends the
+; master's frame with DBR, SGR and bank 0's R0 to R7. syIntChkDump gets the
+; code and that frame. the handler then pops both frames and jumps to
+; H'AC000010 with SR.BL set. with syIntIntStack set, it counts syIntNestCount
+; down, and its outermost level goes back to the stack syIntLastStack holds
+        .EXPORT     _syIntBrkRteRte
+        .IMPORT     _syIntChkDump
+        .IMPORT     _syIntNestCount
+        .IMPORT     _syIntLastStack
+        .IMPORT     _syIntIntStack
+
+; SR's bits that block exceptions and interrupts and select register bank 1
+SR_BL:          .EQU    H'10000000
+SR_RB:          .EQU    H'20000000
+
+        .SECTION    PSG,CODE,ALIGN=4
+
+_syIntBrkRteRte:
+        MOV.L       ?brk_block,R0
+        STC         SR,R1
+        OR          R0,R1
+        LDC         R1,SR
+        MOV.L       ?brk_int_stack,R0
+        MOV.L       @R0,R0
+        TST         R0,R0
+        BT/S        ?brk_frame
+        CLRT                                ; T clear with no syIntIntStack
+        MOV.L       ?brk_nest_count,R0
+        MOV.L       @R0,R1
+        ADD         #-1,R1
+        MOV.L       R1,@R0
+        TST         R1,R1                   ; T: the outermost level
+?brk_frame:
+; FPSCR H'40000, FPUL 0 and the float banks swapped, as the master's unwind
+; sets them for its pops
+        MOV         #4,R0
+        SHLL16      R0
+        LDS         R0,FPSCR
+        XOR         R0,R0
+        LDS         R0,FPUL
+        FRCHG
+        STC.L       R7_BANK,@-R15
+        STC.L       R6_BANK,@-R15
+        STC.L       R5_BANK,@-R15
+        STC.L       R4_BANK,@-R15
+        STC.L       R3_BANK,@-R15
+        STC.L       R2_BANK,@-R15
+        STC.L       R1_BANK,@-R15
+        STC.L       R0_BANK,@-R15
+        STC.L       SGR,@-R15
+        STC.L       DBR,@-R15
+        MOV         R15,R5
+        STC.L       SR,@-R15
+        MOV.L       ?dump,R0
+        JSR         @R0
+        NOP
+        LDC.L       @R15+,SR
+        LDC.L       @R15+,DBR
+        MOV.L       @R15+,R4                ; discard SGR, which no LDC loads
+        LDC.L       @R15+,R0_BANK
+        LDC.L       @R15+,R1_BANK
+        LDC.L       @R15+,R2_BANK
+        LDC.L       @R15+,R3_BANK
+        LDC.L       @R15+,R4_BANK
+        LDC.L       @R15+,R5_BANK
+        LDC.L       @R15+,R6_BANK
+        LDC.L       @R15+,R7_BANK
+        FMOV.S      @R15+,FR0
+        FMOV.S      @R15+,FR1
+        FMOV.S      @R15+,FR2
+        FMOV.S      @R15+,FR3
+        FMOV.S      @R15+,FR4
+        FMOV.S      @R15+,FR5
+        FMOV.S      @R15+,FR6
+        FMOV.S      @R15+,FR7
+        FMOV.S      @R15+,FR8
+        FMOV.S      @R15+,FR9
+        FMOV.S      @R15+,FR10
+        FMOV.S      @R15+,FR11
+        FMOV.S      @R15+,FR12
+        FMOV.S      @R15+,FR13
+        FMOV.S      @R15+,FR14
+        FMOV.S      @R15+,FR15
+        FRCHG
+        FMOV.S      @R15+,FR0
+        FMOV.S      @R15+,FR1
+        FMOV.S      @R15+,FR2
+        FMOV.S      @R15+,FR3
+        FMOV.S      @R15+,FR4
+        FMOV.S      @R15+,FR5
+        FMOV.S      @R15+,FR6
+        FMOV.S      @R15+,FR7
+        FMOV.S      @R15+,FR8
+        FMOV.S      @R15+,FR9
+        FMOV.S      @R15+,FR10
+        FMOV.S      @R15+,FR11
+        FMOV.S      @R15+,FR12
+        FMOV.S      @R15+,FR13
+        FMOV.S      @R15+,FR14
+        FMOV.S      @R15+,FR15
+        LDS.L       @R15+,FPSCR
+        LDS.L       @R15+,FPUL
+        MOV.L       @R15+,R4                ; discard the master's SR
+        MOV.L       @R15+,R0
+        MOV.L       @R15+,R1
+        MOV.L       @R15+,R2
+        MOV.L       @R15+,R3
+        MOV.L       @R15+,R4
+        MOV.L       @R15+,R5
+        MOV.L       @R15+,R6
+        MOV.L       @R15+,R7
+        MOV.L       @R15+,R8
+        MOV.L       @R15+,R9
+        MOV.L       @R15+,R10
+        MOV.L       @R15+,R11
+        MOV.L       @R15+,R12
+        MOV.L       @R15+,R13
+        MOV.L       @R15+,R14
+        LDS.L       @R15+,MACL
+        LDS.L       @R15+,MACH
+        LDC.L       @R15+,VBR
+        LDC.L       @R15+,GBR
+        LDS.L       @R15+,PR
+        LDC.L       @R15+,SPC
+        LDC.L       @R15+,SSR
+        BF          ?brk_enter
+        MOV.L       ?brk_last_stack,R15
+        MOV.L       @R15,R15
+?brk_enter:
+; jump to H'AC000010 through R0, which the slot pops back
+        MOV.L       R0,@-R15
+        MOV         #-84,R0
+        SHLL16      R0
+        SHLL8       R0
+        OR          #H'10,R0
+        JMP         @R0
+        MOV.L       @R15+,R0
+        .ALIGN      4
+?brk_block:
+        .DATA.L     SR_RB|SR_BL
+?brk_nest_count:
+        .DATA.L     _syIntNestCount
+?brk_last_stack:
+        .DATA.L     _syIntLastStack
+?brk_int_stack:
+        .DATA.L     _syIntIntStack
+
+?dump:
+        .DATA.L     _syIntChkDump
+
+        .END

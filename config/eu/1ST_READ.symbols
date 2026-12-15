@@ -1,0 +1,26 @@
+# External symbols. Placed sources supply their own exports.
+8c014d68 _data_start
+8c018fe8 _data32_start
+8c018fe8 _ram_end
+8c018fe8 _ram_start
+8c0484a0 _sdk_data_start
+8c048d20 _sdk_data32_start
+8c048da0 _bss_start
+8c048da0 _sdk_ram_end
+8c048da0 _sdk_ram_start
+8c048dc8 _selector_texture_memory
+8c04907c _selector_view
+8c0490f4 _selector_camera
+8c049134 _selector_light
+8c0616c0 _bss32_start
+8c0616c0 _bss_end
+8c0616c0 _selector_matrices
+8c0636c0 _bss32_end
+8c0636c0 _sdk_bss_start
+8c0a8220 _sdk_bss32_start
+8c0a8220 _sdk_bss_end
+8c0a9100 _sdk_bss32_end
+=__nj_max_stack_size_ __max_stack_size_
+=__nj_stack_size_ __stack_size_
+=__nj_unit_matrix_ __unit_matrix_
+=_kbCfgIniRom _kbCfgIni

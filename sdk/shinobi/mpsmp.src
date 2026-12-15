@@ -1,0 +1,18 @@
+; the Maple bus driver's semaphore, and the pointer through which the
+; driver's C takes and frees it
+
+        .EXPORT     __mp_Semaphore
+        .EXPORT     __mp_SemaphoreAddress
+
+        .SECTION    PSG,CODE,ALIGN=4
+
+; char *_mp_SemaphoreAddress
+; the address of _mp_Semaphore
+__mp_SemaphoreAddress:
+        .DATA.L     __mp_Semaphore
+
+; char _mp_Semaphore
+; the semaphore: 0 while it is free, and bit 7 set once tas has taken it
+__mp_Semaphore:
+        .DATA.B     0
+        .END

@@ -1,0 +1,96 @@
+        .IMPORT     __errno
+        .EXPORT     __divlu
+
+        .SECTION    P,CODE,ALIGN=4
+
+; unsigned division for compiled code: R0 = R1 / R0. it changes R0, R1 and
+; SR's Q, M and T bits, and no other register. a zero divisor sets errno to
+; 1102, the H'44E below, and returns 0
+__divlu:
+        TST         R0,R0
+        MOV.L       R2,@-R15
+        BT          divlu_divide_by_zero
+        MOV         #0,R2
+        DIV0U
+; each ROTCL shifts a dividend bit out of R1 and a quotient bit in
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        DIV1        R0,R2
+        ROTCL       R1
+        MOV         R1,R0
+        RTS
+        MOV.L       @R15+,R2
+divlu_divide_by_zero:
+        MOV.L       divlu_errno_address,R2
+        MOV.L       divlu_errno_value,R1
+        MOV         #0,R0
+        MOV.L       R1,@R2
+        RTS
+        MOV.L       @R15+,R2
+        .ALIGN      4
+divlu_errno_address:
+        .DATA.L     __errno
+divlu_errno_value:
+        .DATA.L     H'0000044E
+        .END

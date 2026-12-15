@@ -1,0 +1,125 @@
+; void njTexMemCopy(void *dst, void *src, Uint32 size)
+; copy size bytes in the largest unit that dst, src and size are all
+; multiples of: 32, 16, 8, 4, 2 or 1 bytes. each unit's loop is also exported
+; as a function of its own, _njTexMemCopy32 to _njTexMemCopy1, with the same
+; arguments. njMemCopy32, njMemCopy16 and njMemCopy8 take a count of units
+; where these take size in bytes. size must be at least the unit, so
+; njTexMemCopy's can't be 0. each loop counts down before it tests, and a
+; smaller size runs it 2^32 times
+
+        .EXPORT     _njTexMemCopy
+        .EXPORT     _njTexMemCopy32
+        .EXPORT     _njTexMemCopy16
+        .EXPORT     _njTexMemCopy8
+        .EXPORT     _njTexMemCopy4
+        .EXPORT     _njTexMemCopy2
+        .EXPORT     _njTexMemCopy1
+        .SECTION    PSG,CODE,ALIGN=4
+
+_njTexMemCopy:
+        MOV         R4,R0
+        OR          R5,R0
+        OR          R6,R0
+        TST         #31,R0
+        BF          check16
+
+; FSCHG makes each FMOV move a pair of longs, here and in the next two
+; entries. MOVCA.L takes each of dst's cache lines without reading it. it
+; stores R0 in the line's first long, which the pair moves then write over
+_njTexMemCopy32:
+        PREF        @R5
+        FSCHG
+        SHLR2       R6
+        SHLR2       R6
+        SHLR        R6
+?block:
+        FMOV        @R5+,DR0
+        FMOV        @R5+,DR2
+        FMOV        @R5+,DR4
+        FMOV        @R5+,DR6
+        MOVCA.L     R0,@R4
+        ADD         #32,R4
+        FMOV        DR6,@-R4
+        FMOV        DR4,@-R4
+        FMOV        DR2,@-R4
+        FMOV        DR0,@-R4
+        PREF        @R5
+        DT          R6
+        BF/S        ?block
+        ADD         #32,R4
+        RTS
+        FSCHG
+
+check16:
+        TST         #15,R0
+        BF          check8
+_njTexMemCopy16:
+        FSCHG
+        SHLR2       R6
+        SHLR2       R6
+?block:
+        FMOV        @R5+,DR0
+        ADD         #16,R4
+        FMOV        @R5+,DR2
+        DT          R6
+        FMOV        DR2,@-R4
+        FMOV        DR0,@-R4
+        BF/S        ?block
+        ADD         #16,R4
+        RTS
+        FSCHG
+
+check8:
+        TST         #7,R0
+        BF          check4
+_njTexMemCopy8:
+        FSCHG
+        SHLR2       R6
+        SHLR        R6
+?block:
+        FMOV        @R5+,DR0
+        DT          R6
+        FMOV        DR0,@R4
+        BF/S        ?block
+        ADD         #8,R4
+        RTS
+        FSCHG
+
+check4:
+        TST         #3,R0
+        BF          check2
+_njTexMemCopy4:
+        SHLR2       R6
+?word:
+        MOV.L       @R5+,R0
+        DT          R6
+        MOV.L       R0,@R4
+        BF/S        ?word
+        ADD         #4,R4
+        RTS
+        NOP
+
+check2:
+        TST         #1,R0
+        BF          _njTexMemCopy1
+_njTexMemCopy2:
+        SHLR        R6
+?word:
+        MOV.W       @R5+,R0
+        DT          R6
+        MOV.W       R0,@R4
+        BF/S        ?word
+        ADD         #2,R4
+        RTS
+        NOP
+
+_njTexMemCopy1:
+?byte:
+        MOV.B       @R5+,R0
+        DT          R6
+        MOV.B       R0,@R4
+        BF/S        ?byte
+        ADD         #1,R4
+        RTS
+        NOP
+        .END

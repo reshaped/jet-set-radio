@@ -1,0 +1,132 @@
+; CodeWarrior's integer division and remainder helpers. each returns with T
+; set for a zero divisor and clear for any other. the European selector's
+; build sets SIGNED_ONLY to 1, which leaves out __l_divu and __l_modu
+
+        .SECTION P,CODE,ALIGN=4
+        .EXPORT __l_divs
+        .EXPORT __l_mods
+        .AIF SIGNED_ONLY EQ 0
+        .EXPORT __l_divu
+        .EXPORT __l_modu
+        .AENDI
+
+; signed division: R0 = R4 / R5, rounded toward zero. it changes R0 to R3 and
+; SR's Q, M and T bits, and no other register. a zero divisor returns R4
+__l_divs:
+        MOV     R5,R1
+        MOV     R4,R0
+        TST     R1,R1
+        BT      divs_zero
+        XOR     R3,R3
+        DIV0S   R3,R0
+        SUBC    R2,R2
+        SUBC    R3,R0   ; a negative dividend less 1, its one's complement
+        DIV0S   R1,R2
+
+        .AREPEAT 32
+        ROTCL   R0
+        DIV1    R1,R2
+        .AENDR
+        ROTCL   R0
+        ADDC    R3,R0   ; a negative quotient to two's complement
+        RTS
+        CLRT
+divs_zero:
+        RTS
+        SETT
+
+        .RES.W 1        ; align the next helper to 4 bytes
+        .AIF SIGNED_ONLY EQ 0
+; unsigned division: R0 = R4 / R5. it changes R0 to R2 and SR's Q, M and T
+; bits, and no other register. a zero divisor returns R4
+__l_divu:
+        MOV     R5,R1
+        MOV     R4,R0
+        TST     R1,R1
+        BT      divu_zero
+        XOR     R2,R2
+        DIV0U
+
+        .AREPEAT 32
+        ROTCL   R0
+        DIV1    R1,R2
+        .AENDR
+        ROTCL   R0
+        RTS
+        CLRT
+divu_zero:
+        RTS
+        SETT
+
+        .RES.W 1        ; align __l_mods to 4 bytes
+        .AENDI
+; signed remainder: R0 = R4 % R5, with the dividend's sign. it changes R0 to
+; R3 and SR's Q, M and T bits, and no other register. a zero divisor leaves
+; R0 as it was
+__l_mods:
+        MOV     R5,R2
+        MOV     R4,R1
+        MOV.L   R4,@-R15
+        TST     R2,R2
+        BT      mods_zero
+        XOR     R3,R3
+        DIV0S   R3,R1
+        MOVT    R4      ; R4, 1 for a negative dividend and 0 otherwise
+        SUBC    R0,R0
+        SUBC    R3,R1   ; a negative dividend less 1, its one's complement
+        DIV0S   R2,R0
+
+        .AREPEAT 32
+        ROTCL   R1
+        DIV1    R2,R0
+        .AENDR
+
+; R0 now holds a remainder whose sign can differ from the dividend's. where the
+; two differ, adding or subtracting the divisor once gives R0 the dividend's
+; sign
+        DIV0S   R3,R0
+        MOVT    R3
+        XOR     R4,R3
+        ROTCR   R3
+        BF      mods_done
+        DIV0S   R2,R0
+; DIV1's shift left undoes this SHAR, so DIV1 only adds or subtracts R2
+        SHAR    R0
+        DIV1    R2,R0
+mods_done:
+        ADD     R4,R0   ; add back the 1 taken from a negative dividend
+        CLRT
+        RTS
+        MOV.L   @R15+,R4
+mods_zero:
+        SETT
+        RTS
+        MOV.L   @R15+,R4
+
+        .AIF SIGNED_ONLY EQ 0
+; unsigned remainder: R0 = R4 % R5. it changes R0 to R2 and SR's Q, M and T
+; bits, and no other register. a zero divisor leaves R0 as it was
+__l_modu:
+        MOV     R5,R2
+        MOV     R4,R1
+        TST     R2,R2
+        BT      modu_zero
+        XOR     R0,R0
+        DIV0U
+
+        .AREPEAT 32
+        ROTCL   R1
+        DIV1    R2,R0
+        .AENDR
+; the loop leaves T clear when R0 needs the divisor added back. bit 31 of R0
+; can't tell, since an unsigned remainder can set it
+        BT      modu_done
+        ADD     R2,R0
+modu_done:
+        RTS
+        CLRT
+modu_zero:
+        RTS
+        SETT
+        .AENDI
+        .END

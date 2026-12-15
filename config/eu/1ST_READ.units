@@ -1,0 +1,343 @@
+# Source files and load addresses of their native sections.
+sdk/shinobi/strt1.src                             ENTRY=8c010000 DSGLH=8c010030 DSGLE=8c010060 C=8c014958 CSG=8c046b38
+src/system/cpp_runtime.c                          .text=8c010080 .exceptlist=8c014948
+sdk/msl/divide.src                                P=8c0100ec
+sdk/runtime/r_divls.src                           P=8c010240
+sdk/runtime/r_divlu.src                           P=8c0102f4
+sdk/runtime/r_divws.src                           P=8c01039c
+sdk/runtime/r_modls.src                           P=8c0103ec
+sdk/runtime/r_modlu.src                           P=8c0104b4
+sdk/runtime/r_q_fmvn.src                          P=8c01056c
+sdk/runtime/r_q_mvn.src                           P=8c010610
+sdk/runtime/r_q_scpy.src                          P=8c0106d0
+sdk/runtime/r_s_mvn.src                           P=8c010738
+sdk/runtime/r_s_scpy.src                          P=8c010770
+sdk/runtime/r_strcmp.src                          P=8c0107c0
+sdk/runtime/_add.c                                P=8c010868
+sdk/runtime/_allzero.c                            P=8c0108b0
+sdk/runtime/_calcnpw.c                            P=8c0108d0
+sdk/runtime/_div64.c                              P=8c0109d0
+sdk/runtime/_duchek.c                             P=8c010b64
+sdk/runtime/_fmtout.c                             P=8c010ba8
+sdk/runtime/_i_log0s.c                            P=8c011574 C=8c014a80
+sdk/runtime/_in_logs.c                            P=8c011590 C=8c014a88
+sdk/runtime/_its.c                                P=8c0116bc C=8c014ab0
+sdk/runtime/_log10.c                              P=8c0117ec
+sdk/runtime/_lsft.c                               P=8c011ad4
+sdk/runtime/_lsfts.c                              P=8c011b1c
+sdk/runtime/_mult.c                               P=8c011b68
+sdk/runtime/_mult64.c                             P=8c011c34
+sdk/runtime/_mvito4b.c                            P=8c011ca4
+sdk/runtime/_mvsto2b.c                            P=8c011cc0
+sdk/runtime/_pow10.c                              P=8c011ce0
+sdk/runtime/_pow5.c                               P=8c011d78 C=8c014b38
+sdk/runtime/_power.c                              P=8c011d9c C=8c014c18
+sdk/runtime/_rnd.c                                P=8c011ef0
+sdk/runtime/_rsft.c                               P=8c011fdc
+sdk/runtime/_rsfts.c                              P=8c012028
+sdk/runtime/_setsbit.c                            P=8c012080
+sdk/runtime/_sub.c                                P=8c012104
+sdk/runtime/_umemcmp.c                            P=8c01217c
+sdk/runtime/_unpack.c                             P=8c0121b0
+sdk/runtime/_xti.c                                P=8c0122b8
+sdk/runtime/_xtostr.c                             P=8c0125cc
+sdk/runtime/isalnum.c                             P=8c012d34
+sdk/runtime/isspace.c                             P=8c012d44
+sdk/runtime/log10.c                               P=8c012d54
+sdk/runtime/memcmp.c                              P=8c012da4
+sdk/runtime/memcpy.c                              P=8c012dd8
+sdk/runtime/memset.c                              P=8c012e98
+sdk/runtime/new_dl.c                              P=8c012eb0
+sdk/runtime/strcat.c                              P=8c012ec8
+sdk/runtime/strcmp.c                              P=8c012ee8
+sdk/runtime/strcpy.c                              P=8c012efc
+sdk/runtime/strlen.c                              P=8c012f10
+sdk/runtime/toupper.c                             P=8c012f20
+sdk/runtime/vsprintf.c                            P=8c012f3c
+src/selector/update.c                             .text=8c012f64
+src/selector/draw.c                               .text=8c012f9c
+src/selector/steps.c                              .text=8c013188 .data=8c016eac
+src/selector/input.c                              .text=8c0135b0
+src/selector/fade.c                               .text=8c013894 .data=8c016ed4
+src/selector/textures.c                           .text=8c013970
+src/selector/main.c                               .text=8c0139ec .data=8c016f30
+src/selector/init.c                               .text=8c013b98 .bss=8c049070
+src/selector/frame.c                              .text=8c013d3c
+src/selector/shutdown.c                           .text=8c013d7c
+src/system/init.c                                 .text=8c013d98 .bss=8c0552e8
+src/system/exit.c                                 .text=8c013e9c
+sdk/shinobi/ginsu.c                               PSG=8c013f00 CSG=8c014d20 DSG=8c016fe8
+src/selector/audio_load.c                         .text=8c0145c0
+src/selector/sound.c                              .text=8c0147d4
+src/system/cpp_unwind.c                           .data=8c014828
+src/system/cpp_catch.s                            .exception=8c0148f3
+src/system/cpp_array_unwind.c                     .data=8c014900
+sdk/runtime/ctype.c                               C=8c014980
+sdk/runtime/consts.c                              C=8c014cb8
+src/system/cpp_type.c                             .data=8c014d68
+src/selector/assets.c                             .data=8c014d78
+src/selector/state.c                              .bss=8c048da8
+src/selector/filenames.c                          .data=8c016f04
+src/input/input.c                                 .data=8c016f88 .bss=8c049148
+sdk/shinobi/strt2cw.c                             PSG=8c018fe8 CSG=8c046c30
+sdk/shinobi/gdc_lib.src                           P=8c0190cc
+sdk/shinobi/fm.c                                  PSG=8c0191d0 CSG=8c046c60 DSG=8c0484a0 BSG=8c0636c0
+sdk/shinobi/fmcrc.c                               PSG=8c019930 CSG=8c046ca8
+sdk/shinobi/gdctl.c                               PSG=8c01996c CSG=8c046f88
+sdk/shinobi/gdDec.c                               PSG=8c019ccc CSG=8c046fd8
+sdk/shinobi/gdfs.c                                PSG=8c019ea4 CSG=8c0471d8 DSG=8c0484a8 BSG=8c063738
+sdk/shinobi/gdfsdir.c                             PSG=8c01b1d8 CSG=8c047298
+sdk/shinobi/gdfshn.c                              PSG=8c01b728
+sdk/shinobi/gdfsif.c                              PSG=8c01c00c DSG=8c0484b8
+sdk/shinobi/kcfg.src                              P=8c01c2ac
+sdk/shinobi/kdapi.c                               PSG=8c01c2e8 CSG=8c0472a0 BSG=8c063798
+sdk/shinobi/mpapi.c                               PSG=8c01d740 CSG=8c047310 BSG=8c063d68 DSG=8c0484c0
+sdk/shinobi/mpasm.src                             PSG=8c01e0e8
+sdk/shinobi/mpdrv.c                               PSG=8c01e0fc CSG=8c047338 DSG=8c0484c8
+sdk/shinobi/mpsmp.src                             PSG=8c01f390
+sdk/shinobi/ov_main.c                             PSG=8c01f398 CSG=8c047398 DSG=8c010040
+sdk/shinobi/pdmain.c                              PSG=8c01f6d4 CSG=8c0473e8 BSG=8c064f68
+sdk/shinobi/sg_syBrd.c                            PSG=8c01fd98
+sdk/shinobi/sg_sybt.c                             PSG=8c01fe24 CSG=8c047438
+sdk/shinobi/sg_syCbl.c                            PSG=8c01fe84 CSG=8c047468
+sdk/shinobi/sg_sycf.c                             PSG=8c01fea8 CSG=8c047498 DSG=8c0484d8
+sdk/shinobi/sg_syrtc.c                            PSG=8c0200f0 CSG=8c0474c8 BSG=8c0654f0
+sdk/shinobi/sh4tmr.c                              PSG=8c0206ec CSG=8c047558 BSG=8c065508
+sdk/shinobi/sy_g2_aica_fifo_is_empty.c            PSG=8c020a98
+sdk/shinobi/sy_g2_aica_fifo_wait_empty.c          PSG=8c020aac
+sdk/shinobi/sy_g2_dma_close.c                     PSG=8c020ae8
+sdk/shinobi/sy_g2_dma_end_interrupt_handler.c     PSG=8c020b2c
+sdk/shinobi/sy_g2_dma_is_busy.c                   PSG=8c020bb8
+sdk/shinobi/r10/sy_g2_dma_open.c                  PSG=8c020c08
+sdk/shinobi/sy_g2_dma_reset.c                     PSG=8c020d20
+sdk/shinobi/sy_g2_dma_resume.c                    PSG=8c020e18
+sdk/shinobi/sy_g2_dma_resume_all.c                PSG=8c020e38
+sdk/shinobi/sy_g2_dma_set_prm.c                   PSG=8c020e7c
+sdk/shinobi/sy_g2_dma_set_protect.c               PSG=8c020f14 DSG=8c0484e0
+sdk/shinobi/sy_g2_dma_suspend.c                   PSG=8c020f78
+sdk/shinobi/sy_g2_dma_suspend_all.c               PSG=8c020fc0
+sdk/shinobi/sy_g2_dma_trigger.c                   PSG=8c021004
+sdk/shinobi/sy_g2_fifo_is_empty.c                 PSG=8c0210e0
+sdk/shinobi/sy_g2_fifo_wait_empty.c               PSG=8c0210f4
+sdk/shinobi/r10/sy_g2_read.c                      PSG=8c021130
+sdk/shinobi/sy_g2_sys_init.c                      PSG=8c021278
+sdk/shinobi/r10/sy_g2_write.c                     PSG=8c021480
+sdk/shinobi/r10/sybtcfg.c                         PSG=8c021624 CSG=8c0475b8
+sdk/shinobi/sybtfl.src                            P=8c021720
+sdk/shinobi/syCache_jgr.c                         PSG=8c021770 CSG=8c0475e8 BSG=8c065650
+sdk/shinobi/syChain.c                             PSG=8c0220f8 CSG=8c047620 BSG=8c065668
+sdk/shinobi/syhw.c                                PSG=8c0225bc CSG=8c047658 DSG=8c0484f8
+sdk/shinobi/syIntChkDump.c                        PSG=8c0226d4 CSG=8c047968 BSG=8c066968
+sdk/shinobi/syIntChkIsr.src                       PSG=8c022998
+sdk/shinobi/syIntChkScif.c                        PSG=8c022a90 BSG=8c066970
+sdk/shinobi/syIntCtrl.c                           PSG=8c022d10 CSG=8c047be0
+sdk/shinobi/syIntIsr.src                          PSG=8c022f08
+sdk/shinobi/syMalloc.c                            PSG=8c0232e4 CSG=8c047c18 BSG=8c066980
+sdk/shinobi/syMmu.c                               PSG=8c023718 CSG=8c047c60
+sdk/shinobi/sySq.c                                PSG=8c023828 CSG=8c047c98 BSG=8c0669b8
+sdk/ninja/kamui111/kmframe_kamui_lib.c            PSG=8c0239a0 CSG=8c047cd0 DSG=8c048500
+sdk/ninja/dma_kamui_lib.c                         PSG=8c023d40 BSG=8c066a20
+sdk/ninja/dummy.c                                 PSG=8c0242e0
+sdk/ninja/fballoc_kamui_lib.c                     PSG=8c024320 DSG=8c048508 BSG=8c066c40 CSG=8c047d00
+sdk/ninja/kamui111/hwinit_kamui_lib.c             PSG=8c026960
+sdk/ninja/inifile_kamui_lib.c                     PSG=8c026d20 CSG=8c047d20
+sdk/ninja/kamui111/internal_kamui_lib.c           PSG=8c026d80 CSG=8c047d40 DSG=8c048560 BSG=8c091c40
+sdk/ninja/kamui111/interupt_kamui_lib.c           PSG=8c027220 BSG=8c092148 DSG=8c0487d8
+sdk/ninja/kmasm_kamui_lib.src                     PSG=8c028220
+sdk/ninja/kamui111/kmcalbac_kamui_lib.c           PSG=8c0282c0
+sdk/ninja/kamui111/kmdevice_kamui_lib.c           PSG=8c0288c0 CSG=8c047e28
+sdk/ninja/kamui111/bgplane_kamui_lib.c            PSG=8c029100 DSG=8c0487e0
+sdk/ninja/kamui111/kmglobal_kamui_lib.c           PSG=8c02b020
+sdk/ninja/kamui111/kmimem_kamui_lib.c             PSG=8c02b760
+sdk/ninja/kamui111/kmsrvice_kamui_lib.c           PSG=8c02b9e0
+sdk/ninja/kamui111/kmsurfac_kamui_lib.c           PSG=8c02be40 CSG=8c047e78 DSG=8c048828 BSG=8c0921a8
+sdk/ninja/kamui111/kmtex_kamui_lib.c              PSG=8c02d800 CSG=8c047ec8
+sdk/ninja/kamui111/kmvertex_kamui_lib.c           PSG=8c02eca0 CSG=8c0480b8 DSG=8c0488b8 BSG=8c0921c0
+sdk/ninja/kamui111/kmvtxbuf_kamui_lib.c           PSG=8c030280 CSG=8c0480d8 BSG=8c092238 DSG=8c048a00
+sdk/ninja/kmvtxlst_kamui_lib.c                    PSG=8c031b80 DSG=8c048a08
+sdk/ninja/njCheckTextureFormat.c                  PSG=8c031da0
+sdk/ninja/njClearMatrix.c                         PSG=8c03240c
+sdk/ninja/njCnkEasyBumpLight.c                    PSG=8c0324c4 CSG=8c048148
+sdk/ninja/njCnkEasyPolygon.c                      PSG=8c032640
+sdk/ninja/njCnkEasyPolygonClip.c                  PSG=8c032714
+sdk/ninja/njCnkEasyTexture.c                      PSG=8c032d88
+sdk/ninja/njCnkEasyTextureBump.c                  PSG=8c032ea0
+sdk/ninja/njCnkEasyTextureBumpClip.c              PSG=8c0331b4 BSG=8c092338
+sdk/ninja/njCnkEasyTextureClip.c                  PSG=8c03399c
+sdk/ninja/njCnkEasyVertexSHV.c                    PSG=8c0340e4
+sdk/ninja/njCnkEasyVertexSHVN.c                   PSG=8c034158
+sdk/ninja/njCnkEasyVertexV.c                      PSG=8c034210
+sdk/ninja/njCnkEasyVertexV1.c                     PSG=8c034284
+sdk/ninja/njCnkEasyVertexVD8.c                    PSG=8c0342f8
+sdk/ninja/njCnkEasyVertexVI.c                     PSG=8c03436c
+sdk/ninja/njCnkEasyVertexVN.c                     PSG=8c0343f0
+sdk/ninja/njCnkEasyVertexVN1.c                    PSG=8c0344b0
+sdk/ninja/njCnkEasyVertexVND8.c                   PSG=8c034570
+sdk/ninja/njCnkEasyVertexVNNF.c                   PSG=8c0345e4
+sdk/ninja/njCnkEasyVertexVNX.c                    PSG=8c0346ec
+sdk/ninja/njCnkEasyVertexVNX1.c                   PSG=8c0347e8
+sdk/ninja/njCnkModelClip.c                        PSG=8c0348e4
+sdk/ninja/njCnkModelE.c                           PSG=8c034988 BSG=8c092340 DSG=8c048a68
+sdk/ninja/njCnkMotionE.c                          PSG=8c0352d0
+sdk/ninja/njCnkMotSrc_jgr.c                       PSG=8c035b28 DSG=8c048a88 BSG=8c092348 CSG=8c048168
+sdk/ninja/njCnkSetMaterial.c                      PSG=8c03714c
+sdk/ninja/njCnkShapeE.c                           PSG=8c037398
+sdk/ninja/njCnkShapeSrc.c                         PSG=8c03783c DSG=8c048ab8 BSG=8c092368 CSG=8c048198
+sdk/ninja/njControl.c                             PSG=8c037d78
+sdk/ninja/njCreateLight.c                         PSG=8c037e1c
+sdk/ninja/njCreateTextureSurface.c                PSG=8c03802c
+sdk/ninja/njDrawPolygon2D.c                       PSG=8c03808c DSG=8c048ad0 BSG=8c092388
+sdk/ninja/njInitCacheTexture.c                    PSG=8c038a8c BSG=8c0931b8
+sdk/ninja/njInitCamera.c                          PSG=8c038b78
+sdk/ninja/njInitMatrix.c                          PSG=8c038bb8
+sdk/ninja/njInitView.c                            PSG=8c038c64
+sdk/ninja/njkm.c                                  PSG=8c038cd0 BSG=8c0931e0
+sdk/ninja/njkmTexture.c                           PSG=8c039b08
+sdk/ninja/njkmModes.c                             PSG=8c039c60
+sdk/ninja/njLightSystemInit.c                     PSG=8c039eac
+sdk/ninja/njLoadTextureLN_jgr.c                   PSG=8c039f20 CSG=8c0481b0 DSG=8c048b68
+sdk/ninja/njMemBlock.src                          PSG=8c03b470
+sdk/ninja/njMem.c                                 PSG=8c03b50c
+sdk/ninja/njMultiMatrix.c                         PSG=8c03b53c
+sdk/ninja/njPopMatrixEx.c                         PSG=8c03b710
+sdk/ninja/njPushMatrixEx.c                        PSG=8c03b750
+sdk/ninja/njQuaternionEx.c                        PSG=8c03b79c CSG=8c0481b8
+sdk/ninja/njReleaseCacheTextureAll_jgr.c          PSG=8c03b968
+sdk/ninja/njReleaseTextureAll_jgr.c               PSG=8c03ba14
+sdk/ninja/njRotateEx.c                            PSG=8c03bb44
+sdk/ninja/njScale.c                               PSG=8c03bbdc
+sdk/ninja/njScaleEx.c                             PSG=8c03bc88
+sdk/ninja/njSetCamera.c                           PSG=8c03bcc8
+sdk/ninja/njSetTextureParam.c                     PSG=8c03bf74
+sdk/ninja/njSetView.c                             PSG=8c03c0b8
+sdk/ninja/njSprite.src                            PSG=8c03c248 CSG=8c0481f8
+sdk/ninja/njSystem.c                              PSG=8c03cdf0 CSG=8c048210 BSG=8c093218 DSG=8c048b70
+sdk/ninja/njTan.c                                 PSG=8c03e968
+sdk/ninja/njTexFile.c                             PSG=8c03e978 BSG=8c09b220 DSG=8c048ba0
+sdk/ninja/njTexinner_jgr.c                        PSG=8c03ef04
+sdk/ninja/njTexList_jgr.c                         PSG=8c03f0cc DSG=8c048bc8
+sdk/ninja/njTexLoad_jgr.c                         PSG=8c03f500 BSG32=8c0a8900
+sdk/ninja/njTexLoadLow.c                          PSG=8c03f75c
+sdk/ninja/njTexLow_jgr.c                          PSG=8c03f980 DSG=8c048bd0
+sdk/ninja/njTexMemCopy.src                        PSG=8c03fb28
+sdk/ninja/njTexpvr_jgr.c                          PSG=8c03fbc8
+sdk/ninja/njTexture.c                             PSG=8c03fdd4
+sdk/ninja/njTranslate.c                           PSG=8c040084
+sdk/ninja/njTranslateEx.c                         PSG=8c0400ec
+sdk/ninja/njUnitMatrix.c                          PSG=8c040104
+sdk/ninja/njUnitVector.c                          PSG=8c040170
+sdk/ninja/kamui111/tactrl_kamui_lib.c             PSG=8c0401a0 DSG=8c048c98
+sdk/ninja/kamui111/video_kamui_lib.c              PSG=8c040de0 CSG=8c0483e0
+sdk/shinobi/sg_syDds.c                            PSG=8c041fc8 CSG=8c048438
+sdk/sound/sd_arm7_reset_rel.c                     PSG=8c042074
+sdk/sound/sd_bank_download.c                      PSG=8c0420ec
+sdk/sound/sd_drv_check_execute.c                  PSG=8c042158
+sdk/sound/sd_drv_finish.c                         PSG=8c0421e0 BSG=8c0a5c08
+sdk/sound/sd_drv_get_execute_counter.c            PSG=8c042378
+sdk/sound/sd_drv_get_info.c                       PSG=8c0423ec
+sdk/sound/sd_drv_init.c                           PSG=8c0424f0
+sdk/sound/sd_drv_midi_set_pan.c                   PSG=8c042634 BSG=8c0a5c20
+sdk/sound/sd_drv_midi_set_pitch.c                 PSG=8c0426ac BSG=8c0a5c38
+sdk/sound/sd_drv_midi_set_speed.c                 PSG=8c042730 BSG=8c0a5c50
+sdk/sound/sd_drv_midi_set_vol.c                   PSG=8c0427b8 BSG=8c0a5c68
+sdk/sound/sd_drv_pstm_set_pan.c                   PSG=8c042830 BSG=8c0a5c80
+sdk/sound/sd_drv_pstm_set_pitch.c                 PSG=8c0428f0 BSG=8c0a5c98
+sdk/sound/sd_drv_pstm_set_vol.c                   PSG=8c0429c4 BSG=8c0a5cb0
+sdk/sound/sd_drv_shot_set_pan.c                   PSG=8c042a84 BSG=8c0a5cc8
+sdk/sound/sd_drv_shot_set_pitch.c                 PSG=8c042afc BSG=8c0a5ce0
+sdk/sound/sd_drv_shot_set_vol.c                   PSG=8c042b80 BSG=8c0a5cf8
+sdk/sound/sd_host_cmd_2nd_buf_init.c              PSG=8c042bf8 BSG=8c0a5d18 DSG=8c048cb8
+sdk/sound/sd_host_cmd_2nd_buf_send.c              PSG=8c042ca4
+sdk/sound/sd_host_cmd_prim_buf_flush.c            PSG=8c042db4
+sdk/sound/sd_host_cmd_prim_buf_init.c             PSG=8c042ebc BSG=8c0a5d20
+sdk/sound/sd_host_cmd_prim_buf_set.c              PSG=8c042f70
+sdk/sound/sd_host_cmd_server.c                    PSG=8c042fec
+sdk/sound/sd_host_cmd_set.c                       PSG=8c043048
+sdk/sound/sd_lib_init.c                           PSG=8c043110
+sdk/sound/sd_memblk_check.c                       PSG=8c0431bc
+sdk/sound/sd_memblk_cpu_transfer.c                PSG=8c04322c
+sdk/sound/sd_memblk_create.c                      PSG=8c0432d0
+sdk/sound/sd_memblk_destroy.c                     PSG=8c043394
+sdk/sound/sd_memblk_dma_transfer.c                PSG=8c04347c BSG=8c0a5d28 DSG=8c048cd8
+sdk/sound/sd_memblk_end_transfer_handller.c       PSG=8c04361c
+sdk/sound/sd_memblk_execute_callback.c            PSG=8c0436e4
+sdk/sound/sd_memblk_get_stat.c                    PSG=8c043730
+sdk/sound/sd_memblk_init.c                        PSG=8c0437a8 BSG=8c0a7d30
+sdk/sound/sd_memblk_queue_get_push_num.c          PSG=8c0438ac
+sdk/sound/sd_memblk_queue_init.c                  PSG=8c0438ec BSG=8c0a7d38 DSG=8c048ce0
+sdk/sound/sd_memblk_queue_pop.c                   PSG=8c0439dc
+sdk/sound/sd_memblk_queue_push.c                  PSG=8c043ac0
+sdk/sound/sd_memblk_server.c                      PSG=8c043b90
+sdk/sound/sd_memblk_set_prm.c                     PSG=8c043c08
+sdk/sound/sd_memblk_set_real_use_adr.c            PSG=8c043ca8
+sdk/sound/sd_memblk_set_real_use_callback.c       PSG=8c043cd0
+sdk/sound/sd_memblk_set_real_use_prm.c            PSG=8c043d00
+sdk/sound/sd_memblk_set_real_use_sz.c             PSG=8c043d90
+sdk/sound/sd_memblk_set_stat.c                    PSG=8c043db8
+sdk/sound/sd_memblk_set_transfer_mode.c           PSG=8c043de0
+sdk/sound/sd_memblk_set_user_set_adr.c            PSG=8c043e4c
+sdk/sound/sd_memblk_set_user_set_callback.c       PSG=8c043e74
+sdk/sound/sd_memblk_set_user_set_prm.c            PSG=8c043ea4
+sdk/sound/sd_memblk_set_user_set_sz.c             PSG=8c043f34
+sdk/sound/sd_memblk_transfer.c                    PSG=8c043f5c
+sdk/sound/sd_midi_close_port.c                    PSG=8c0440d8
+sdk/sound/sd_midi_open_port.c                     PSG=8c044150
+sdk/sound/sd_midi_play.c                          PSG=8c0441a0 BSG=8c0a7d48
+sdk/sound/sd_midi_reset_prm.c                     PSG=8c044288 BSG=8c0a7d60
+sdk/sound/sd_midi_reset_prm_wrk.c                 PSG=8c044300 DSG=8c048ce8
+sdk/sound/sd_midi_server.c                        PSG=8c044374
+sdk/sound/sd_midi_set_pan.c                       PSG=8c044590
+sdk/sound/sd_midi_set_vol.c                       PSG=8c044644
+sdk/sound/sd_midi_stop.c                          PSG=8c0446f8 BSG=8c0a7d78
+sdk/sound/sd_module_check_port.c                  PSG=8c044774
+sdk/sound/sd_module_close_port.c                  PSG=8c0447bc
+sdk/sound/sd_module_open_port.c                   PSG=8c0447f8
+sdk/sound/sd_module_ref_init.c                    PSG=8c044920
+sdk/sound/sd_move_wrk_mem_to_snd_mem.c            PSG=8c044ae8
+sdk/sound/sd_multi_unit_download.c                PSG=8c044b88
+sdk/sound/sd_pstm_get_cur_adr.c                   PSG=8c044ca8
+sdk/sound/sd_pstm_is_trans_wave_data.c            PSG=8c044dbc
+sdk/sound/sd_pstm_on_mem_server.c                 PSG=8c044ef8
+sdk/sound/sd_pstm_on_mem_stop.c                   PSG=8c0450b8
+sdk/sound/sd_pstm_play.c                          PSG=8c045130 BSG=8c0a7d90
+sdk/sound/sd_pstm_server.c                        PSG=8c04539c
+sdk/sound/sd_pstm_set_pan.c                       PSG=8c0456d4
+sdk/sound/sd_pstm_set_pitch.c                     PSG=8c045840
+sdk/sound/sd_pstm_set_vol.c                       PSG=8c0459ac
+sdk/sound/sd_pstm_stop.c                          PSG=8c045b14 BSG=8c0a7da8
+sdk/sound/sd_pstm_stop_wrk.c                      PSG=8c045bc8
+sdk/sound/sd_pstm_trans_wave_data.c               PSG=8c045c74 BSG=8c0a7dc0
+sdk/sound/sd_shot_server.c                        PSG=8c045e7c
+sdk/sound/sd_snd_clear_fx_prg.c                   PSG=8c046028 BSG=8c0a81c0
+sdk/sound/sd_snd_mem_allocate_bank.c              PSG=8c046078
+sdk/sound/sd_snd_mem_clear.c                      PSG=8c046214 DSG=8c048d08
+sdk/sound/sd_snd_mem_get_bank_stat.c              PSG=8c04624c
+sdk/sound/sd_snd_mem_read_sint32.c                PSG=8c0463c4
+sdk/sound/sd_snd_mem_read_uint32.c                PSG=8c046414
+sdk/sound/sd_snd_mem_read_uint8.c                 PSG=8c046464
+sdk/sound/sd_arm7_reset_keep.c                    PSG=8c0464a0
+sdk/sound/sd_snd_mem_write_sint32.c               PSG=8c046510
+sdk/sound/sd_snd_mem_write_uint32.c               PSG=8c046568
+sdk/sound/sd_snd_mem_write_uint8.c                PSG=8c0465c0
+sdk/sound/sd_snd_stop_all.c                       PSG=8c046610 BSG=8c0a81d8
+sdk/sound/sd_sys_err_trap.c                       PSG=8c0466c0 DSG=8c048d10
+sdk/sound/sd_sys_finish.c                         PSG=8c0466f0
+sdk/sound/sd_sys_flush_host_cmd.c                 PSG=8c0467c0
+sdk/sound/sd_sys_server.c                         PSG=8c0467ec
+sdk/sound/sd_sys_set_err_callback.c               PSG=8c04684c
+sdk/sound/sd_sys_set_slot_max.c                   PSG=8c04688c BSG=8c0a81f0
+sdk/sound/sd_sys_vsync_server.c                   PSG=8c04694c
+sdk/sound/sd_sys_wrk_init.c                       PSG=8c0469d0
+sdk/sound/sd_util_calculation_fade.c              PSG=8c046ae0
+sdk/shinobi/strt1cw.c                             CSG=8c046b70
+sdk/shinobi/version168.c                          CSG=8c046ea8
+sdk/shinobi/mpgbl.c                               CSG=8c047368 BSG=8c063e68
+sdk/sound/sd_build.c                              CSG=8c048468
+sdk/shinobi/sy_g2_variable.c                      DSG=8c0484e8 BSG=8c065518
+sdk/shinobi/sy_g2_version.c                       DSG=8c0484f0 CSG=8c047588
+sdk/ninja/njGlobal.c                              DSG=8c048af8 DSG32=8c048d20 BSG=8c092450 BSG32=8c0a8220
+sdk/ninja/njTextureSizes.c                        DSG=8c048bf8
+sdk/sound/sd_global_variable.c                    DSG=8c048cb0 BSG=8c0a5d10
+sdk/runtime/errno.c                               B=8c048da0
+src/selector/session.c                            .bss=8c049138
+sdk/sound/sd_buffer.c                             BSG=8c09b228

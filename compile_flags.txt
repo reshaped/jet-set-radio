@@ -1,0 +1,9 @@
+-std=gnu17
+-ffreestanding
+-Isrc
+-Ibuild/gen
+-Ibuild/stub
+-Iengine/dc
+-Iexternal/sh4zam/include
+-Isdk/include
+-Wno-unknown-pragmas

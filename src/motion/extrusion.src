@@ -1,0 +1,104 @@
+; shadow extrusion. points holds two arrays of count vertices, end to end:
+; the vertices, then each one's far end along the light
+        .SECTION P,CODE,ALIGN=4
+        .EXPORT _clip_extrusion
+        .EXPORT _extrude_vertices
+
+; a Vec3's bytes, and the offset of its z
+VEC3_SIZE:      .EQU    12
+VEC3_Z:         .EQU    8
+
+; result = R4 + R5 * 12, the second array. R1 is overwritten
+        .MACRO SECOND_ARRAY result
+        MOV     R4,\result
+        MOV     R5,R1
+        ADD     R1,R1
+        ADD     R5,R1
+        SHLL2   R1
+        ADD     R1,\result
+        .ENDM
+
+; move the vertex at nearptr along its edge to z = 1. FR0 is how far along
+; the edge that is, from 0 at nearptr to 1 at farptr. an edge with FR2 equal
+; to FR3 goes to next_pair as it is. FR1 to FR4 are overwritten
+        .MACRO CLIP_PAIR nearptr,farptr,nearz,farz
+        FCMP/EQ FR2,FR3
+        BT      next_pair
+        FMOV    \nearz,FR0
+        FSUB    FR8,FR0
+        FSUB    \farz,\nearz
+        FDIV    \nearz,FR0
+        FMOV.S  @\nearptr+,FR1
+        FMOV.S  @\nearptr+,FR2
+        FMOV.S  @\farptr+,FR3
+        FMOV.S  @\farptr+,FR4
+        FSUB    FR1,FR3
+        FSUB    FR2,FR4
+        FMAC    FR0,FR3,FR1
+        FMAC    FR0,FR4,FR2
+        FMOV.S  FR8,@\nearptr
+        FMOV.S  FR2,@-\nearptr
+        FMOV.S  FR1,@-\nearptr
+        ADD     #-8,\farptr
+        .ENDM
+
+; int clip_extrusion(Vec3 *points, int count)
+; in the loop, FR2 holds the depth of an edge's vertex, FR3 that of its far
+; end, and FR8 holds 1
+_clip_extrusion:
+        SECOND_ARRAY R6
+        FLDI1   FR8
+        MOV     #VEC3_Z,R0
+clip_loop:
+        FMOV.S  @(R0,R4),FR2
+        FMOV.S  @(R0,R6),FR3
+        FCMP/GT FR2,FR8
+        BF      check_end
+        FCMP/GT FR3,FR8
+        BF      clip_start
+        RTS
+        MOV     #-1,R0
+clip_start:
+        CLIP_PAIR R4,R6,FR2,FR3
+; @bug after clip_start, FR3 holds the edge's x difference and FR2 the
+; vertex's new y, not the two depths. check_end tests that x difference as the
+; far end's depth. where it is under 1, CLIP_PAIR moves the far end along the
+; edge as if FR3 and FR2 were the far end's and the vertex's depths
+check_end:
+        FCMP/GT FR3,FR8
+        BF      next_pair
+        CLIP_PAIR R6,R4,FR3,FR2
+next_pair:
+        ADD     #VEC3_SIZE,R4
+        ADD     #VEC3_SIZE,R6
+        DT      R5
+        BF      clip_loop
+        RTS
+        XOR     R0,R0
+
+; void extrude_vertices(Vec3 *points, int count, Vec3 *light, float length)
+_extrude_vertices:
+        SECOND_ARRAY R0
+        FMOV.S  @R6+,FR0
+        FMOV.S  @R6+,FR1
+        FMOV.S  @R6+,FR2
+        FMUL    FR4,FR0
+        FMUL    FR4,FR1
+        FMUL    FR4,FR2
+        ADD     #VEC3_SIZE,R0
+extrude_loop:
+        FMOV.S  @R4+,FR4
+        FMOV.S  @R4+,FR5
+        FMOV.S  @R4+,FR6
+        FADD    FR0,FR4
+        FADD    FR2,FR6
+        FADD    FR1,FR5
+        FMOV.S  FR6,@-R0
+        FMOV.S  FR5,@-R0
+        FMOV.S  FR4,@-R0
+        DT      R5
+        ADD     #2*VEC3_SIZE,R0
+        BF      extrude_loop
+        RTS
+        NOP
+        .END

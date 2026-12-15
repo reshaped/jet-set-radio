@@ -1,0 +1,85 @@
+; the program's entry, which is also the start of its overlay module, an
+; OVS_MDL_OBJ. the module's eight reserved words hold the six NOPs and the
+; ten instructions after them. the module's start record follows, and its
+; first 16 bytes are those instructions' constants. its ID, "Lib Handle
+; Start", is at the module's byte 48, in DSGLH
+        .EXPORT _START_SYS
+        .EXPORT _crt0
+        .IMPORT __INIT
+        .SECTION ENTRY,CODE,ALIGN=4
+_START_SYS:
+_crt0:
+        .AREPEAT 6
+        NOP
+        .AENDR
+
+; invalidate the instruction cache and jump to _INIT. CCR is written back
+; with only the bits of valid, the ones the SH-4 defines, and with
+; invalidate, its ICI bit
+        MOV.L   ccr,R0
+        MOV.L   @R0,R1
+        MOV.L   valid,R2
+        AND     R2,R1
+        MOV.W   invalidate,R2
+        OR      R2,R1
+        MOV.L   R1,@R0
+        MOV.L   init,R0
+        JMP     @R0
+        NOP
+
+invalidate:
+        .DATA.W H'0800
+        .RES.W  1
+ccr:
+        .DATA.L H'FF00001C
+valid:
+        .DATA.L H'89AF
+init:
+        .DATA.L __INIT
+
+; the start record's ID, and the end record whole. the link puts the library
+; handles between the two
+        .SECTION DSGLH,DATA,ALIGN=4
+        .SDATA  "Lib Handle Start"
+        .SECTION DSGLE,DATA,ALIGN=4
+end_handle:
+        .DATA.L 0,0,0,0
+        .SDATA  "Lib Handle End  "
+end_module:
+
+; the program's section bounds, and below them the SDK's, which the
+; program's link supplies. C reads only the first word at a label: a bound of
+; _INITSCT's, or at __DSGLH_BGN the module's address. __DSGLH_BGN's words are
+; this file's own labels
+        .IMPORT _data_start,_data32_start,_ram_start,_ram_end
+        .IMPORT _bss_start,_bss_end,_bss32_start,_bss32_end
+        .EXPORT __D_ROM,__D_BGN,__D_END,__B_BGN,__B_END
+        .SECTION C,DATA,ALIGN=4
+__D_ROM:
+        .DATA.L _data_start,_data32_start
+__D_BGN:
+        .DATA.L _ram_start,_ram_end,_ram_end
+__D_END:
+        .DATA.L _ram_end
+__B_BGN:
+        .DATA.L _bss_start,_bss_end,_bss32_start
+__B_END:
+        .DATA.L _bss32_end
+
+        .IMPORT _sdk_data_start,_sdk_data32_start,_sdk_ram_start,_sdk_ram_end
+        .IMPORT _sdk_bss_start,_sdk_bss_end,_sdk_bss32_start,_sdk_bss32_end
+        .EXPORT __DSGLH_BGN,__DSG_ROM,__DSG_BGN,__DSG_END,__BSG_BGN,__BSG_END
+        .SECTION CSG,DATA,ALIGN=4
+__DSGLH_BGN:
+        .DATA.L _crt0,end_handle,end_handle,end_module
+__DSG_ROM:
+        .DATA.L _sdk_data_start,_sdk_data32_start
+__DSG_BGN:
+        .DATA.L _sdk_ram_start,_sdk_ram_end,_sdk_ram_end
+__DSG_END:
+        .DATA.L _sdk_ram_end
+__BSG_BGN:
+        .DATA.L _sdk_bss_start,_sdk_bss_end,_sdk_bss32_start
+__BSG_END:
+        .DATA.L _sdk_bss32_end
+        .END

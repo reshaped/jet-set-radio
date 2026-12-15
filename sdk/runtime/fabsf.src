@@ -1,0 +1,54 @@
+        .IMPORT     __errno
+        .EXPORT     _fabsf
+        .EXPORT     _fabs
+        .SECTION    P,CODE,ALIGN=4
+
+; float fabsf(float x)
+; take x in FR4, and return it in FR0 with its sign bit clear. fabs is the
+; same function, as -fpu=single makes its double a float. an infinity sets
+; errno to ERANGE too. a NaN sets errno to EDOM, and returns as H'7F800001,
+; the NaN _IFNANS holds
+_fabs:
+_fabsf:
+        FMOV.S      FR4,@-R15
+        MOV.L       @R15+,R4
+        MOV.L       magnitude,R1
+        AND         R1,R4
+        MOV.L       exponent,R2
+        MOV.L       exponent,R3
+        AND         R4,R2
+        CMP/EQ      R2,R3
+        BF          done
+        MOV.L       mantissa,R1
+        AND         R4,R1
+        TST         R1,R1
+        BF          nan
+        MOV.L       range_error,R1
+        MOV.L       error_address,R2
+        BRA         done
+        MOV.L       R1,@R2
+nan:
+        MOV.L       domain_error,R1
+        AND         R3,R4
+        ADD         #1,R4
+        MOV.L       error_address,R2
+        MOV.L       R1,@R2
+done:
+        MOV.L       R4,@-R15
+        RTS
+        FMOV.S      @R15+,FR0
+        NOP
+
+error_address:
+        .DATA.L     __errno
+magnitude:
+        .DATA.L     H'7fffffff
+exponent:
+        .DATA.L     H'7f800000
+mantissa:
+        .DATA.L     H'007fffff
+domain_error:
+        .DATA.L     1101
+range_error:
+        .DATA.L     1100
+        .END

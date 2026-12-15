@@ -1,0 +1,30 @@
+# Each group keeps the spacing in ../content.txt until the next listed start.
+# Name                            address    records [strings] if changed
+title_menu_colors                 8c106e18
+stage1_attract_data               8c1753c8
+player_names                      8c17adfc       141  15
+stage2_extra_collision            8c17ae90
+stage2_attract_data               8c17af58
+trick_text                        8c184c74      2124  127
+player_effect_sounds              8c1962f0
+editor_kana_keys                  8c1b5af8
+editor_latin_keys                 8c1b5c24        20
+police_motions                    8c1b78ac
+enemy_sound_channels              8c1bc350
+font3d_english_codes              8c1c9680        62
+font3d_japanese_codes             8c1c9778
+graffiti_single_byte              8c1ca4f0
+lcd_images                        8c1cbba0
+stage_primary_steps               8c1cfca0
+events                            8c1d2da8
+music_files                       8c1d799c       246
+japanese_files                    8c1d90ac
+music_clips                       8c1db14c       922
+music_entries                     8c1dce1c       199
+attract_replays                   8c1dd788
+area_effect_heights               8c1e3428
+sound_test_strings                8c1fb898      1159  119
+stage5_visible                    8c1fbef4
+# The Japanese release loads Stage 6 UV tracks from the stage archive.
+stage6_steps_0                    -
+save_prompts                      8c2143ac       155  15

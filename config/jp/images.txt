@@ -1,0 +1,2 @@
+# File       load address   executable ranges (exclusive ends)
+1ST_READ.BIN 8c010000 8c010000-8c010030 8c010080-8c102c6c 8c1049a0-8c105c20 8c215ac8-8c29d458 bss=_bss_start,_bss32_end

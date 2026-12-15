@@ -1,0 +1,269 @@
+; for point_in_quad and point_in_triangle, R4 points to the corners'
+; pointers, R5 to the point and R6 to the plane. each drops the axis of the
+; normal's largest component by magnitude, and tests in the other two. a
+; point on an edge counts as inside
+        .SECTION P,CODE,ALIGN=32
+        .EXPORT _point_in_quad
+        .EXPORT _point_in_triangle
+        .EXPORT _between_endpoints
+
+; a Plane's normal follows a Vec3 of VEC3_SIZE bytes
+VEC3_SIZE:      .EQU    12
+
+; READ_PAIR reads a corner's x and y, or from base + 4 its y and z. READ_ZX
+; reads its z, at base + R0 where R0 is 8, then its x. RELATIVE subtracts the
+; point, held in FR10 and FR11
+        .MACRO  READ_PAIR base,x,y
+        FMOV.S  @\base+,\x
+        FMOV.S  @\base+,\y
+        .ENDM
+
+        .MACRO  READ_ZX base,z,x
+        FMOV.S  @(R0,\base),\z
+        FMOV.S  @\base,\x
+        .ENDM
+
+        .MACRO  RELATIVE x,y
+        FSUB    FR10,\x
+        FSUB    FR11,\y
+        .ENDM
+
+; EDGE takes corners a and b, relative to the point, and jumps to outside
+; when ax * by - ay * bx is below 0. with lo and hi swapped, it jumps when
+; that is above 0. QUAD_EDGES and TRI_EDGES take each edge in turn, and
+; return 1 when none jumps
+        .MACRO  EDGE ax,ay,bx,by,lo,hi,outside
+        FMOV    \ax,FR0
+        FMOV    \ay,FR1
+        FMUL    \by,FR0
+        FMUL    \bx,FR1
+        FCMP/GT \lo,\hi
+        BT      \outside
+        .ENDM
+
+        .MACRO  QUAD_EDGES load,lo,hi,outside
+        EDGE    FR2,FR3,FR4,FR5,\lo,\hi,\outside
+        \load   R2,FR6,FR7
+        RELATIVE FR6,FR7
+        EDGE    FR4,FR5,FR6,FR7,\lo,\hi,\outside
+        \load   R3,FR8,FR9
+        RELATIVE FR8,FR9
+        EDGE    FR6,FR7,FR8,FR9,\lo,\hi,\outside
+        EDGE    FR8,FR9,FR2,FR3,\lo,\hi,\outside
+        RTS
+        MOV     #1,R0
+        .ENDM
+
+        .MACRO  TRI_EDGES load,lo,hi,outside
+        EDGE    FR4,FR5,FR6,FR7,\lo,\hi,\outside
+        \load   R3,FR8,FR9
+        RELATIVE FR8,FR9
+        EDGE    FR6,FR7,FR8,FR9,\lo,\hi,\outside
+        EDGE    FR8,FR9,FR4,FR5,\lo,\hi,\outside
+        RTS
+        MOV     #1,R0
+        .ENDM
+
+; PROJECT reads the normal, and branches to the path for the two
+; axes other than that of its largest component by magnitude. FR4 keeps that
+; component, sign and all. a path swaps lo and hi when the component is 0 or
+; less
+        .MACRO  PROJECT yz,zx,xy,test_y,use_z
+        ADD     #VEC3_SIZE,R6
+        FMOV.S  @R6+,FR0
+        FMOV.S  @R6+,FR1
+        FMOV.S  @R6+,FR2
+        FMOV    FR0,FR4
+        FMOV    FR1,FR5
+        FMOV    FR2,FR6
+        FABS    FR0
+        FABS    FR1
+        FABS    FR2
+        FCMP/GT FR0,FR1
+        BT      \test_y
+        FCMP/GT FR0,FR2
+        BT      \use_z
+        BRA     \yz
+        NOP
+\test_y:
+        FCMP/GT FR1,FR2
+        BT      \use_z
+        BRA     \zx
+        FMOV    FR5,FR4
+\use_z:
+        BRA     \xy
+        FMOV    FR6,FR4
+        .ENDM
+
+quad_yz:
+        FLDI0   FR0
+        MOV.L   @R4+,R0
+        MOV.L   @R4+,R1
+        MOV.L   @R4+,R2
+        MOV.L   @R4+,R3
+        FCMP/GT FR0,FR4
+        ADD     #4,R0
+        ADD     #4,R1
+        ADD     #4,R2
+        ADD     #4,R3
+        ADD     #4,R5
+        READ_PAIR R0,FR2,FR3
+        READ_PAIR R1,FR4,FR5
+        READ_PAIR R5,FR10,FR11
+        RELATIVE FR2,FR3
+        RELATIVE FR4,FR5
+        BF      qyz_reverse
+        QUAD_EDGES READ_PAIR,FR0,FR1,qyz_out
+qyz_reverse:
+        QUAD_EDGES READ_PAIR,FR1,FR0,qyz_out
+qyz_out:
+        RTS
+        XOR     R0,R0
+
+quad_zx:
+        FLDI0   FR0
+        MOV     #8,R0
+        MOV.L   @R4+,R7
+        MOV.L   @R4+,R1
+        MOV.L   @R4+,R2
+        MOV.L   @R4+,R3
+        FCMP/GT FR0,FR4
+        READ_ZX R7,FR2,FR3
+        READ_ZX R1,FR4,FR5
+        READ_ZX R5,FR10,FR11
+        RELATIVE FR2,FR3
+        RELATIVE FR4,FR5
+        BF      qzx_reverse
+        QUAD_EDGES READ_ZX,FR0,FR1,qzx_out
+qzx_reverse:
+        QUAD_EDGES READ_ZX,FR1,FR0,qzx_out
+qzx_out:
+        RTS
+        XOR     R0,R0
+
+quad_xy:
+        FLDI0   FR0
+        MOV.L   @R4+,R0
+        MOV.L   @R4+,R1
+        MOV.L   @R4+,R2
+        MOV.L   @R4+,R3
+        FCMP/GT FR0,FR4
+; @bug the first two READ_PAIRs read through R1, so the first corner, at R0,
+; goes unread
+        READ_PAIR R1,FR2,FR3
+        READ_PAIR R1,FR4,FR5
+        READ_PAIR R5,FR10,FR11
+        RELATIVE FR2,FR3
+        RELATIVE FR4,FR5
+        BF      qxy_reverse
+        QUAD_EDGES READ_PAIR,FR0,FR1,qxy_out
+qxy_reverse:
+        QUAD_EDGES READ_PAIR,FR1,FR0,qxy_out
+qxy_out:
+        RTS
+        XOR     R0,R0
+        .RES.W  1
+
+_point_in_quad:
+        PROJECT quad_yz,quad_zx,quad_xy,quad_test_y,quad_use_z
+
+tri_yz:
+        FLDI0   FR0
+        MOV.L   @R4+,R1
+        MOV.L   @R4+,R2
+        MOV.L   @R4+,R3
+        FCMP/GT FR0,FR4
+        ADD     #4,R1
+        ADD     #4,R2
+        ADD     #4,R3
+        ADD     #4,R5
+        READ_PAIR R1,FR4,FR5
+        READ_PAIR R2,FR6,FR7
+        READ_PAIR R5,FR10,FR11
+        RELATIVE FR4,FR5
+        RELATIVE FR6,FR7
+        BF      tyz_reverse
+        TRI_EDGES READ_PAIR,FR0,FR1,tyz_out
+tyz_reverse:
+        TRI_EDGES READ_PAIR,FR1,FR0,tyz_out
+tyz_out:
+        RTS
+        XOR     R0,R0
+
+tri_zx:
+        FLDI0   FR0
+        MOV     #8,R0
+        MOV.L   @R4+,R1
+        MOV.L   @R4+,R2
+        MOV.L   @R4+,R3
+        FCMP/GT FR0,FR4
+        READ_ZX R1,FR4,FR5
+        READ_ZX R2,FR6,FR7
+        READ_ZX R5,FR10,FR11
+        RELATIVE FR4,FR5
+        RELATIVE FR6,FR7
+        BF      tzx_reverse
+        TRI_EDGES READ_ZX,FR0,FR1,tzx_out
+tzx_reverse:
+        TRI_EDGES READ_ZX,FR1,FR0,tzx_out
+tzx_out:
+        RTS
+        XOR     R0,R0
+        .RES.W  1
+
+tri_xy:
+        FLDI0   FR0
+        MOV.L   @R4+,R1
+        MOV.L   @R4+,R2
+        MOV.L   @R4+,R3
+        FCMP/GT FR0,FR4
+        READ_PAIR R1,FR4,FR5
+        READ_PAIR R2,FR6,FR7
+        READ_PAIR R5,FR10,FR11
+        RELATIVE FR4,FR5
+        RELATIVE FR6,FR7
+        BF      txy_reverse
+        TRI_EDGES READ_PAIR,FR0,FR1,txy_out
+txy_reverse:
+        TRI_EDGES READ_PAIR,FR1,FR0,txy_out
+txy_out:
+        RTS
+        XOR     R0,R0
+
+_point_in_triangle:
+        PROJECT tri_yz,tri_zx,tri_xy,tri_test_y,tri_use_z
+
+; R4, R5 and R6 point to a, b and the point
+_between_endpoints:
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        FMOV.S  @R5+,FR4
+        FMOV.S  @R5+,FR5
+        FMOV.S  @R5+,FR6
+        FMOV.S  @R6+,FR8
+        FMOV.S  @R6+,FR9
+        FMOV.S  @R6+,FR10
+        FLDI0   FR7
+        FSUB    FR8,FR0
+        FSUB    FR9,FR1
+        FSUB    FR10,FR2
+        FSUB    FR8,FR4
+        FSUB    FR9,FR5
+        FSUB    FR10,FR6
+        FIPR    FV4,FV0
+        FCMP/GT FR7,FR3
+        BT      beyond
+        RTS
+        MOV     #1,R0
+beyond:
+        RTS
+        XOR     R0,R0
+        .RES.W  1
+
+; NOPs that follow this code in the image. the port's link discards NOP_PAD
+        .SECTION NOP_PAD,CODE,ALIGN=4
+        .AREPEAT 8
+        NOP
+        .AENDR
+        .END

@@ -1,0 +1,619 @@
+; the CPU's exception and interrupt entry. syIntInit copies the stubs here to
+; VBR, and each stub jumps to a master. the master calls the handler USER_VECT
+; holds for the code. a code of H'200 or more returns through the return stub
+; at VBR + 0
+
+        .EXPORT     _syIntExpISRTop
+        .EXPORT     _syIntExpISRBottom
+        .EXPORT     _syIntExpMastISR
+        .EXPORT     _syIntISRTop
+        .EXPORT     _syIntISRBottom
+        .EXPORT     _syIntMastISR
+        .EXPORT     _syIntMasterISR
+        .EXPORT     _syIntMasterISR_2
+        .EXPORT     _syIntLastStack
+        .EXPORT     _syIntIntStack
+        .EXPORT     _syIntNestCount
+        .EXPORT     _syIntISRRTE
+        .EXPORT     _syIntISRRTE_Bottom
+
+; SR's bits that block exceptions and interrupts and select register bank 1,
+; and its interrupt mask
+SR_BL:          .EQU    H'10000000
+SR_RB:          .EQU    H'20000000
+SR_IMASK:       .EQU    H'F0
+; the address the stubs' hook words hold, and what the interrupt and return
+; stubs pass it: HOOK_CODE, and ENTRY_PHASE or EXIT_PHASE
+HOOK:           .EQU    H'AC004000
+HOOK_CODE:      .EQU    H'200
+ENTRY_PHASE:    .EQU    2
+EXIT_PHASE:     .EQU    3
+
+        .SECTION    PSG,CODE,ALIGN=4
+
+; Uint32 syIntExpISRTop
+; the exception stub, which syIntInit copies to VBR + 0x100 and VBR + 0x400.
+; it latches EXPEVT in latched_event, then jumps to the master in its last
+; word. it pushes R1 for the master to pop, and restores R0 before it jumps
+_syIntExpISRTop:
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
+        MOV.L       R1,@-R15
+        MOV         R0,R1
+        MOVA        ?exp_saved_r0,R0
+        MOV.L       R1,@R0
+        MOV         #-1,R1
+        SHLL16      R1
+        SHLL8       R1
+        ADD         #H'24,R1                ; EXPEVT, H'FF000024
+        MOV.L       @R1,R1
+        MOV.L       ?exp_event_slot,R0
+        MOV.L       R1,@R0
+        MOV.L       _syIntExpMastISR,R1
+        MOV.L       ?exp_saved_r0,R0
+        JMP         @R1
+        NOP
+?exp_event_slot:
+        .DATA.L     latched_event
+?exp_saved_r0:
+        .DATA.L     0
+
+; void (*syIntExpMastISR)(void)
+; the master the exception stub jumps to. syIntInit sets it before it copies
+; the stub, and each copy reads its own. the word before it holds HOOK, as
+; ?int_hook does in the interrupt stub, but no code reads it
+_syIntExpMastISR_hook:
+        .DATA.L     HOOK
+_syIntExpMastISR:
+        .DATA.L     _syIntMasterISR
+
+; Uint32 syIntExpISRBottom
+; the word after the exception stub's last. syIntInit copies it too
+_syIntExpISRBottom:
+
+; Uint32 syIntISRTop
+; the interrupt stub, which syIntInit copies to VBR + 0x600. from ?int_start
+; it is the exception stub with INTEVT in place of EXPEVT
+_syIntISRTop:
+        NOP
+        NOP
+        NOP
+        NOP
+; the entry at offset 0 branches past this call, and nothing here enters at
+; offset 12. from there the stub calls the address ?int_hook holds, with
+; HOOK_CODE in R4 and ENTRY_PHASE in R5, then goes on as from offset 0
+        BRA         ?int_start
+        NOP
+        STS.L       PR,@-R15
+        MOV.L       R0,@-R15
+        MOV.L       R4,@-R15
+        MOV.L       R5,@-R15
+        MOV.L       ?int_code,R4
+        MOV.L       ?int_hook,R0
+        MOV.L       ?int_phase,R5
+        JSR         @R0
+        NOP
+        MOV.L       @R15+,R5
+        MOV.L       @R15+,R4
+        MOV.L       @R15+,R0
+        LDS.L       @R15+,PR
+?int_start:
+        MOV.L       R1,@-R15
+        MOV         R0,R1
+        MOVA        ?int_saved_r0,R0
+        MOV.L       R1,@R0
+        MOV         #-1,R1
+        SHLL16      R1
+        SHLL8       R1
+        ADD         #H'28,R1                ; INTEVT, H'FF000028
+        MOV.L       @R1,R1
+        MOV.L       ?int_event_slot,R0
+        MOV.L       R1,@R0
+        MOV.L       _syIntMastISR,R1
+        MOV.L       ?int_saved_r0,R0
+        JMP         @R1
+        NOP
+?int_code:
+        .DATA.L     HOOK_CODE
+?int_phase:
+        .DATA.L     ENTRY_PHASE
+?int_event_slot:
+        .DATA.L     latched_event
+?int_saved_r0:
+        .DATA.L     0
+
+; void (*syIntMastISR)(void)
+; the master the interrupt stub jumps to, which syIntInit sets as it sets
+; syIntExpMastISR. each copy of the stub reads its own
+?int_hook:
+        .DATA.L     HOOK
+_syIntMastISR:
+        .DATA.L     _syIntMasterISR
+
+; Uint32 syIntISRBottom
+; the word after the interrupt stub's last. syIntInit copies it too
+_syIntISRBottom:
+
+; Uint32 syIntISRRTE
+; the return stub, which syIntInit copies to VBR + 0. its RTE at offset 0
+; returns. from offset 4 it first calls the address ?exit_hook holds, with
+; HOOK_CODE in R4 and EXIT_PHASE in R5, then returns by its own RTE
+_syIntISRRTE:
+        RTE
+        NOP
+        STS.L       PR,@-R15
+        MOV.L       R0,@-R15
+        MOV.L       R4,@-R15
+        MOV.L       R5,@-R15
+        MOV.L       ?exit_code,R4
+        MOV.L       ?exit_hook,R0
+        MOV.L       ?exit_phase,R5
+        JSR         @R0
+        NOP
+        MOV.L       @R15+,R5
+        MOV.L       @R15+,R4
+        MOV.L       @R15+,R0
+        LDS.L       @R15+,PR
+        RTE
+        NOP
+        .RES.W      1
+?exit_code:
+        .DATA.L     HOOK_CODE
+?exit_phase:
+        .DATA.L     EXIT_PHASE
+?exit_hook:
+        .DATA.L     HOOK
+_syIntISRRTE_Bottom:
+
+; void syIntMasterISR(void)
+; the master that runs on the interrupted stack, where it saves the
+; registers. it calls the handler USER_VECT holds for the latched code, if
+; any, with the code in R4. the handler runs with SR.BL clear and every
+; interrupt masked. SR.BL is set again after a handler, and without one stays
+; clear until the frame's SR is popped
+_syIntMasterISR:
+        MOV.L       @R15+,R1
+        STC.L       SSR,@-R15
+        STC.L       SPC,@-R15
+        STS.L       PR,@-R15
+        STC.L       GBR,@-R15
+        STC.L       VBR,@-R15
+        STS.L       MACH,@-R15
+        STS.L       MACL,@-R15
+        MOV.L       R14,@-R15
+        MOV.L       R13,@-R15
+        MOV.L       R12,@-R15
+        MOV.L       R11,@-R15
+        MOV.L       R10,@-R15
+        MOV.L       R9,@-R15
+        MOV.L       R8,@-R15
+        MOV.L       R7,@-R15
+        MOV.L       R6,@-R15
+        MOV.L       R5,@-R15
+        MOV.L       R4,@-R15
+        MOV.L       R3,@-R15
+        MOV.L       R2,@-R15
+        MOV.L       R1,@-R15
+        MOV.L       R0,@-R15
+        STC.L       SR,@-R15
+        STS.L       FPUL,@-R15
+        STS.L       FPSCR,@-R15
+; FPSCR H'40000: bank 0, single precision, round to nearest, and denormals
+; read as zero
+        MOV         #4,R0
+        SHLL16      R0
+        LDS         R0,FPSCR
+        XOR         R0,R0
+        LDS         R0,FPUL
+        FMOV.S      FR15,@-R15
+        FMOV.S      FR14,@-R15
+        FMOV.S      FR13,@-R15
+        FMOV.S      FR12,@-R15
+        FMOV.S      FR11,@-R15
+        FMOV.S      FR10,@-R15
+        FMOV.S      FR9,@-R15
+        FMOV.S      FR8,@-R15
+        FMOV.S      FR7,@-R15
+        FMOV.S      FR6,@-R15
+        FMOV.S      FR5,@-R15
+        FMOV.S      FR4,@-R15
+        FMOV.S      FR3,@-R15
+        FMOV.S      FR2,@-R15
+        FMOV.S      FR1,@-R15
+        FMOV.S      FR0,@-R15
+        FRCHG
+        FMOV.S      FR15,@-R15
+        FMOV.S      FR14,@-R15
+        FMOV.S      FR13,@-R15
+        FMOV.S      FR12,@-R15
+        FMOV.S      FR11,@-R15
+        FMOV.S      FR10,@-R15
+        FMOV.S      FR9,@-R15
+        FMOV.S      FR8,@-R15
+        FMOV.S      FR7,@-R15
+        FMOV.S      FR6,@-R15
+        FMOV.S      FR5,@-R15
+        FMOV.S      FR4,@-R15
+        FMOV.S      FR3,@-R15
+        FMOV.S      FR2,@-R15
+        FMOV.S      FR1,@-R15
+        FMOV.S      FR0,@-R15
+        FRCHG
+        STC         SR,R0
+        MOV.L       ?master_sr_mask,R1
+        AND         R1,R0
+        OR          #SR_IMASK,R0
+        LDC         R0,SR
+; the handler word, USER_VECT(code)
+        MOV         #-2,R3
+        SHLL8       R3
+        STC         VBR,R14
+        MOV.L       ?master_event,R4
+        MOV.L       @R4,R4
+        MOV         R4,R2
+        ADD         R3,R2
+        MOV         #2,R0
+        SHLL8       R0
+        SHAR        R2
+        SHAR        R2
+        SHAR        R2
+        ADD         R2,R14
+        MOV.L       @(R0,R14),R14
+        TST         R14,R14
+        BT          ?master_restore
+        JSR         @R14
+        NOP
+        MOV.L       ?master_block,R0
+        STC         SR,R1
+        OR          R0,R1
+        LDC         R1,SR
+?master_restore:
+        MOV         #4,R0
+        SHLL16      R0
+        LDS         R0,FPSCR
+        XOR         R0,R0
+        LDS         R0,FPUL
+        FRCHG
+        FMOV.S      @R15+,FR0
+        FMOV.S      @R15+,FR1
+        FMOV.S      @R15+,FR2
+        FMOV.S      @R15+,FR3
+        FMOV.S      @R15+,FR4
+        FMOV.S      @R15+,FR5
+        FMOV.S      @R15+,FR6
+        FMOV.S      @R15+,FR7
+        FMOV.S      @R15+,FR8
+        FMOV.S      @R15+,FR9
+        FMOV.S      @R15+,FR10
+        FMOV.S      @R15+,FR11
+        FMOV.S      @R15+,FR12
+        FMOV.S      @R15+,FR13
+        FMOV.S      @R15+,FR14
+        FMOV.S      @R15+,FR15
+        FRCHG
+        FMOV.S      @R15+,FR0
+        FMOV.S      @R15+,FR1
+        FMOV.S      @R15+,FR2
+        FMOV.S      @R15+,FR3
+        FMOV.S      @R15+,FR4
+        FMOV.S      @R15+,FR5
+        FMOV.S      @R15+,FR6
+        FMOV.S      @R15+,FR7
+        FMOV.S      @R15+,FR8
+        FMOV.S      @R15+,FR9
+        FMOV.S      @R15+,FR10
+        FMOV.S      @R15+,FR11
+        FMOV.S      @R15+,FR12
+        FMOV.S      @R15+,FR13
+        FMOV.S      @R15+,FR14
+        FMOV.S      @R15+,FR15
+        LDS.L       @R15+,FPSCR
+        LDS.L       @R15+,FPUL
+        LDC.L       @R15+,SR
+        MOV.L       @R15+,R0
+        MOV.L       @R15+,R1
+        MOV.L       @R15+,R2
+        MOV.L       @R15+,R3
+        MOV.L       @R15+,R4
+        MOV.L       @R15+,R5
+        MOV.L       @R15+,R6
+        MOV.L       @R15+,R7
+        MOV.L       @R15+,R8
+        MOV.L       @R15+,R9
+        MOV.L       @R15+,R10
+        MOV.L       @R15+,R11
+        MOV.L       @R15+,R12
+        MOV.L       @R15+,R13
+        MOV.L       @R15+,R14
+        LDS.L       @R15+,MACL
+        LDS.L       @R15+,MACH
+        LDC.L       @R15+,VBR
+        LDC.L       @R15+,GBR
+        LDS.L       @R15+,PR
+        LDC.L       @R15+,SPC
+        LDC.L       @R15+,SSR
+; a code below H'200 returns by the RTE below, and any other through the
+; return stub at VBR + 0
+        MOV.L       R0,@-R15
+        MOV.L       R1,@-R15
+        MOV.L       ?master_event,R1
+        MOV.L       ?master_limit,R0
+        MOV.L       @R1,R1
+        SHLL8       R0
+        CMP/GE      R0,R1
+        BF/S        ?m_except
+        MOV.L       @R15+,R1
+        STC         VBR,R0
+        JMP         @R0
+        MOV.L       @R15+,R0
+        .ALIGN      4
+?master_limit:
+        .DATA.L     2
+?m_except:
+        MOV.L       @R15+,R0
+        RTE
+        NOP
+        NOP
+?master_sr_mask:
+        .DATA.L     ~SR_BL
+?master_block:
+        .DATA.L     SR_BL
+?master_event:
+        .DATA.L     latched_event
+
+; void syIntMasterISR_2(void)
+; syIntMasterISR's work, on syIntIntStack. syIntNestCount counts the levels
+; running. the outermost level keeps the interrupted stack pointer in
+; syIntLastStack, and moves back to it before it returns. unlike
+; syIntMasterISR, it sets SR.RB and SR.BL whether or not a handler ran
+_syIntMasterISR_2:
+; save R0 in ?nested_saved_r0 and add 1 to syIntNestCount, the two words
+; below nestend. DT then sets T for the outermost level, whose count was 0
+        MOV         R0,R1
+        MOVA        nestend,R0
+        MOV.L       R1,@-R0
+        ADD         #-4,R0
+        MOV.L       @R0,R1
+        ADD         #1,R1
+        MOV.L       R1,@R0
+        ADD         #4,R0
+        DT          R1
+        MOV.L       @R0,R0
+        BF/S        ?nested_entry
+        MOV.L       @R15+,R1
+        MOV.L       R0,@-R15
+        MOVA        _syIntLastStack,R0
+        ADD         #4,R15                  ; R15 before the push
+        MOV.L       R15,@R0
+        ADD         #-4,R15
+        MOV.L       @R15+,R0
+        MOV.L       _syIntIntStack,R15
+?nested_entry:
+        STC.L       SSR,@-R15
+        STC.L       SPC,@-R15
+        STS.L       PR,@-R15
+        STC.L       GBR,@-R15
+        STC.L       VBR,@-R15
+        STS.L       MACH,@-R15
+        STS.L       MACL,@-R15
+        MOV.L       R14,@-R15
+        MOV.L       R13,@-R15
+        MOV.L       R12,@-R15
+        MOV.L       R11,@-R15
+        MOV.L       R10,@-R15
+        MOV.L       R9,@-R15
+        MOV.L       R8,@-R15
+        MOV.L       R7,@-R15
+        MOV.L       R6,@-R15
+        MOV.L       R5,@-R15
+        MOV.L       R4,@-R15
+        MOV.L       R3,@-R15
+        MOV.L       R2,@-R15
+        MOV.L       R1,@-R15
+        MOV.L       R0,@-R15
+        STC.L       SR,@-R15
+        STS.L       FPUL,@-R15
+        STS.L       FPSCR,@-R15
+        MOV         #4,R0
+        SHLL16      R0
+        LDS         R0,FPSCR
+        XOR         R0,R0
+        LDS         R0,FPUL
+        FMOV.S      FR15,@-R15
+        FMOV.S      FR14,@-R15
+        FMOV.S      FR13,@-R15
+        FMOV.S      FR12,@-R15
+        FMOV.S      FR11,@-R15
+        FMOV.S      FR10,@-R15
+        FMOV.S      FR9,@-R15
+        FMOV.S      FR8,@-R15
+        FMOV.S      FR7,@-R15
+        FMOV.S      FR6,@-R15
+        FMOV.S      FR5,@-R15
+        FMOV.S      FR4,@-R15
+        FMOV.S      FR3,@-R15
+        FMOV.S      FR2,@-R15
+        FMOV.S      FR1,@-R15
+        FMOV.S      FR0,@-R15
+        FRCHG
+        FMOV.S      FR15,@-R15
+        FMOV.S      FR14,@-R15
+        FMOV.S      FR13,@-R15
+        FMOV.S      FR12,@-R15
+        FMOV.S      FR11,@-R15
+        FMOV.S      FR10,@-R15
+        FMOV.S      FR9,@-R15
+        FMOV.S      FR8,@-R15
+        FMOV.S      FR7,@-R15
+        FMOV.S      FR6,@-R15
+        FMOV.S      FR5,@-R15
+        FMOV.S      FR4,@-R15
+        FMOV.S      FR3,@-R15
+        FMOV.S      FR2,@-R15
+        FMOV.S      FR1,@-R15
+        FMOV.S      FR0,@-R15
+        FRCHG
+        STC         SR,R0
+        MOV.L       ?nested_sr_mask,R1
+        AND         R1,R0
+        OR          #SR_IMASK,R0
+        LDC         R0,SR
+        MOV         #-2,R3
+        SHLL8       R3
+        STC         VBR,R14
+        MOVA        latched_event,R0
+        MOV.L       @R0,R4
+        MOV         R4,R2
+        ADD         R3,R2
+        MOV         #2,R0
+        SHLL8       R0
+        SHAR        R2
+        SHAR        R2
+        SHAR        R2
+        ADD         R2,R14
+        MOV.L       @(R0,R14),R14
+        TST         R14,R14
+        BT          ?nested_unwind
+        JSR         @R14
+        NOP
+?nested_unwind:
+        MOV.L       ?nested_block,R0
+        STC         SR,R1
+        OR          R0,R1
+        LDC         R1,SR
+        MOVA        _syIntNestCount,R0
+        MOV.L       @R0,R1
+        ADD         #-1,R1
+        MOV.L       R1,@R0
+        TST         R1,R1                   ; T: the outermost level
+        MOV         #4,R0
+        SHLL16      R0
+        LDS         R0,FPSCR
+        XOR         R0,R0
+        LDS         R0,FPUL
+        FRCHG
+        FMOV.S      @R15+,FR0
+        FMOV.S      @R15+,FR1
+        FMOV.S      @R15+,FR2
+        FMOV.S      @R15+,FR3
+        FMOV.S      @R15+,FR4
+        FMOV.S      @R15+,FR5
+        FMOV.S      @R15+,FR6
+        FMOV.S      @R15+,FR7
+        FMOV.S      @R15+,FR8
+        FMOV.S      @R15+,FR9
+        FMOV.S      @R15+,FR10
+        FMOV.S      @R15+,FR11
+        FMOV.S      @R15+,FR12
+        FMOV.S      @R15+,FR13
+        FMOV.S      @R15+,FR14
+        FMOV.S      @R15+,FR15
+        FRCHG
+        FMOV.S      @R15+,FR0
+        FMOV.S      @R15+,FR1
+        FMOV.S      @R15+,FR2
+        FMOV.S      @R15+,FR3
+        FMOV.S      @R15+,FR4
+        FMOV.S      @R15+,FR5
+        FMOV.S      @R15+,FR6
+        FMOV.S      @R15+,FR7
+        FMOV.S      @R15+,FR8
+        FMOV.S      @R15+,FR9
+        FMOV.S      @R15+,FR10
+        FMOV.S      @R15+,FR11
+        FMOV.S      @R15+,FR12
+        FMOV.S      @R15+,FR13
+        FMOV.S      @R15+,FR14
+        FMOV.S      @R15+,FR15
+        LDS.L       @R15+,FPSCR
+        LDS.L       @R15+,FPUL
+; the frame's SR word goes to R4, not SR, so T keeps the outermost test for
+; the BF below. R4's own word follows. the RTE loads SR from SSR
+        MOV.L       @R15+,R4
+        MOV.L       @R15+,R0
+        MOV.L       @R15+,R1
+        MOV.L       @R15+,R2
+        MOV.L       @R15+,R3
+        MOV.L       @R15+,R4
+        MOV.L       @R15+,R5
+        MOV.L       @R15+,R6
+        MOV.L       @R15+,R7
+        MOV.L       @R15+,R8
+        MOV.L       @R15+,R9
+        MOV.L       @R15+,R10
+        MOV.L       @R15+,R11
+        MOV.L       @R15+,R12
+        MOV.L       @R15+,R13
+        MOV.L       @R15+,R14
+        LDS.L       @R15+,MACL
+        LDS.L       @R15+,MACH
+        LDC.L       @R15+,VBR
+        LDC.L       @R15+,GBR
+        LDS.L       @R15+,PR
+        LDC.L       @R15+,SPC
+        LDC.L       @R15+,SSR
+        BF          ?nested_return
+        MOV.L       _syIntLastStack,R15
+?nested_return:
+; a code below H'200 returns by the RTE below, and any other through the
+; return stub at VBR + 0
+        MOV.L       R0,@-R15
+        MOV.L       R1,@-R15
+        MOV.L       ?nested_event,R1
+        MOV.L       ?nested_limit,R0
+        MOV.L       @R1,R1
+        SHLL8       R0
+        CMP/GE      R0,R1
+        BF/S        ?n_except
+        MOV.L       @R15+,R1
+        STC         VBR,R0
+        JMP         @R0
+        MOV.L       @R15+,R0
+        .RES.W      1
+?nested_limit:
+        .DATA.L     2
+?n_except:
+        MOV.L       @R15+,R0
+        RTE
+        NOP
+        NOP
+?nested_sr_mask:
+        .DATA.L     ~SR_BL
+?nested_block:
+        .DATA.L     SR_RB|SR_BL
+?nested_event:
+        .DATA.L     latched_event
+
+; void *syIntLastStack
+; the interrupted stack pointer, while syIntMasterISR_2's outermost level
+; runs. syIntMasterISR_2 reaches it PC-relative, so it stays within reach of
+; that code
+_syIntLastStack:
+        .DATA.L     0
+
+; void *syIntIntStack
+; the stack pointer syIntMasterISR_2's outermost level moves to: syIntInit's
+; stack under SYD_INT_MODE_INTSTACK, and null under any other mode.
+; syIntMasterISR_2 reads it PC-relative too
+_syIntIntStack:
+        .DATA.L     0
+
+; the EXPEVT or INTEVT code the last stub latched
+latched_event:
+        .DATA.L     0
+
+; Sint32 syIntNestCount
+; how many of syIntMasterISR_2's levels are running. it stays the second word
+; below nestend, where syIntMasterISR_2's entry finds it
+_syIntNestCount:
+        .DATA.L     0
+
+; R0, saved while syIntMasterISR_2's entry counts its level
+?nested_saved_r0:
+        .RES.L      1
+
+nestend:
+        .END

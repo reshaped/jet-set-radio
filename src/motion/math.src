@@ -1,0 +1,182 @@
+; math on the SH-4's own instructions: FSQRT, FSRRA, FIPR and FSCA
+        .SECTION P,CODE,ALIGN=32
+        .EXPORT _game_epsilon
+        .EXPORT _game_sqrt
+        .EXPORT _game_rsqrt
+        .EXPORT _vector_dot
+        .EXPORT _vector_cross
+        .EXPORT _game_acos
+        .EXPORT _game_angle
+
+; return 1 / 128, whose bits are 60 << 24. nothing calls it
+_game_epsilon:
+        MOV     #60,R0
+        SHLL16  R0
+        SHLL8   R0
+        LDS     R0,FPUL
+        RTS
+        FSTS    FPUL,FR0
+
+; float game_sqrt(float x)
+_game_sqrt:
+        FSQRT   FR4
+        RTS
+        FMOV    FR4,FR0
+        .RES.W  1
+
+; return 1 / sqrt(FR4), to FSRRA's precision. nothing calls it
+_game_rsqrt:
+        FSRRA   FR4
+        RTS
+        FMOV    FR4,FR0
+        .RES.W  1
+
+; float vector_dot(Vec3 *a, Vec3 *b)
+_vector_dot:
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        FMOV.S  @R5+,FR4
+        FMOV.S  @R5+,FR5
+        FMOV.S  @R5+,FR6
+        FLDI0   FR3
+        FLDI0   FR7
+        FIPR    FV4,FV0
+        RTS
+        FMOV    FR3,FR0
+        .RES.W  1
+
+; void vector_cross(Vec3 *a, Vec3 *b, Vec3 *result)
+_vector_cross:
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        FMOV.S  @R5+,FR4
+        FMOV.S  @R5+,FR5
+        FMOV.S  @R5+,FR6
+        FMOV    FR4,FR8
+        FMOV    FR5,FR9
+        FMOV    FR6,FR10
+        FMUL    FR1,FR6
+        FMUL    FR2,FR4
+        FMUL    FR0,FR5
+        FMUL    FR2,FR9
+        FMUL    FR0,FR10
+        FMUL    FR1,FR8
+        FSUB    FR9,FR6
+        FSUB    FR10,FR4
+        FSUB    FR8,FR5
+        ADD     #12,R6
+        FMOV.S  FR5,@-R6
+        FMOV.S  FR4,@-R6
+        RTS
+        FMOV.S  FR6,@-R6
+        .RES.W  1
+
+; int game_acos(float cosine)
+; it falls into game_angle with y = sqrt(1 - cosine * cosine) and x = cosine
+_game_acos:
+        FMOV    FR4,FR0
+        FMOV    FR4,FR5
+        FMUL    FR0,FR0
+        FLDI1   FR4
+        FSUB    FR0,FR4
+        FSQRT   FR4
+
+; int game_angle(float y, float x)
+; the axes come first. x == 0 gives a quarter turn, negative for y < 0. y == 0
+; then gives 0, or a half turn for x < 0
+_game_angle:
+        FLDI0   FR6
+        FCMP/EQ FR5,FR6
+        BF      angle_check_y
+        MOV     #64,R0
+        SHLL8   R0
+        FCMP/GT FR4,FR6
+        BT      angle_negative
+        RTS
+        NOP
+angle_negative:
+        RTS
+        NEG     R0,R0
+angle_check_y:
+        FCMP/EQ FR4,FR6
+        BF      angle_normalize
+        FCMP/GT FR5,FR6
+        BT      angle_half
+        RTS
+        XOR     R0,R0
+angle_half:
+        MOV     #32,R0
+        SHLL2   R0
+        RTS
+        SHLL8   R0
+
+; off the axes, the angle is found in the first quadrant, then reflected by
+; the signs of y and x, which FR0 and FR1 keep. FR2 gets |y| / sqrt(x * x +
+; y * y), the sine of the first quadrant's angle. the search halves the range
+; from 0 to a quarter turn by FSCA's sine at its midpoint, until the range is
+; 1 wide. the last midpoint, in R2, is the angle
+angle_normalize:
+        FLDI0   FR7
+        FMOV    FR4,FR0
+        FMOV    FR5,FR1
+        FMOV    FR4,FR2
+        FIPR    FV4,FV4
+        FABS    FR2
+        FSRRA   FR7
+        FMUL    FR7,FR2
+        MOV     #64,R1
+        XOR     R0,R0
+        SHLL8   R1
+angle_search:
+        MOV     R1,R2
+        SUB     R0,R2
+        SHLR    R2
+        ADD     R0,R2
+        LDS     R2,FPUL
+        FSCA    FPUL,DR4
+        FCMP/EQ FR2,FR4
+        BT      angle_quadrant
+        FCMP/GT FR2,FR4
+        BF      angle_raise_low
+        BRA     angle_next
+        MOV     R2,R1
+angle_raise_low:
+        MOV     R2,R0
+angle_next:
+        MOV     R1,R3
+        SUB     R0,R3
+        DT      R3
+        BF      angle_search
+
+angle_quadrant:
+        FCMP/GT FR1,FR6
+        BT      angle_reflect
+        FCMP/GT FR0,FR6
+        BF      angle_return
+        NEG     R2,R2
+angle_return:
+        RTS
+        MOV     R2,R0
+; @bug x < 0 reflects the angle to 0x7fff - angle, 1 less than a half turn
+; less the angle
+angle_reflect:
+        MOV     #-1,R0
+        SHLR16  R0
+        SHLR    R0
+        SUB     R2,R0
+        FCMP/GT FR0,FR6
+        BT      angle_reflect_negative
+        RTS
+        NOP
+angle_reflect_negative:
+        RTS
+        NEG     R0,R0
+
+; NOPs that follow this code in the image. the port's link discards NOP_PAD
+        .SECTION NOP_PAD,CODE,ALIGN=4
+        .AREPEAT 4
+        NOP
+        .AENDR
+        .END

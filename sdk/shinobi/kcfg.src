@@ -1,0 +1,39 @@
+; the boot ROM's console services. each entry puts its service's number in R7,
+; and jumps to the boot ROM's entry for these services. a jump leaves PR
+; alone, so the service returns straight to the caller. R4 and R5 carry the
+; call's arguments through unchanged
+
+        .EXPORT     _kbCfgIniRom
+        .EXPORT     _kbCfgGetIcon
+        .EXPORT     _kbCfgGetId
+
+; the word here holds the address of the boot ROM's entry for these services
+CFG_VECTOR:     .EQU    H'8C0000B0
+
+        .SECTION    P,CODE,ALIGN=4
+
+; Sint32 kbCfgIniRom(Sint32 which). shinobi.h's kbCfgIni is this entry under
+; another name
+_kbCfgIniRom:
+        MOV.L       #0,R7
+        MOV.L       #CFG_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+; Sint32 kbCfgGetIcon(Sint32 icon, void *dest)
+_kbCfgGetIcon:
+        MOV.L       #2,R7
+        MOV.L       #CFG_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+; void *kbCfgGetId(void)
+_kbCfgGetId:
+        MOV.L       #3,R7
+        MOV.L       #CFG_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+        .END

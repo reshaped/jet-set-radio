@@ -1,0 +1,337 @@
+; the game's own operations on the current matrix, which the SH-4 holds in
+; XMTRX. each function toggles FPSCR.SZ with FSCHG around its moves, so one
+; FMOV carries two floats. a .RES.W 1 keeps the next function on a longword.
+; the game calls only rotate_x, rotate_y, rotate_z, translate, scale_matrix
+; and scale_y
+        .SECTION P,CODE,ALIGN=32
+        .IMPORT __nj_current_matrix_ptr_
+        .IMPORT __nj_stack_size_
+        .EXPORT _matrix_identity
+        .EXPORT _matrix_push
+        .EXPORT _matrix_pop
+        .EXPORT _matrix_push_identity
+        .EXPORT _rotate_x
+        .EXPORT _rotate_y
+        .EXPORT _rotate_z
+        .EXPORT _translate
+        .EXPORT _translate_x
+        .EXPORT _translate_y
+        .EXPORT _translate_z
+        .EXPORT _scale_matrix
+        .EXPORT _scale_x
+        .EXPORT _scale_y
+        .EXPORT _scale_z
+
+; void matrix_identity(void)
+_matrix_identity:
+        FSCHG
+        FLDI1   FR0
+        FLDI0   FR1
+        FLDI0   FR2
+        FLDI0   FR3
+        FLDI0   FR4
+        FLDI1   FR5
+        FMOV    DR0,XD0
+        FMOV    DR2,XD2
+        FMOV    DR4,XD4
+        FMOV    DR2,XD6
+        FMOV    DR2,XD8
+        FMOV    DR0,XD10
+        FMOV    DR2,XD12
+        FMOV    DR4,XD14
+        RTS
+        FSCHG
+        .RES.W  1
+
+; void matrix_push(void)
+; store XMTRX at _nj_current_matrix_ptr_, move the pointer past its 16 floats
+; and count the matrix in _nj_stack_size_. the depth isn't checked
+_matrix_push:
+        MOV.L   matrix_ptr,R4
+        MOV.L   stack_size,R5
+        MOV.L   @R4,R0
+        MOV.L   @R5,R1
+        ADD     #64,R0
+        ADD     #1,R1
+        FSCHG
+        MOV.L   R0,@R4
+        MOV.L   R1,@R5
+        FMOV    XD14,@-R0
+        FMOV    XD12,@-R0
+        FMOV    XD10,@-R0
+        FMOV    XD8,@-R0
+        FMOV    XD6,@-R0
+        FMOV    XD4,@-R0
+        FMOV    XD2,@-R0
+        FMOV    XD0,@-R0
+        RTS
+        FSCHG
+        .RES.W  1
+
+; void matrix_pop(void)
+; step the pointer and the count back, and load XMTRX from the matrix there
+_matrix_pop:
+        MOV.L   matrix_ptr,R4
+        MOV.L   stack_size,R5
+        MOV.L   @R4,R0
+        MOV.L   @R5,R1
+        ADD     #-64,R0
+        ADD     #-1,R1
+        FSCHG
+        MOV.L   R0,@R4
+        MOV.L   R1,@R5
+        FMOV    @R0+,XD0
+        FMOV    @R0+,XD2
+        FMOV    @R0+,XD4
+        FMOV    @R0+,XD6
+        FMOV    @R0+,XD8
+        FMOV    @R0+,XD10
+        FMOV    @R0+,XD12
+        FMOV    @R0+,XD14
+        RTS
+        FSCHG
+        .RES.W  1
+
+; void matrix_push_identity(void)
+; matrix_push, then matrix_identity
+_matrix_push_identity:
+        MOV.L   matrix_ptr,R4
+        MOV.L   stack_size,R5
+        MOV.L   @R4,R0
+        MOV.L   @R5,R1
+        ADD     #64,R0
+        ADD     #1,R1
+        FLDI1   FR0
+        FLDI0   FR1
+        FLDI0   FR2
+        FLDI0   FR3
+        FLDI0   FR4
+        FLDI1   FR5
+        FSCHG
+        MOV.L   R0,@R4
+        MOV.L   R1,@R5
+        FMOV    XD14,@-R0
+        FMOV    XD12,@-R0
+        FMOV    XD10,@-R0
+        FMOV    XD8,@-R0
+        FMOV    XD6,@-R0
+        FMOV    XD4,@-R0
+        FMOV    XD2,@-R0
+        FMOV    XD0,@-R0
+        FMOV    DR0,XD0
+        FMOV    DR2,XD2
+        FMOV    DR4,XD4
+        FMOV    DR2,XD6
+        FMOV    DR2,XD8
+        FMOV    DR0,XD10
+        FMOV    DR2,XD12
+        FMOV    DR4,XD14
+        RTS
+        FSCHG
+        .RES.W  1
+matrix_ptr:
+        .DATA.L __nj_current_matrix_ptr_
+stack_size:
+        .DATA.L __nj_stack_size_
+
+; void rotate_x(int angle)
+; rotate_x, rotate_y and rotate_z each turn XMTRX about one of its own axes by
+; angle, in 1/65536 turns as FSCA takes it, and rewrite the columns of the
+; other two axes. an angle of 0 returns at once
+_rotate_x:
+        TST     R4,R4
+        BT      x_done
+        LDS     R4,FPUL
+        FSCA    FPUL,DR6
+        FLDI0   FR4
+        FMOV    FR7,FR5
+        FLDI0   FR7
+        FLDI0   FR8
+        FMOV    FR6,FR9
+        FMOV    FR5,FR10
+        FLDI0   FR11
+        FNEG    FR9
+        FTRV    XMTRX,FV4
+        FTRV    XMTRX,FV8
+        FSCHG
+        FMOV    DR4,XD4
+        FMOV    DR6,XD6
+        FMOV    DR8,XD8
+        FMOV    DR10,XD10
+        FSCHG
+x_done:
+        RTS
+        NOP
+
+; void rotate_y(int angle)
+_rotate_y:
+        TST     R4,R4
+        BT      y_done
+        LDS     R4,FPUL
+        FSCA    FPUL,DR8
+        FMOV    FR9,FR0
+        FLDI0   FR1
+        FMOV    FR8,FR2
+        FLDI0   FR3
+        FNEG    FR2
+        FLDI0   FR9
+        FMOV    FR0,FR10
+        FLDI0   FR11
+        FSCHG
+        FTRV    XMTRX,FV0
+        FTRV    XMTRX,FV8
+        FMOV    DR0,XD0
+        FMOV    DR2,XD2
+        FMOV    DR8,XD8
+        FMOV    DR10,XD10
+        FSCHG
+y_done:
+        RTS
+        NOP
+
+; void rotate_z(int angle)
+_rotate_z:
+        TST     R4,R4
+        BT      z_done
+        LDS     R4,FPUL
+        FSCA    FPUL,DR4
+        FMOV    FR5,FR0
+        FMOV    FR4,FR1
+        FLDI0   FR2
+        FLDI0   FR3
+        FLDI0   FR6
+        FLDI0   FR7
+        FNEG    FR4
+        FSCHG
+        FTRV    XMTRX,FV0
+        FTRV    XMTRX,FV4
+        FMOV    DR0,XD0
+        FMOV    DR2,XD2
+        FMOV    DR4,XD4
+        FMOV    DR6,XD6
+        FSCHG
+z_done:
+        RTS
+        NOP
+        .RES.W  1
+
+; void translate(float x, float y, float z)
+; move XMTRX's origin: its last column becomes XMTRX times (x, y, z, 1). the
+; three functions after it move the origin along one axis
+_translate:
+        FLDI1   FR7
+        FSCHG
+        FTRV    XMTRX,FV4
+        FMOV    DR4,XD12
+        FMOV    DR6,XD14
+        RTS
+        FSCHG
+        .RES.W  1
+
+; void translate_x(float x)
+_translate_x:
+        FLDI0   FR5
+        FLDI0   FR6
+        FLDI1   FR7
+        FSCHG
+        FTRV    XMTRX,FV4
+        FMOV    DR4,XD12
+        FMOV    DR6,XD14
+        RTS
+        FSCHG
+        .RES.W  1
+
+; void translate_y(float y)
+_translate_y:
+        FLDI0   FR0
+        FMOV    FR4,FR1
+        FLDI0   FR2
+        FLDI1   FR3
+        FSCHG
+        FTRV    XMTRX,FV0
+        FMOV    DR0,XD12
+        FMOV    DR2,XD14
+        RTS
+        FSCHG
+
+; void translate_z(float z)
+_translate_z:
+        FLDI0   FR0
+        FLDI0   FR1
+        FMOV    FR4,FR2
+        FLDI1   FR3
+        FSCHG
+        FTRV    XMTRX,FV0
+        FMOV    DR0,XD12
+        FMOV    DR2,XD14
+        RTS
+        FSCHG
+
+; void scale_matrix(float x, float y, float z)
+; scale XMTRX's first three columns by x, y and z, and leave its origin. the
+; three functions after it scale one column
+_scale_matrix:
+        FMOV    FR4,FR0
+        FMOV    FR6,FR10
+        FLDI0   FR1
+        FLDI0   FR2
+        FLDI0   FR3
+        FLDI0   FR4
+        FLDI0   FR6
+        FLDI0   FR7
+        FLDI0   FR8
+        FLDI0   FR9
+        FLDI0   FR11
+        FSCHG
+        FTRV    XMTRX,FV0
+        FTRV    XMTRX,FV4
+        FTRV    XMTRX,FV8
+        FMOV    DR0,XD0
+        FMOV    DR2,XD2
+        FMOV    DR4,XD4
+        FMOV    DR6,XD6
+        FMOV    DR8,XD8
+        FMOV    DR10,XD10
+        RTS
+        FSCHG
+        .RES.W  1
+
+; void scale_x(float x)
+_scale_x:
+        FLDI0   FR5
+        FLDI0   FR6
+        FLDI0   FR7
+        FSCHG
+        FTRV    XMTRX,FV4
+        FMOV    DR4,XD0
+        FMOV    DR6,XD2
+        RTS
+        FSCHG
+        .RES.W  1
+
+; void scale_y(float scale)
+_scale_y:
+        FLDI0   FR0
+        FMOV    FR4,FR1
+        FLDI0   FR2
+        FLDI0   FR3
+        FSCHG
+        FTRV    XMTRX,FV0
+        FMOV    DR0,XD4
+        FMOV    DR2,XD6
+        RTS
+        FSCHG
+
+; void scale_z(float z)
+_scale_z:
+        FLDI0   FR0
+        FLDI0   FR1
+        FMOV    FR4,FR2
+        FLDI0   FR3
+        FSCHG
+        FTRV    XMTRX,FV0
+        FMOV    DR0,XD8
+        FMOV    DR2,XD10
+        RTS
+        FSCHG
+        .END

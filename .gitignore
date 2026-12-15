@@ -1,0 +1,9 @@
+/build/
+/orig/
+/local/
+.env
+__pycache__/
+*.pyc
+
+/tools/sh-elf/
+/tools/.sh-elf-*/

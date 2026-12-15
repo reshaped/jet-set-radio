@@ -1,0 +1,1 @@
+#include "ninja/njcnksimplenear.h"

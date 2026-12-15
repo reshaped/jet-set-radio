@@ -1,0 +1,107 @@
+; transforms of Vec3s by XMTRX, the current matrix, and normalize_vector. a
+; point takes 1 as its w, which brings in the matrix's translation. a vector
+; takes 0, which leaves it out. a .RES.W 1 keeps the next function on a
+; longword
+        .SECTION P,CODE,ALIGN=4
+        .EXPORT _transform_point
+        .EXPORT _transform_points
+        .EXPORT _transform_vector
+        .EXPORT _transform_vectors
+        .EXPORT _normalize_vector
+
+; void transform_point(Vec3 *src, Vec3 *dst)
+_transform_point:
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        FLDI1   FR3
+        ADD     #12,R5
+        FTRV    XMTRX,FV0
+        FMOV.S  FR2,@-R5
+        FMOV.S  FR1,@-R5
+        RTS
+        FMOV.S  FR0,@-R5
+
+; void transform_points(Vec3 *src, Vec3 *dst, unsigned count)
+_transform_points:
+        ADD     #12,R5
+next_point:
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        PREF    @R5
+        FLDI1   FR3
+        FTRV    XMTRX,FV0
+        FMOV.S  FR2,@-R5
+        FMOV.S  FR1,@-R5
+        FMOV.S  FR0,@-R5
+        DT      R6
+        ADD     #24,R5
+        BF      next_point
+        RTS
+        NOP
+        .RES.W  1
+
+; void transform_vector(Vec3 *src, Vec3 *dst)
+_transform_vector:
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        FLDI0   FR3
+        ADD     #12,R5
+        FTRV    XMTRX,FV0
+        FMOV.S  FR2,@-R5
+        FMOV.S  FR1,@-R5
+        RTS
+        FMOV.S  FR0,@-R5
+
+; void transform_vectors(Vec3 *src, Vec3 *dst, unsigned count)
+_transform_vectors:
+        ADD     #12,R5
+next_vector:
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        PREF    @R5
+        FLDI0   FR3
+        FTRV    XMTRX,FV0
+        FMOV.S  FR2,@-R5
+        FMOV.S  FR1,@-R5
+        FMOV.S  FR0,@-R5
+        DT      R6
+        ADD     #24,R5
+        BF      next_vector
+        RTS
+        NOP
+        .RES.W  1
+
+; float normalize_vector(Vec3 *v)
+_normalize_vector:
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR1
+        FMOV.S  @R4+,FR2
+        FLDI0   FR3
+        FIPR    FV0,FV0
+        FLDI0   FR5
+        FCMP/EQ FR3,FR5
+        BT/S    length
+        FMOV    FR3,FR4
+        FSRRA   FR3
+        FMUL    FR3,FR2
+        FMUL    FR3,FR1
+        FMUL    FR3,FR0
+        FMOV.S  FR2,@-R4
+        FMOV.S  FR1,@-R4
+        FMOV.S  FR0,@-R4
+length:
+        FSQRT   FR4
+        RTS
+        FMOV    FR4,FR0
+        .RES.W  1
+
+; NOPs that follow this code in the image. the port's link discards NOP_PAD
+        .SECTION NOP_PAD,CODE,ALIGN=4
+        .AREPEAT 9
+        NOP
+        .AENDR
+        .END

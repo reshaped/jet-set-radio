@@ -1,0 +1,14 @@
+; copy the string at R5 to R4, a byte at a time through its terminator. it
+; never writes R0, so unlike strcpy it doesn't return the destination. it
+; changes R2, R4, R5 and T, and no other register
+        .SECTION P,CODE,ALIGN=4
+        .EXPORT ___strcpy
+___strcpy:
+        MOV.B   @R5+,R2
+        MOV.B   R2,@R4
+        ADD     #1,R4
+        TST     R2,R2
+        BF      ___strcpy
+        RTS
+        NOP
+        .END

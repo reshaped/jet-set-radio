@@ -1,0 +1,55 @@
+; the boot ROM's flash memory services. each entry puts its service's number
+; in R7 and jumps through the vector at FLASH_VECTOR. R4 to R6 reach the
+; service as the caller left them, and the service returns to the caller
+
+        .EXPORT     _syBtFlGetInfo
+        .EXPORT     _syBtFlRead
+        .EXPORT     _syBtFlWrite
+        .EXPORT     _syBtFlDeleteSct
+
+; the word that holds the boot ROM's entry for the flash services
+FLASH_VECTOR:   .EQU    H'8C0000B8
+; the services' numbers
+FLASH_INFO:     .EQU    0
+FLASH_READ:     .EQU    1
+FLASH_WRITE:    .EQU    2
+FLASH_DELETE:   .EQU    3
+
+        .SECTION    P,CODE,ALIGN=4
+
+; Sint32 syBtFlGetInfo(Sint32 part, SY_BT_FL_BLKINFO *info)
+; fill info with partition part's flash address and size
+_syBtFlGetInfo:
+        MOV.L       #FLASH_INFO,R7
+        MOV.L       #FLASH_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+; Sint32 syBtFlRead(Sint32 address, void *buffer, Sint32 size)
+; read size bytes at address into buffer
+_syBtFlRead:
+        MOV.L       #FLASH_READ,R7
+        MOV.L       #FLASH_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+; Sint32 syBtFlWrite(Sint32 address, void *buffer, Sint32 size)
+; write size bytes from buffer to address
+_syBtFlWrite:
+        MOV.L       #FLASH_WRITE,R7
+        MOV.L       #FLASH_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+
+; Sint32 syBtFlDeleteSct(Sint32 address)
+; erase the partition that holds address
+_syBtFlDeleteSct:
+        MOV.L       #FLASH_DELETE,R7
+        MOV.L       #FLASH_VECTOR,R0
+        MOV.L       @R0,R0
+        JMP         @R0
+        NOP
+        .END

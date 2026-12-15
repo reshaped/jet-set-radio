@@ -1,0 +1,187 @@
+; each routine takes a struct ChunkLight * in R4, as sdk/ninja/chunkstrips.h
+; declares it. it writes count ChunkVertex records through the store queue at
+; queue, and count must be at least 1
+;
+; in both loops R1 counts down the vertices, R3 reads data, and R5 prefetches
+; a vertex ahead of it. R2 writes the store queue, and R7 walks destination,
+; invalidating each cache line there. FR8 to FR11 hold scale_x, scale_y, cx
+; and cy
+        .SECTION P,CODE,ALIGN=4
+        .EXPORT _transform_lit_chunk_vertices
+        .EXPORT _transform_chunk_vertices
+
+        .MACRO  TRANSFORM
+        FMOV.S  @R3+,FR4
+        FMOV.S  @R3+,FR5
+        FMOV.S  @R3+,FR6
+        FLDI1   FR7
+        FTRV    XMTRX,FV4
+        .ENDM
+
+; SCALE sets FR2 to sy, cy + scale_y * y / z, from 1 / z in FR0, and stores
+; FR3 as the record's intensity. it leaves FR4 at scale_x * x and FR1 at cx,
+; for the FMAC after it to make sx
+        .MACRO  SCALE
+        FMUL    FR9,FR5
+        FMOV    FR11,FR2
+        FMUL    FR8,FR4
+        FMOV    FR10,FR1
+        FMAC    FR0,FR5,FR2
+        FMOV.S  FR3,@-R2
+        .ENDM
+
+; transform an NJD_CV_VN chunk's vertices, a position and a normal each. a
+; record's intensity is its vertex's light response, and its lit is 1 where
+; the response is above 0, else 0. return how many vertices have z of 1 or
+; below after XMTRX
+_transform_lit_chunk_vertices:
+        FMOV.S  FR15,@-R15
+        FMOV.S  FR14,@-R15
+        FMOV.S  FR13,@-R15
+        FMOV.S  FR12,@-R15
+        MOV.L   R8,@-R15
+        MOV.L   R9,@-R15
+
+; FR12 to FR14 become the light dotted with each of XMTRX's first three
+; columns, times intensity. FR15 is 0 for those dot products, which drops each
+; column's fourth float, and then holds ambient. a vertex's normal, with 1 in
+; FR3, dots with FV12 to give the vertex's light response
+        FMOV.S  @R4+,FR12
+        FMOV.S  @R4+,FR13
+        FMOV.S  @R4+,FR14
+        FLDI0   FR15
+        FSCHG
+        FMOV    XD0,DR0
+        FMOV    XD2,DR2
+        FIPR    FV12,FV0
+        FMOV    XD4,DR4
+        FMOV    XD6,DR6
+        FIPR    FV12,FV4
+        FMOV    XD8,DR8
+        FMOV    XD10,DR10
+        FIPR    FV12,FV8
+        FSCHG
+        FMOV    FR3,FR12
+        FMOV    FR7,FR13
+        FMOV    FR11,FR14
+        FMOV.S  @R4+,FR0
+        FMOV.S  @R4+,FR15
+        MOV.L   @R4+,R1
+        FMUL    FR0,FR12
+        MOV.L   @R4+,R3
+        FMUL    FR0,FR13
+        MOV.L   @R4+,R7
+        PREF    @R3
+        MOV.L   @R4+,R2
+        MOV     R3,R5
+        FMUL    FR0,FR14
+        ADD     #24,R5
+        FMOV.S  @R4+,FR8
+        FMOV.S  @R4+,FR9
+        FMOV.S  @R4+,FR10
+        FMOV.S  @R4+,FR11
+        MOV     #1,R8
+        MOV     #0,R9
+        PREF    @R5
+        MOV     #0,R6
+
+lit_vertex:
+        TRANSFORM
+        FMOV.S  @R3+,FR0
+        FMOV.S  @R3+,FR1
+        FMOV.S  @R3+,FR2
+        FLDI1   FR3
+        FIPR    FV12,FV0
+        FLDI1   FR0
+        ADD     #24,R5
+        FDIV    FR6,FR0
+        PREF    @R5
+        ADD     #32,R2
+        FLDI1   FR1
+        FMOV.S  FR6,@-R2
+        FCMP/GT FR1,FR6
+        FMOV.S  FR5,@-R2
+        BT      lit_visible
+        ADD     #1,R6
+lit_visible:
+        FMOV.S  FR4,@-R2
+        SCALE
+        FLDI0   FR6
+        FMOV.S  FR0,@-R2
+        FMAC    FR0,FR4,FR1
+        FMOV.S  FR2,@-R2
+        FCMP/GT FR6,FR3
+        FMOV.S  FR1,@-R2
+        MOV.L   R8,@-R2
+        BT      send_lit
+        MOV.L   R9,@R2
+send_lit:
+        DT      R1
+        OCBI    @R7
+        ADD     #32,R7
+        PREF    @R2
+        BF/S    lit_vertex
+        ADD     #32,R2
+        MOV.L   @R15+,R9
+        MOV.L   @R15+,R8
+        FMOV.S  @R15+,FR12
+        FMOV.S  @R15+,FR13
+        FMOV.S  @R15+,FR14
+        FMOV.S  @R15+,FR15
+        RTS
+        MOV     R6,R0
+        NOP
+        RTS
+        NOP
+
+; transform an NJD_CV chunk's vertices, a position each. each record's
+; intensity is 1.0 and its lit 1. return how many vertices have z below 1
+; after XMTRX
+_transform_chunk_vertices:
+        ADD     #20,R4
+        MOV.L   @R4+,R1
+        MOV.L   @R4+,R3
+        MOV.L   @R4+,R7
+        PREF    @R3
+        MOV.L   @R4+,R2
+        MOV     R3,R5
+        ADD     #12,R5
+        FMOV.S  @R4+,FR8
+        FMOV.S  @R4+,FR9
+        FMOV.S  @R4+,FR10
+        FMOV.S  @R4+,FR11
+        PREF    @R5
+        MOV     #0,R6
+        MOV     #1,R4
+plain_vertex:
+        TRANSFORM
+        FLDI1   FR0
+        ADD     #12,R5
+        FDIV    FR6,FR0
+        PREF    @R5
+        ADD     #32,R2
+        FLDI1   FR3
+        FMOV.S  FR6,@-R2
+        FCMP/GT FR6,FR3
+        FMOV.S  FR5,@-R2
+        MOVT    R0
+        FMOV.S  FR4,@-R2
+        SCALE
+        ADD     R0,R6
+        FMOV.S  FR0,@-R2
+        FMAC    FR0,FR4,FR1
+        FMOV.S  FR2,@-R2
+        DT      R1
+        FMOV.S  FR1,@-R2
+        MOV.L   R4,@-R2
+        OCBI    @R7
+        ADD     #32,R7
+        PREF    @R2
+        BF/S    plain_vertex
+        ADD     #32,R2
+        RTS
+        MOV     R6,R0
+        NOP
+        RTS
+        NOP
+        .END
