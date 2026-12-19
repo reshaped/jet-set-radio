@@ -37,7 +37,7 @@ enum { TRANSITION_END = 34, TRANSITION_LIMIT = 20 };
  * reads members through handle */
 typedef struct {
     ArchiveFile *handle;
-    int active, reserved;
+    int active, retries;
 } TransitionSlot;
 
 typedef struct {

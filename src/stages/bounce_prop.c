@@ -18,7 +18,7 @@ Task *create_bounce_prop(Task *parent, StageObjectPlacement *placement,
             parent, (TaskCallback)update_bounce_prop,
             (TaskCallback)draw_bounce_prop, (TaskInit)init_bounce_prop,
             (TaskCallback)destroy_bounce_prop, sizeof(BounceProp), id,
-            placement, 0);
+            placement, PROP_DRAW_FLAGS);
         if (prop) {
             prop->sound_id = sound;
         }
@@ -128,6 +128,16 @@ void update_bounce_prop(BounceProp *prop)
             prop->state = BOUNCE_AIRBORNE;
         }
         prepare_bounce_prop(prop);
+#ifdef NONMATCHING
+        /* Shibuya and Kogane place these under the stationary effects
+         * parent. A hit changes velocity now and position next tick. */
+        if (prop->state == BOUNCE_IDLE && prop->task.parent &&
+            prop->task.parent->id == TASK_STAGE_EFFECTS) {
+            prop->task.flags |= TASK_AT_REST;
+        } else {
+            prop->task.flags &= ~TASK_AT_REST;
+        }
+#endif
         break;
     case BOUNCE_AIRBORNE:
         ++prop->timer;
@@ -189,9 +199,11 @@ void draw_bounce_prop(BounceProp *prop)
 {
     if (in_range_a(prop->position.x, prop->position.z) &&
         in_view_a(&prop->position)) {
+        begin_prop_draw(&prop->task);
         apply_cell_lighting();
         njControl3D(NJD_CONTROL_3D_SHADOW);
         njSetTexture(prop->textures);
         draw_visible_tree_easy(prop->model, range_a_limit);
+        end_prop_draw(&prop->task);
     }
 }

@@ -119,6 +119,8 @@ def build(work, prefix, make, jobs, log):
     env = os.environ.copy()
     for key in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'MAKEOVERRIDES', 'GNUMAKEFLAGS', 'MAKEFILES'):
         env.pop(key, None)
+    # Binutils appends REGION to output sections in its linker scripts.
+    env.pop('REGION', None)
     env.update(PATH=f'{prefix}/bin{os.pathsep}{env["PATH"]}', LC_ALL='C')
     env.setdefault('CFLAGS', '-O2')
     env.setdefault('CXXFLAGS', '-O2')

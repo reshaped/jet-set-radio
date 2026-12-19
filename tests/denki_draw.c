@@ -13,6 +13,14 @@ static Motion motions[2];
 static TextureList textures[2];
 static TextureList *current;
 static int visibility, fades, depth, shadows, bodies, details, parts, angle;
+static int midpoint;
+
+#ifdef NONMATCHING
+int port_is_midpoint(void)
+{
+    return midpoint;
+}
+#endif
 
 DenkiTiming denki_timing = {10, 30, 0, 0, 0};
 BoundingSphere denki_bounds;
@@ -131,11 +139,12 @@ static void check_draw(int visible, unsigned flags, int state)
     assert(bodies == (active && visible));
     assert(parts == (active ? 2 : 0));
     assert(details == (active && state != DENKI_COOLDOWN ? 2 : 0));
-    /* an active draw rotates the first nine names down by one. the spare
+    /* an active final draw rotates the first nine names down by one. the spare
      * tenth name keeps a copy of the old first */
     for (i = 0; i < DENKI_PART_TEXTURES; ++i) {
-        unsigned from =
-            active ? (i == SPARE_NAME ? 0 : (i + 1) % ROTATED_NAMES) : i;
+        unsigned from = active && !midpoint
+                            ? (i == SPARE_NAME ? 0 : (i + 1) % ROTATED_NAMES)
+                            : i;
         assert(enemy.names[i].filename == &enemy.names[from]);
         assert(enemy.names[i].attributes == from + 10);
         assert(enemy.names[i].address == 100 + from);
@@ -165,5 +174,9 @@ int main(void)
     check_draw(ENEMY_CULLED, 0, DENKI_START);
     check_draw(ENEMY_FULL_DETAIL, DENKI_CULLED, DENKI_START);
     check_draw(ENEMY_LOW_DETAIL, 0, DENKI_COOLDOWN);
+#ifdef NONMATCHING
+    midpoint = 1;
+    check_draw(ENEMY_FULL_DETAIL, 0, DENKI_START);
+#endif
     return 0;
 }

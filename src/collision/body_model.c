@@ -31,11 +31,15 @@ CollisionBody *create_body(int mask, int accepts, int tag,
         return 0;
     }
 #endif
+#if defined(DREAMCAST) && defined(NONMATCHING)
+    data = allocate_collision_bytes(size, COLLISION_KIND_body_model);
+#else
     data = syMalloc(size);
 #ifdef NONMATCHING
     if (!data) {
         return 0;
     }
+#endif
 #endif
     body = (CollisionBody *)data;
     data += sizeof(CollisionBody);

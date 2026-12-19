@@ -23,7 +23,7 @@ Task *CREATE(Task *parent, StageObjectPlacement *placement, int sound)
         prop = (DirectionalProp *)create_task_with_arg(
             parent, (TaskCallback)PROP(update), (TaskCallback)PROP(draw),
             (TaskInit)PROP(init), (TaskCallback)PROP(destroy),
-            sizeof(DirectionalProp), id, placement, 0);
+            sizeof(DirectionalProp), id, placement, PROP_DRAW_FLAGS);
         if (prop) {
             prop->sound_id = sound;
         }
@@ -94,6 +94,7 @@ void PROP(draw)(DirectionalProp *prop)
 {
     if (in_range_a(prop->position.x, prop->position.z) &&
         in_view_a(&prop->position)) {
+        begin_prop_draw(&prop->task);
         apply_cell_lighting();
         njControl3D(NJD_CONTROL_3D_SHADOW);
         njSetTexture(prop->textures);
@@ -105,6 +106,7 @@ void PROP(draw)(DirectionalProp *prop)
 #else
             draw_motion(prop->model, prop->motion, prop->frame, MESH_EASY);
 #endif
+        end_prop_draw(&prop->task);
     }
 }
 

@@ -35,12 +35,8 @@ Sint32 ADX_DecodeMono2(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf, Sint16 *delay,
                        Sint16 k0, Sint16 k1)
 {
 #ifdef NONMATCHING
-    /* the original's (int)x is FTRC, which saturates past int's range,
-     * where C leaves the conversion undefined. the port's adx_q16_to_pcm
-     * saturates as FTRC does */
     const Uint8 *__restrict in = (const Uint8 *)ibuf;
     Sint16 *__restrict out = obuf;
-    const float *__restrict qtbl = AdxQtblFloat;
     float newer = (float)delay[0] * SAMPLE_ONE;
     float older = (float)delay[1] * SAMPLE_ONE;
     float c0 = (float)k0 * (1.0F / COEF_ONE);
@@ -50,27 +46,14 @@ Sint32 ADX_DecodeMono2(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf, Sint16 *delay,
     for (blk = 0; blk < nblk; blk++) {
         Uint32 header = ((Uint32)in[0] << 8) | in[1];
         float scale;
-        Sint32 j;
 
         if (header & SCALE_END) {
             return blk;
         }
         scale = (float)((header & SCALE_MASK) + 1);
-        in += 2;
-        for (j = 0; j < BLOCK_CODES; j += 2) {
-            Uint32 code = *in++;
-            float x;
-
-            x = (c0 * newer) + (c1 * older) + (scale * qtbl[code >> 4]);
-            older = newer;
-            newer = x;
-            *out++ = adx_q16_to_pcm(x);
-
-            x = (c0 * newer) + (c1 * older) + (scale * qtbl[code & 15]);
-            older = newer;
-            newer = x;
-            *out++ = adx_q16_to_pcm(x);
-        }
+        adx_block(in + 2, out, scale, c0, c1, &newer, &older);
+        in += ADXT_BLK_LEN;
+        out += ADXT_BLK_SMPL;
     }
     delay[0] = adx_q16_to_pcm(newer);
     delay[1] = adx_q16_to_pcm(older);

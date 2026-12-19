@@ -5,6 +5,9 @@
 #include "task/trail.h"
 #include "motion/mesh.h"
 #include "task/dispatch.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "player/player.h"
+#endif
 
 void njFadeDisable(void);
 
@@ -43,7 +46,13 @@ void draw_frame(void)
     update_camera_cell();
     setup_view_cone(&current_camera);
     if (root_task.task.child) {
+#if defined(DREAMCAST) && SHINE_SCENERY
+        predraw_stage_task(root_task.task.child);
+#endif
         draw_tasks(root_task.task.child);
+#if defined(DREAMCAST) && SHINE_SCENERY
+        finish_predraw_stage_task();
+#endif
     }
     if (queue_paused && queue_frame < QUEUE_COUNT) {
         if (camera_commands[queue_frame]) {
@@ -55,5 +64,8 @@ void draw_frame(void)
     }
     clear_fpu_registers();
     draw_trails();
+#if defined(DREAMCAST) && SHINE_SCENERY
+    draw_deferred_player_shadow();
+#endif
     clear_fpu_registers();
 }

@@ -83,10 +83,11 @@ class ToolchainTests(unittest.TestCase):
 
         def record(command, *, cwd, env, **kwargs):
             self.assertNotIn('MAKEFLAGS', env)
+            self.assertNotIn('REGION', env)
             self.assertEqual(Path(env['PATH'].split(':')[0]), self.prefix/'bin')
             calls.append([str(arg) for arg in command])
 
-        with patch.dict('os.environ', MAKEFLAGS='--jobs=40'), \
+        with patch.dict('os.environ', MAKEFLAGS='--jobs=40', REGION='us'), \
                 patch.object(toolchain.subprocess, 'run', record), \
                 (self.cache/'build.log').open('w') as log:
             toolchain.build(self.cache, self.prefix, 'gmake', 2, log)

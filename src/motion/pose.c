@@ -1,5 +1,6 @@
 #include "motion/sampling.h"
 #include "motion/pose.h"
+#include "motion/mesh.h"
 #include "draw/matrix.h"
 
 typedef void (*PoseRenderer)(Model *, PoseTrack **, char **, int);
@@ -21,6 +22,9 @@ int draw_pose(Model *model, PoseHeader *pose, int mode)
     if (format < 0 || (unsigned)mode >= MESH_MODE_COUNT) {
         return 0;
     }
+    if (!model) {
+        return 1;
+    }
 #else
     unsigned char index = pose->format;
     /* the mask changes no value of an unsigned char */
@@ -28,7 +32,9 @@ int draw_pose(Model *model, PoseHeader *pose, int mode)
 #endif
     tracks = (PoseTrack *)(pose + 1);
     data = (char *)(tracks + pose->count);
+    begin_pose_draw(mode);
     pose_renderers[format](model, &tracks, &data, mode);
+    end_pose_draw(mode);
     return 1;
 }
 
@@ -61,7 +67,7 @@ void draw_angle_pose(Model *model, PoseTrack **tracks, char **data, int mode)
             njScaleEx(&model->scale);
         }
         if (model->mesh) {
-            mesh_renderers[mode](model->mesh);
+            draw_pose_mesh(mode, model->mesh);
         }
         ++*tracks;
         if (model->child) {
@@ -102,7 +108,7 @@ void draw_quaternion_pose(Model *model, PoseTrack **tracks, char **data,
             njScaleEx(&model->scale);
         }
         if (model->mesh) {
-            mesh_renderers[mode](model->mesh);
+            draw_pose_mesh(mode, model->mesh);
         }
         ++*tracks;
         if (model->child) {
@@ -142,7 +148,7 @@ void draw_short_pose(Model *model, PoseTrack **tracks, char **data, int mode)
             njScaleEx(&model->scale);
         }
         if (model->mesh) {
-            mesh_renderers[mode](model->mesh);
+            draw_pose_mesh(mode, model->mesh);
         }
         ++*tracks;
         if (model->child) {

@@ -4,6 +4,7 @@
  * zam_xmtrx_transform_points and zam_xmtrx_transform_vectors serve Ninja's
  * njCalcPoints and njCalcVectors as well */
 #include <zam.h>
+#include <sh4zam/shz_mem.h>
 #include <sh4zam/shz_xmtrx.h>
 
 #ifdef DREAMCAST
@@ -15,15 +16,36 @@ static inline void transform_batch(const float *in, uint32_t in_stride,
                                    float *out, uint32_t out_stride,
                                    uint32_t count, float w)
 {
-    for (uint32_t i = 0; i < count; ++i) {
-        const float *src = (const float *)((const char *)in + i * in_stride);
-        float *dst = (float *)((char *)out + i * out_stride);
-        shz_vec4_t v = shz_vec4_init(src[0], src[1], src[2], w);
-        shz_vec4_t result = shz_xmtrx_transform_vec4(v);
-
-        dst[0] = result.x;
-        dst[1] = result.y;
-        dst[2] = result.z;
+    const char *sp = (const char *)in;
+    char *dp = (char *)out;
+    for (; count >= 2U;
+         count -= 2U, sp += 2U * in_stride, dp += 2U * out_stride) {
+        if (count > 4U) {
+            SHZ_PREFETCH(sp + 4U * in_stride);
+        }
+        const float *s0 = (const float *)sp;
+        const float *s1 = (const float *)(sp + in_stride);
+        shz_vec4_t v0 = shz_vec4_init(s0[0], s0[1], s0[2], w);
+        shz_vec4_t v1 = shz_vec4_init(s1[0], s1[1], s1[2], w);
+        shz_vec4_t r0 = shz_xmtrx_transform_vec4(v0);
+        shz_vec4_t r1 = shz_xmtrx_transform_vec4(v1);
+        float *d0 = (float *)dp;
+        float *d1 = (float *)(dp + out_stride);
+        d0[0] = r0.x;
+        d0[1] = r0.y;
+        d0[2] = r0.z;
+        d1[0] = r1.x;
+        d1[1] = r1.y;
+        d1[2] = r1.z;
+    }
+    if (count) {
+        const float *s0 = (const float *)sp;
+        shz_vec4_t r0 =
+            shz_xmtrx_transform_vec4(shz_vec4_init(s0[0], s0[1], s0[2], w));
+        float *d0 = (float *)dp;
+        d0[0] = r0.x;
+        d0[1] = r0.y;
+        d0[2] = r0.z;
     }
 }
 
@@ -41,6 +63,23 @@ void zam_xmtrx_transform_vectors(const float *in, uint32_t in_stride,
 }
 
 #ifdef DREAMCAST
+__attribute__((noinline)) void zam_rotate_current_body(uint16_t x, uint16_t y,
+                                                       uint16_t z,
+                                                       enum zam_order order)
+{
+    if ((y | z) == 0) {
+        shz_xmtrx_rotate_x_u16(x);
+    } else if ((x | z) == 0) {
+        shz_xmtrx_rotate_y_u16(y);
+    } else if ((x | y) == 0) {
+        shz_xmtrx_rotate_z_u16(z);
+    } else if (order == ZAM_ZXY) {
+        shz_xmtrx_rotate_yxz_u16(y, x, z);
+    } else {
+        shz_xmtrx_rotate_zyx_u16(z, y, x);
+    }
+}
+
 void matrix_identity(void)
 {
     shz_xmtrx_init_identity();

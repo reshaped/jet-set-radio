@@ -2,6 +2,7 @@
 import io
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,15 @@ OUTER second""".splitlines()
     def test_nested_repeats(self):
         rows = ['.AREPEAT 2', '.AREPEAT 3', 'NOP', '.AENDR', '.AENDR']
         self.assertEqual(inline.expand(rows), ['NOP'] * 6)
+
+    def test_conditional_in_macro(self):
+        rows = ['.MACRO WRITE', '.AIF CACHED EQ 1', 'MOVCA.L R0,@R2', '.AENDI',
+                '.AIF CACHED EQ 0', 'PREF @R2', '.AENDI', '.ENDM', 'WRITE']
+        self.assertEqual(inline.expand(rows, ['-DCACHED=1']), ['MOVCA.L R0,@R2'])
+        self.assertEqual(inline.expand(rows, ['-DCACHED']), ['MOVCA.L R0,@R2'])
+        self.assertEqual(inline.expand(rows, ['-DCACHED=0']), ['PREF @R2'])
+        with self.assertRaisesRegex(ValueError, 'unsupported assembly condition'):
+            inline.expand(rows)
 
     def test_entry_follows_first_code_section(self):
         source = """#pragma inline_asm(f)
@@ -157,6 +167,22 @@ class TranslationTest(unittest.TestCase):
         self.assertNotIn('.AREPEAT', code)
         self.assertIn('__l_divs:', code)
         self.assertEqual(code.split('__l_divu:')[0].count('DIV1'), 32)
+
+    def test_toon_vertex_stores(self):
+        source = Path('src/motion/chunk_vertices.src')
+        for cached in (0, 1):
+            path = inline.split(source, self.out, self.shckit,
+                                flags=[f'-DSHINE_SCENERY={cached}'])
+            code = path.read_text()
+            for label in ('lit_vertex', 'plain_vertex'):
+                with self.subTest(cached=cached, loop=label):
+                    loop = code.split(label + ':')[1].split('BF/S')[0]
+                    # The lit loop opens a cache line with its light bit.
+                    first = cached and label == 'lit_vertex'
+                    self.assertEqual(loop.count('@-R2'), 7 if first else 8)
+                    self.assertEqual(loop.count('MOVCA.L'), cached)
+                    self.assertEqual(loop.count('OCBI'), 1 - cached)
+                    self.assertEqual(len(re.findall(r'PREF\s+@R2', loop)), 1 - cached)
 
     def test_never_replace_input(self):
         source = self.root/'inline.src'

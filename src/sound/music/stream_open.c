@@ -1,5 +1,6 @@
 #include "sound/adx.h"
 #include "sound/resources.h"
+#include "system/vertex_buffer.h"
 
 enum {
     STREAM_CHANNELS = 2,
@@ -19,7 +20,7 @@ void open_stream_ports(void)
     int sizes[STREAM_WORK_AREAS], sectors[STREAM_WORK_AREAS];
     int i;
 
-    work[0] = (void *)0x8ce50000;
+    work[0] = (void *)STREAM_WORK_ADDRESS;
     work[1] = (void *)0x8cea18c4;
     work[2] = (void *)0x8ceda988;
     work[3] = (void *)0x8cef720c;

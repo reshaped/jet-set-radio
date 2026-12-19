@@ -45,15 +45,27 @@ void update_stage3_billboard(Task *task)
     case BILLBOARD_STOP:
         break;
     }
+#ifdef NONMATCHING
+    if (!reuse_prop_matrix(task, 1)) {
+        njPushMatrixEx();
+        njTranslateEx(&prop->position);
+        njScaleEx(&prop->scale);
+        njGetMatrix(MATRIX_ARG(task->matrix));
+        njPopMatrixEx();
+    }
+#else
     njPushMatrixEx();
     njTranslateEx(&prop->position);
     njScaleEx(&prop->scale);
     task->flags |= TASK_MATRIX;
     njGetMatrix(MATRIX_ARG(task->matrix));
+#endif
     if (stage_reference_distance_sq(&prop->position) < PROP_DRAW_DISTANCE_SQ) {
         queue_prop_draw(task, prop->textures, prop->model, 0, 0);
     }
+#ifndef NONMATCHING
     njPopMatrixEx();
+#endif
 }
 
 #define PROP(task) ((Stage3Billboard *)(task))

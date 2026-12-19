@@ -1441,7 +1441,7 @@ void njSetWaitVsyncCount(Int count)
     Int mask = get_imask();
     set_imask(IMASK_ALL);
     if (_nj_waitvsync_count != count) {
-        kmiClearVsyncRetry();
+        vsync_retry_clear();
     }
 #endif
     _nj_waitvsync_count = count;

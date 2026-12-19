@@ -216,7 +216,11 @@ class DiscTest(unittest.TestCase):
                    for name in (*disc.DIGESTS, 'OTHER.BIN')}
         rebuilt = {name: name.encode() for name in digests}
         rebuilt[dc.PROGRAM] = program
-        report = dict(base=digests[dc.PROGRAM], sha256=sha256(program).hexdigest())
+        archive = self.root/'STAGECHK.AFS'
+        archive.write_bytes(b'original AFS plus SHNW')
+        stage = 'JETRADIO/STAGECHK.AFS'
+        report = dict(base=digests[dc.PROGRAM], sha256=sha256(program).hexdigest(),
+                      shine_worlds=dc.assets.file_hash(archive))
         (self.root/'manifest.json').write_text(json.dumps(report))
         (self.root/dc.PROGRAM).write_bytes(program)
         dest = self.root/'disc'
@@ -234,7 +238,9 @@ class DiscTest(unittest.TestCase):
                 boot = folder.parent/dc.PROGRAM
                 self.assertEqual(boot.read_bytes(), program)
                 self.assertEqual(names, ['--replace', dc.PROGRAM, boot,
-                                         '--place', dc.PROGRAM, '548999'])
+                                         '--place', dc.PROGRAM, '548999',
+                                         '--replace', stage, archive,
+                                         '--place', stage, '45039'])
                 (folder/'new.gdi').write_text('3\n')
             elif image == gdi:
                 self.assertEqual(set(names), digests.keys())
@@ -248,15 +254,22 @@ class DiscTest(unittest.TestCase):
         with (patch.object(dc, 'OUT', self.root), patch.object(disc, 'DIGESTS', digests),
               patch.object(subprocess, 'run', side_effect=run),
               patch.object(dc, 'layout', return_value=(548999, {})),
-              patch.object(dc, 'extents', return_value=({dc.PROGRAM: (548998, 1)}, 0)) as survey,
+              patch.object(dc, 'SHINE_SCENERY', '1'),
+              patch.object(dc, 'extents', return_value=({dc.PROGRAM: (548998, 1)}, 1)) as survey,
               patch.object(dc.assets, 'extract', return_value={}) as prepare,
               patch.object(dc.assets, 'check') as readback, patch('builtins.print')):
+            with patch.object(dc.assets, 'file_hash', return_value='stale'):
+                with self.assertRaisesRegex(ValueError, 'differs from the linked'):
+                    dc.rebuild(gdi)
             with self.assertRaisesRegex(ValueError, 'unexpected sectors'):
                 dc.rebuild(gdi)
             self.assertEqual(previous.read_bytes(), b'previous')
             prepare.assert_called_once_with(gdi)
             readback.assert_not_called()
-            survey.return_value = ({dc.PROGRAM: (548999, 1)}, 0)
+            survey.return_value = ({dc.PROGRAM: (548999, 1)}, 1)
+            with self.assertRaisesRegex(ValueError, 'STAGECHK.AFS at unexpected sectors'):
+                dc.rebuild(gdi)
+            survey.return_value = ({dc.PROGRAM: (548999, 1), stage: (45039, 1)}, 1)
             with patch.dict(rebuilt, {'OTHER.BIN': b'changed'}):
                 with self.assertRaisesRegex(ValueError, 'OTHER.BIN changed'):
                     dc.rebuild(gdi)
@@ -269,6 +282,7 @@ class DiscTest(unittest.TestCase):
             readback.side_effect = None
             dc.rebuild(gdi)
             self.assertEqual(readback.call_args.args[0].name, 'new.gdi')
+            self.assertEqual(readback.call_args.kwargs['overrides'], {stage: report['shine_worlds']})
             self.assertTrue((dest/'new.gdi').exists())
             self.assertFalse(previous.exists())
 

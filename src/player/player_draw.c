@@ -9,6 +9,12 @@
 #include "draw/material.h"
 #include "draw/matrix.h"
 #include "effect/effect_motion.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "game.h"
+#include "motion/shadow.h"
+#include "task/queue.h"
+#include <dc/render.h>
+#endif
 
 #define ABS_VALUE(x) ((x) < 0.0F ? -(x) : (x))
 
@@ -23,6 +29,68 @@
 /* the PlayerEffectAsset drawn at a stage target's marker during its first
  * stroke */
 enum { EFFECT_TARGET_MARKER = 17 };
+
+#if defined(DREAMCAST) && SHINE_SCENERY
+/* The pose lives through draw_frame. The task's matrix and the camera's
+ * light can change before the stage has drawn its receivers. */
+static struct {
+    NinjaMatrix matrix;
+    Vec3 light;
+    float length;
+    Model *model;
+    Motion *pose;
+} player_shadow;
+
+static void draw_body(Player *player)
+{
+    int primary = !(player->flags & PLAYER_SECONDARY);
+    if (primary) {
+        skater_receiver_begin(player->model);
+    }
+    draw_motion(player->model, player->current_pose, 0, MESH_TOON);
+    if (primary) {
+        skater_receiver_end();
+    }
+}
+
+static void draw_overlay(Player *player)
+{
+    if (player_shadow.model || (player->flags & PLAYER_SECONDARY) ||
+        queue_paused || !shadow_ground_begin()) {
+        draw_motion(player->overlay_model, player->current_pose, 0,
+                    MESH_SHADOW);
+        return;
+    }
+    njGetMatrix(&player_shadow.matrix);
+    player_shadow.light = light_vector;
+    player_shadow.length = light_length;
+    player_shadow.model = player->overlay_model;
+    player_shadow.pose = player->current_pose;
+}
+
+void draw_deferred_player_shadow(void)
+{
+    if (!player_shadow.model) {
+        return;
+    }
+    Vec3 light = light_vector;
+    float length = light_length;
+    /* Only the skater's modifier volumes and the translucent readout
+     * follow. A Passport handoff leaves main before it flips the bank. */
+    if (display_enabled && !queue_paused && !passport_requested() &&
+        !render_enabled()) {
+        opaque_list_close();
+    }
+    shadow_ground_use();
+    njPushMatrix(&player_shadow.matrix);
+    set_light_vector(&player_shadow.light, player_shadow.length);
+    draw_motion(player_shadow.model, player_shadow.pose, 0, MESH_SHADOW);
+    set_light_vector(&light, length);
+    njPopMatrixEx();
+    shadow_ground_end();
+    player_shadow.model = 0;
+}
+#endif
 
 #pragma opt_common_subs off
 static inline void draw_far_player(Player *player, NinjaMaterial *material,
@@ -106,12 +174,20 @@ void draw_player(Player *player)
             njPopMatrixEx();
         }
         njSetTexture(player->textures);
+#if defined(DREAMCAST) && SHINE_SCENERY
+        draw_body(player);
+#else
         draw_motion(player->model, player->current_pose, 0, MESH_TOON);
+#endif
     }
     if (depth < OVERLAY_DEPTH && player->overlay_model) {
         njControl3D(0);
+#if defined(DREAMCAST) && SHINE_SCENERY
+        draw_overlay(player);
+#else
         draw_motion(player->overlay_model, player->current_pose, 0,
                     MESH_SHADOW);
+#endif
     }
     if (player->stage_target) {
         if (!player->stage_target->stroke) {

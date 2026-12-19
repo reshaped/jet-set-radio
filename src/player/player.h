@@ -593,6 +593,10 @@ void award_trick(Player *player, int index, int kind);
 void update_player(Player *player);
 void draw_player(Player *player);
 void destroy_player(Player *player);
+#if defined(DREAMCAST) && SHINE_SCENERY
+/* Finish the primary skater's shadow once the stage has drawn. */
+void draw_deferred_player_shadow(void);
+#endif
 
 /* hand control back to skating. resume is a PlayerResume, whose entry in
  * player_resume_initializers sets the skater up */

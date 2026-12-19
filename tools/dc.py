@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import fcntl
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,7 +15,17 @@ from assets import check_input
 import disc
 from regions import BOOT as PROGRAM, RELEASE
 
-OUT = RELEASE.port_dir
+
+def port_dir(release, scenery):
+    if scenery == '1':
+        return release.port_dir
+    if scenery == '0':
+        return release.port_dir/'baseline'
+    raise SystemExit('set SHINE_SCENERY to 0 or 1')
+
+
+SHINE_SCENERY = os.environ.get('SHINE_SCENERY', '1')
+OUT = port_dir(RELEASE, SHINE_SCENERY)
 
 
 @dataclass(frozen=True)
@@ -139,7 +150,8 @@ def rebuild(gdi):
     program = (OUT/PROGRAM).read_bytes()
     report = json.loads((OUT/'manifest.json').read_text())
     if (not isinstance(report, dict) or report.get('base') != disc.DIGESTS[RELEASE.game] or
-            report.get('sha256') != sha256(program).hexdigest()):
+            report.get('sha256') != sha256(program).hexdigest() or
+            ('shine_scenery' in report and report['shine_scenery'] != int(SHINE_SCENERY))):
         raise ValueError('GCC program differs from its build manifest')
     dest = OUT/'disc'
     check_input(gdi, dest)
@@ -147,6 +159,27 @@ def rebuild(gdi):
     placement = ['--place', PROGRAM, str(start)]
     for name, lba in moved.items():
         placement.extend(['--place', name, str(lba)])
+
+    extra_replace = []
+    asset_overrides = {}
+    stagechk_path = OUT/'STAGECHK.AFS'
+    stagechk_lba = None
+    if SHINE_SCENERY == '1':
+        if not stagechk_path.is_file() or assets.file_hash(stagechk_path) != report.get('shine_worlds'):
+            raise ValueError('STAGECHK.AFS differs from the linked Shine directory')
+        files_in, free_sectors = extents(gdi)
+        retail = LAYOUTS[RELEASE.region]
+        gap_cursor = retail.free
+        for name, lba in moved.items():
+            gap_cursor = max(gap_cursor, lba + files_in[name][1])
+        used_in_gap = gap_cursor - retail.free
+        need = sectors(stagechk_path.stat().st_size)
+        if used_in_gap + need > free_sectors:
+            raise ValueError('not enough free gap sectors for STAGECHK.AFS')
+        stagechk_lba = gap_cursor
+        extra_replace = ['--replace', 'JETRADIO/STAGECHK.AFS', stagechk_path,
+                         '--place', 'JETRADIO/STAGECHK.AFS', str(stagechk_lba)]
+        asset_overrides['JETRADIO/STAGECHK.AFS'] = report['shine_worlds']
 
     with tempfile.TemporaryDirectory(dir=OUT) as temp:
         root = Path(temp)
@@ -156,14 +189,28 @@ def rebuild(gdi):
         for name in disc.DIGESTS:
             disc.checked(name, (before/name).read_bytes())
         prepare_assets(gdi)
+        if SHINE_SCENERY == '1' and 'shine_models' in report:
+            import shine_models
+            for name, path, digest in shine_models.stage(root/'models', stagechk_path, report['shine_models']):
+                if name == 'JETRADIO/STAGECHK.AFS':
+                    extra_replace[2] = path
+                else:
+                    extra_replace.extend(['--replace', name, path])
+                asset_overrides[name] = digest
         boot = root/PROGRAM
         boot.write_bytes(program)
         subprocess.run(['build/gdi', 'rebuild', gdi, staging, '--replace', PROGRAM,
-                        boot, *placement], check=True)
+                        boot, *placement, *extra_replace], check=True)
         new, = staging.glob('*.gdi')
         files, _ = extents(new)
         if files.get(PROGRAM) != (start, sectors(len(program))):
             raise ValueError('boot file at unexpected sectors after GDI rebuild')
+        if stagechk_lba is not None:
+            if files.get('JETRADIO/STAGECHK.AFS') != (stagechk_lba, need):
+                raise ValueError('STAGECHK.AFS at unexpected sectors after GDI rebuild')
+        for name in asset_overrides:
+            if name != 'JETRADIO/STAGECHK.AFS' and files.get(name) != files_in.get(name):
+                raise ValueError(f'{name} moved during model compilation')
         subprocess.run(['build/gdi', 'extract', new, after, *originals], check=True)
         if (after/PROGRAM).read_bytes() != program:
             raise ValueError('boot file differs after GDI rebuild')
@@ -175,7 +222,7 @@ def rebuild(gdi):
                 raise ValueError(f'{name} changed during GDI rebuild')
             if name in moved and files.get(name) != (moved[name], sectors(len(data))):
                 raise ValueError(f'{name} at unexpected sectors after GDI rebuild')
-        assets.check(new)
+        assets.check(new, overrides=asset_overrides or None)
         (staging/'.generated').touch()
         publish(staging, dest)
         print('Built', dest/new.name)

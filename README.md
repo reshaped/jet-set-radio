@@ -11,7 +11,11 @@
     ·
     16:9
     ·
+    60 FPS
+    ·
     <a href="https://github.com/gyrovorbis/sh4zam">SH4ZAM</a>
+    ·
+    <a href="https://github.com/reshaped/shine">Shine</a>
   </p>
   <p align="center">
     <a href="TOOLCHAIN.md#accounting"><img src="https://img.shields.io/badge/matching-100%25-brightgreen" alt="100% Matching"></a>
@@ -25,7 +29,7 @@
   </p>
 </div>
 
-A complete matching decompilation of the US, Japanese and European releases of *Jet Set Radio* for the Dreamcast. The [GCC port](#gcc-port) builds from the same sources with GCC 16.2 and [SH4ZAM](https://github.com/gyrovorbis/sh4zam).
+A complete matching decompilation of the US, Japanese and European releases of *Jet Set Radio* for the Dreamcast. The [GCC port](#gcc-port) builds from the same sources with GCC 16.2 and [SH4ZAM](https://github.com/gyrovorbis/sh4zam), and draws with [Shine](https://github.com/reshaped/shine).
 
 <!-- progress -->
 **100% of the game's code builds from source, byte for byte.**
@@ -65,6 +69,8 @@ For a ZIP containing `track03.bin` at its root, use `make setup REGION=jp DISC=/
 
 The port starts in 4:3 at the original frame rate. Widescreen and experimental adaptive rendering are optional. The [GCC toolchain](TOOLCHAIN.md#dreamcast-gcc) builds automatically on first use.
 
+[Shine](https://github.com/reshaped/shine) draws every picture. The build compiles scenery, animated models and shadow contours from the game archives. The SH-4 evaluates poses and lights, selects visible geometry and streams opaque polygons through its store queues to the Tile Accelerator. Shine's PowerVR2 driver replaces Kamui. The game's Ninja calls run on top of it. See [Dreamcast integration](ENGINE.md#dreamcast-integration) for details.
+
 ```sh
 git submodule update --init external/sh4zam
 make dc-disc GDI=/path/to/game.gdi
@@ -78,7 +84,7 @@ On controller 1, hold **L + R** and tap the D-pad.
 |---|---|
 | Right | Switch between 4:3 and 16:9 |
 | Down | Toggle the [experimental adaptive frame rate](PORTS.md#controls) |
-| Up | Cycle the [frame meter](PORTS.md#frame-meter) through FPS, timings, cache, tasks and off |
+| Up | Cycle the [frame meter](PORTS.md#frame-meter) through FPS, timings, cache, tasks, phases and off |
 
 The game saves the aspect ratio and frame rate with your VMU settings. The meter starts hidden on every boot.
 
@@ -89,7 +95,7 @@ src/       game code by subsystem and the European video selector
 sdk/       Katana SDK libraries, C runtime and GCC support headers
 engine/    C and assembly added by the GCC Dreamcast port
 config/    unit manifests, symbol tables, content manifest, linker script and disc hashes
-external/  SH4ZAM submodule
+external/  SH4ZAM submodule and vendored Shine runtime
 tools/     build, extraction, linking, toolchain and vendored tools
 tests/     host and SH-4 tests for game code, SDK routines, tools and the port
 ```
@@ -114,12 +120,12 @@ The build uses [gdi](https://github.com/reshaped/gdi) for disc extraction and [s
 
 ## License
 
-The [MIT license](tools/LICENSE) covers the following files unless they carry their own notice.
+The [MIT license](tools/LICENSE) covers only the following files unless they carry their own notice.
 
 - `Makefile`, `dc.mk` and `config/dreamcast.ld`
 - `sdk/include/zam.h`, `sdk/include/ninja_zam.h` and `sdk/include/dc/render.h`
 - Files committed to `.github/`, `engine/`, `sdk/gcc/`, `tools/` and `tests/`
 
-This project grants no license for the rest of the repository.
+The vendored Shine runtime carries its own [MIT license](external/shine/LICENSE) and [third-party notices](external/shine/THIRD_PARTY_NOTICES).
 
 This project isn't affiliated with or endorsed by SEGA.

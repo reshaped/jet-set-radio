@@ -91,6 +91,8 @@ typedef struct obj {
 #define NJD_EVAL_SKIP 0x40
 /* a shape motion has no record for the node */
 #define NJD_EVAL_SHAPE_SKIP 0x80
+#define NJD_EVAL_CLIP                                                          \
+    0x100 /* skip children when the transformed parent clips */
 
 typedef struct {
     /* the nodes' records in order, each an NJS_MDATA of the factor count */

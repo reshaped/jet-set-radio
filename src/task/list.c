@@ -1,7 +1,15 @@
 #include "task/task.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "midpoint.h"
+
+unsigned port_task_count;
+unsigned short port_task_slots[TASK_COUNT];
+unsigned short port_task_generation[TASK_COUNT];
+static unsigned short slot_index[TASK_COUNT];
+#endif
 
 Task *tasks[TASK_COUNT];
-int task_used[TASK_COUNT];
+TaskUsed task_used[TASK_COUNT];
 
 void register_task(Task *task)
 {
@@ -17,6 +25,11 @@ void register_task(Task *task)
             }
         }
         tasks[task->id] = task;
+#if defined(DREAMCAST) && SHINE_SCENERY
+        ++port_task_generation[task->id];
+        slot_index[task->id] = port_task_count;
+        port_task_slots[port_task_count++] = task->id;
+#endif
     }
 }
 
@@ -31,6 +44,18 @@ void append_task(Task *last, Task *parent, Task *task)
     task->parent = parent;
 }
 
+#ifdef NONMATCHING
+/* A placement at rest is a world matrix. A new ancestor ends it for the
+ * moved task and everything under it. */
+static void end_rest(Task *task)
+{
+    for (; task; task = task->next) {
+        task->flags &= ~TASK_AT_REST;
+        end_rest(task->child);
+    }
+}
+#endif
+
 void reparent_task(Task *task, Task *parent)
 {
     if (task) {
@@ -43,6 +68,10 @@ void reparent_task(Task *task, Task *parent)
         }
 #endif
         unlink_task(task);
+#ifdef NONMATCHING
+        task->flags &= ~TASK_AT_REST;
+        end_rest(task->child);
+#endif
         register_task(task);
         if (parent) {
             if (parent->child) {
@@ -98,6 +127,12 @@ void unlink_task(Task *task)
 #ifdef NONMATCHING
     if (task->id >= 0 && task->id < TASK_COUNT) {
         if (tasks[task->id] == task) {
+#if defined(DREAMCAST) && SHINE_SCENERY
+            unsigned last = port_task_slots[--port_task_count];
+            unsigned index = slot_index[task->id];
+            port_task_slots[index] = last;
+            slot_index[last] = index;
+#endif
             tasks[task->id] = 0;
         }
         task_used[task->id] = 1;

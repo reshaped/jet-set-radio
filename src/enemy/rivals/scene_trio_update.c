@@ -4,6 +4,9 @@
 #include "enemy/rivals/scene_trio.h"
 #include "effect/effect_skate.h"
 #include "motion/discrete.h"
+#if defined(DREAMCAST) && defined(__sh__) && SHINE_SCENERY
+_Bool scene_wall_hides_sphere(float cx, float cy, float cz, float radius);
+#endif
 
 #define OWNER(task) (TRIO(task)->enemy)
 #define TARGET(task) (OWNER(task)->group_target)
@@ -78,6 +81,14 @@ void draw_scene_trio(Task *task)
     if (OWNER(task)->flags & ENEMY_HIDDEN) {
         return;
     }
+#if defined(DREAMCAST) && defined(__sh__) && SHINE_SCENERY
+    if (scene_wall_hides_sphere(scene_enemy_action_bounds.center.x,
+                                scene_enemy_action_bounds.center.y,
+                                scene_enemy_action_bounds.center.z,
+                                scene_enemy_action_bounds.radius)) {
+        return;
+    }
+#endif
 
     if (detail == ENEMY_FULL_DETAIL) {
         njSetTexture(TRIO(task)->textures);
@@ -96,6 +107,11 @@ void draw_scene_trio(Task *task)
         draw_motion(TARGET(task)->model, TRIO(task)->pose, 0, MESH_SIMPLE);
     }
 
+#ifdef NONMATCHING
+    if (!((OWNER(task)->flags & TRIO_SPRAYING) || TRIO(task)->overlay)) {
+        return;
+    }
+#endif
     njPopMatrixEx();
     if (OWNER(task)->flags & TRIO_SPRAYING) {
         njPushMatrixEx();

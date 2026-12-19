@@ -12,7 +12,7 @@ Task *create_stage1_motion_prop(Task *parent, StageObjectPlacement *placement,
             (TaskCallback)draw_stage1_motion_prop,
             (TaskInit)init_stage1_motion_prop,
             (TaskCallback)destroy_stage1_motion_prop, sizeof(Stage1MotionProp),
-            id, placement, 0);
+            id, placement, PROP_DRAW_FLAGS);
         if (prop) {
             prop->sound_id = sound;
         }

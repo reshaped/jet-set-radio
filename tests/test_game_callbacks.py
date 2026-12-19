@@ -30,6 +30,11 @@ class GameCallbacks(unittest.TestCase):
         self.check_port('stage_target_init', 'src/stages/init_stage_target.c',
                         'src/stages/init_alternate_target.c')
 
+    def test_pickup_draw(self):
+        self.check_port('pickup_draw', 'src/task/draw.c', 'src/object/area_pickup_2207.c',
+                        'src/object/item_pickup.c', 'src/graffiti/graffiti_pickup.c',
+                        'src/stages/target_draw.c')
+
     def test_target_model(self):
         self.check_port('target_model', 'src/stages/target_create.c',
                         'src/stages/target_models.c', 'src/stages/target_paint.c')
@@ -38,6 +43,10 @@ class GameCallbacks(unittest.TestCase):
         self.check_port('route_guide', 'src/menu/route_selection.c',
                         'src/menu/menu_selection.c', 'src/object/route_data.c',
                         'src/object/route_path.c', 'src/object/route_nearest.c')
+
+    def test_route_visibility(self):
+        self.check_port('route_visibility', '-Iengine/dc', 'src/object/route.c',
+                        'src/object/route_marker_commands.c', 'src/motion/view.c')
 
     def test_skater_list(self):
         self.check_port('skater_list', 'src/menu/character_select.c')
@@ -84,6 +93,11 @@ class GameCallbacks(unittest.TestCase):
 
     def test_logo_pages(self):
         self.check_port('logo_pages', 'src/menu/logo_sequence.c', 'src/menu/logo_pages.c')
+
+    def test_opening_logo(self):
+        for flags in ([], ['-DJGR_JP'], ['-DJGR_EU'], ['-DJGR_EU', '-DJGR_PAL50']):
+            with self.subTest(flags=flags):
+                self.check_port('opening_logo', '-Iengine/dc', *flags, 'src/event/opening_logo.c')
 
     def test_title_input(self):
         self.check_port('title_input', 'src/menu/title.c')

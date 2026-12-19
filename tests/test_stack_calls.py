@@ -152,6 +152,10 @@ class StackCalls(unittest.TestCase):
         self.check('stage_spawn', 'src/stages/spawn_prepare.c',
                    'src/stages/spawn_update.c')
 
+    def test_spawn_draw(self):
+        self.check('spawn_draw', '-DNONMATCHING', '-idirafter', 'sdk/include',
+                   'src/stages/spawn_draw.c')
+
     def test_prop_visibility(self):
         self.check('prop_visibility', 'src/stages/prepare_flying_prop.c',
                    'src/stages/benten/prepare_prop.c',
@@ -245,6 +249,16 @@ class StackCalls(unittest.TestCase):
 
     def test_update_scaled_bounce(self):
         self.check('update_scaled_bounce', 'src/stages/update_scaled_bounce.c')
+
+    def test_scaled_bounce_placement(self):
+        self.check('scaled_bounce', '-DNONMATCHING', '-idirafter', 'sdk/include',
+                   'src/stages/scaled_bounce_draw.c', 'src/stages/update_scaled_bounce.c')
+
+    def test_stage_placement(self):
+        strip = '-Wl,-dead_strip' if sys.platform == 'darwin' else '-Wl,--gc-sections'
+        self.check('stage_placement', '-DNONMATCHING', '-idirafter', 'sdk/include',
+                   '-ffunction-sections', strip, 'src/stages/shibuya/motion_draw.c',
+                   'src/stages/benten/billboard.c', 'src/stages/target_draw.c')
 
     def test_part_attacks(self):
         self.check('part_attacks', 'src/enemy/tank/part_aim.c',

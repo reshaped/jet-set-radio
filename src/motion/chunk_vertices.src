@@ -1,11 +1,10 @@
 ; each routine takes a struct ChunkLight * in R4, as sdk/ninja/chunkstrips.h
-; declares it. it writes count ChunkVertex records through the store queue at
-; queue, and count must be at least 1
+; declares it. it writes count ChunkVertex records at queue, and count must
+; be at least 1
 ;
 ; in both loops R1 counts down the vertices, R3 reads data, and R5 prefetches
-; a vertex ahead of it. R2 writes the store queue, and R7 walks destination,
-; invalidating each cache line there. FR8 to FR11 hold scale_x, scale_y, cx
-; and cy
+; a vertex ahead of it. R2 writes the point. FR8 to FR11 hold scale_x,
+; scale_y, cx and cy
         .SECTION P,CODE,ALIGN=4
         .EXPORT _transform_lit_chunk_vertices
         .EXPORT _transform_chunk_vertices
@@ -16,6 +15,24 @@
         FMOV.S  @R3+,FR6
         FLDI1   FR7
         FTRV    XMTRX,FV4
+        .ENDM
+
+; Shine writes all eight words directly into a cache line for the strip
+; walk. Ninja sends a store queue to RAM and discards the old cached copy
+        .MACRO  BEGIN_POINT
+        PREF    @R5
+        .AIF    SHINE_SCENERY EQ 1
+        MOVCA.L R0,@R2
+        .AENDI
+        ADD     #32,R2
+        .ENDM
+
+        .MACRO  END_POINT
+        .AIF    SHINE_SCENERY EQ 0
+        OCBI    @R7
+        ADD     #32,R7
+        PREF    @R2
+        .AENDI
         .ENDM
 
 ; SCALE sets FR2 to sy, cy + scale_y * y / z, from 1 / z in FR0, and stores
@@ -39,8 +56,10 @@ _transform_lit_chunk_vertices:
         FMOV.S  FR14,@-R15
         FMOV.S  FR13,@-R15
         FMOV.S  FR12,@-R15
+        .AIF    SHINE_SCENERY EQ 0
         MOV.L   R8,@-R15
         MOV.L   R9,@-R15
+        .AENDI
 
 ; FR12 to FR14 become the light dotted with each of XMTRX's first three
 ; columns, times intensity. FR15 is 0 for those dot products, which drops each
@@ -80,8 +99,13 @@ _transform_lit_chunk_vertices:
         FMOV.S  @R4+,FR9
         FMOV.S  @R4+,FR10
         FMOV.S  @R4+,FR11
+        .AIF    SHINE_SCENERY EQ 0
         MOV     #1,R8
         MOV     #0,R9
+        .AENDI
+        .AIF    SHINE_SCENERY EQ 1
+        MOV     #-1,R4
+        .AENDI
         PREF    @R5
         MOV     #0,R6
 
@@ -94,9 +118,31 @@ lit_vertex:
         FIPR    FV12,FV0
         FLDI1   FR0
         ADD     #24,R5
+        .AIF    SHINE_SCENERY EQ 1
+; Count z <= 1 by adding 1 - T. Store the light test as the cache line's
+; first word, then fill the other seven words back to front.
+        FCMP/GT FR0,FR6
         FDIV    FR6,FR0
-        PREF    @R5
-        ADD     #32,R2
+        SUBC    R4,R6
+        FLDI0   FR7
+        FCMP/GT FR7,FR3
+        MOVT    R0
+        BEGIN_POINT
+        FMOV.S  FR6,@-R2
+        FMOV.S  FR5,@-R2
+        FMOV.S  FR4,@-R2
+        SCALE
+        DT      R1
+        FMOV.S  FR0,@-R2
+        FMAC    FR0,FR4,FR1
+        FMOV.S  FR2,@-R2
+        FMOV.S  FR1,@-R2
+        BF/S    lit_vertex
+        ADD     #28,R2
+        .AENDI
+        .AIF    SHINE_SCENERY EQ 0
+        FDIV    FR6,FR0
+        BEGIN_POINT
         FLDI1   FR1
         FMOV.S  FR6,@-R2
         FCMP/GT FR1,FR6
@@ -117,13 +163,12 @@ lit_visible:
         MOV.L   R9,@R2
 send_lit:
         DT      R1
-        OCBI    @R7
-        ADD     #32,R7
-        PREF    @R2
+        END_POINT
         BF/S    lit_vertex
         ADD     #32,R2
         MOV.L   @R15+,R9
         MOV.L   @R15+,R8
+        .AENDI
         FMOV.S  @R15+,FR12
         FMOV.S  @R15+,FR13
         FMOV.S  @R15+,FR14
@@ -158,8 +203,7 @@ plain_vertex:
         FLDI1   FR0
         ADD     #12,R5
         FDIV    FR6,FR0
-        PREF    @R5
-        ADD     #32,R2
+        BEGIN_POINT
         FLDI1   FR3
         FMOV.S  FR6,@-R2
         FCMP/GT FR6,FR3
@@ -174,9 +218,7 @@ plain_vertex:
         DT      R1
         FMOV.S  FR1,@-R2
         MOV.L   R4,@-R2
-        OCBI    @R7
-        ADD     #32,R7
-        PREF    @R2
+        END_POINT
         BF/S    plain_vertex
         ADD     #32,R2
         RTS

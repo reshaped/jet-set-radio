@@ -1,11 +1,36 @@
 #include "task/draw.h"
 #include "task/dispatch.h"
 
+#if defined(DREAMCAST) && defined(NONMATCHING) && SHINE_SCENERY
+#define SHARE_PARENT_MATRIX
+
+/* A pop and push between siblings would rewrite the same matrix. Reload the
+ * parent unless a callback reset the camera. */
+static inline void restore_parent_matrix(Task *next)
+{
+    if (next && _nj_stack_size_ > 1) {
+        shz_xmtrx_load_4x4((const shz_mat4x4_t *)(_nj_current_matrix_ptr_ - 1));
+        return;
+    }
+    njPopMatrixEx();
+    if (next) {
+        njPushMatrixEx();
+    }
+}
+#else
+#define restore_parent_matrix(next) njPopMatrixEx()
+#endif
+
 void update_tasks(Task *task, int deleting)
 {
     TaskCallback update;
     Task *next;
 
+#ifdef SHARE_PARENT_MATRIX
+    if (task && !deleting) {
+        njPushMatrixEx();
+    }
+#endif
     while (task) {
         /* read before the update, which can move the task, and before the
          * task is freed */
@@ -16,7 +41,9 @@ void update_tasks(Task *task, int deleting)
             destroy_task(task);
             free_task(task);
         } else {
+#ifndef SHARE_PARENT_MATRIX
             njPushMatrixEx();
+#endif
             update = task->update;
             task->flags &= ~(TASK_MATRIX | TASK_NEW | TASK_DELETE_CHILDREN);
 
@@ -66,11 +93,18 @@ void update_tasks(Task *task, int deleting)
                     free_task(task);
                 }
             } else {
+#ifdef SHARE_PARENT_MATRIX
+                if (task->child) {
+                    update_tasks(task->child,
+                                 task->flags & TASK_DELETE_CHILDREN);
+                }
+#else
                 if (task->flags & TASK_DELETE_CHILDREN) {
                     update_tasks(task->child, 1);
                 } else {
                     update_tasks(task->child, 0);
                 }
+#endif
 
                 if (task->id == TASK_CAMERA) {
                     camera_task = task;
@@ -79,7 +113,7 @@ void update_tasks(Task *task, int deleting)
                     alternate_camera = task;
                 }
             }
-            njPopMatrixEx();
+            restore_parent_matrix(next);
         }
         task = next;
     }

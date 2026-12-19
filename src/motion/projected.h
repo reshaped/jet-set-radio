@@ -31,6 +31,9 @@ typedef struct {
  * here then draw nothing. the original counts the vertices down from it, so
  * every mesh must have one */
 #ifdef NONMATCHING
+#include "system/vertex_buffer.h"
+_Static_assert(sizeof(FullVertex) == NINJA_SLOT_BYTES,
+               "full projection stride");
 extern NJS_VERTEX_BUF *_nj_vertex_buf_;
 extern int _nj_vertex_num_;
 #define PROJECTED_VERTICES ((void *)_nj_vertex_buf_)

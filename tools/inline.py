@@ -17,9 +17,14 @@ from pathlib import Path
 PARAMETER = re.compile(r'\\(\w+)')
 
 
-def expand(lines):
-    """Expand asmsh blocks for the US GCC build."""
+def expand(lines, flags=()):
+    """Expand asmsh blocks using the same numeric defines as GCC."""
     macros = {}
+    # Only the PAL selector omits the unsigned MSL helpers.
+    defines = {'SIGNED_ONLY': 0, 'SHINE_SCENERY': 0}
+    for flag in flags:
+        if match := re.fullmatch(r'-D(\w+)(?:=(\d+))?', str(flag)):
+            defines[match[1]] = int(match[2] or 1)
     ends = {'.MACRO': '.ENDM', '.AREPEAT': '.AENDR', '.AIF': '.AENDI'}
 
     def emit(rows, stack):
@@ -47,10 +52,11 @@ def expand(lines):
                 else:
                     raise ValueError(f'missing {end} for {line.strip()}')
                 if end == '.AENDI':
-                    # Only the PAL selector omits the unsigned MSL helpers.
-                    if args.upper().split() != ['SIGNED_ONLY', 'EQ', '0']:
+                    match = re.fullmatch(r'(\w+)\s+EQ\s+(\d+)', args, re.I)
+                    if not match or match[1] not in defines:
                         raise ValueError(f'unsupported assembly condition: {args}')
-                    yield from emit(body, stack)
+                    if defines[match[1]] == int(match[2]):
+                        yield from emit(body, stack)
                 elif end == '.ENDM':
                     if not args:
                         raise ValueError('missing macro name')
@@ -317,7 +323,7 @@ def split(source: Path, out: Path, shckit: Path, *, gcc='sh-elf-gcc', flags=(), 
         data = preprocess([gcc, *flags, '-E', *deps, source])
         c, asm, names = bodies(data.decode('latin-1'))
     if asm:
-        text.write_text(''.join(row + '\n' for row in expand(asm)))
+        text.write_text(''.join(row + '\n' for row in expand(asm, flags)))
         subprocess.run([shckit, 'translate', '-o', translated, text], check=True)
         if standalone:
             return translated

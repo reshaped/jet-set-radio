@@ -1,6 +1,9 @@
 #include "enemy/pedestrians/npc_routes.h"
 #include "stages/stage_parents.h"
 #include "stages/resources.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "shine_stage.h"
+#endif
 
 enum GroupStep { GROUP_START, GROUP_RUN, GROUP_FINISH };
 
@@ -90,6 +93,9 @@ void destroy_stage_group(Task *task)
 {
     int group = ((StageGroupTask *)task)->group;
 
+#if defined(DREAMCAST) && SHINE_SCENERY
+    shine_stage_unload();
+#endif
     delete_effect_parent(TASK_SPRAY_CANS);
     delete_effect_parent(TASK_HEALTH_PICKUPS);
     delete_effect_parent(TASK_GRAFFITI_PICKUPS);
@@ -119,6 +125,9 @@ void update_stage_group(Task *task)
         if (stage_group_start[group]) {
             stage_group_start[group](task);
         }
+#if defined(DREAMCAST) && SHINE_SCENERY
+        shine_stage_bind(group);
+#endif
         ++stage->step;
         /* fall through */
     case GROUP_RUN:

@@ -11,10 +11,11 @@
 #endif
 #ifdef NONMATCHING
 #include "camera/view_commands.h"
+#include "stages/motion_prop.h"
 #endif
 
 static int fail_alloc, allocated, depth, matrices, lights;
-static int collision_checks, trail_clears;
+static int collision_checks, trail_clears, trail_draws;
 static int updates[8], draws[8], destroyed[8], destroy_count;
 static int playbacks, commands_freed, camera_restores;
 static float displacement;
@@ -53,7 +54,9 @@ float approach_value(float value, float target, float step);
 
 int njPushMatrixEx(void)
 {
-    assert(depth < 32);
+    if (depth == 32) {
+        return 0;
+    }
     saved_x[depth++] = matrix_x;
     return 1;
 }
@@ -213,8 +216,31 @@ void update_camera_cell(void)
 void draw_sliding_panel(void)
 {
 }
+#if defined(DREAMCAST) && SHINE_SCENERY
+static int shadow_flushes, trails_at_shadow;
+static int predraw_saves, predraw_restores, predraw_applies;
+void stage_predraw_save(void)
+{
+    ++predraw_saves;
+}
+void stage_predraw_restore(void)
+{
+    ++predraw_restores;
+}
+void stage_predraw_apply(void)
+{
+    ++predraw_applies;
+}
+void draw_deferred_player_shadow(void)
+{
+    assert(!depth);
+    trails_at_shadow = trail_draws;
+    ++shadow_flushes;
+}
+#endif
 void draw_trails(void)
 {
+    ++trail_draws;
 }
 
 static void update(Task *task)
@@ -276,8 +302,17 @@ static void test_deletion(void)
 
     parent = spawn(0, 3, 0);
     child = spawn(parent, 4, 0);
+#ifdef NONMATCHING
+    /* a placement kept at rest under the old ancestors ends with the move */
+    Task *grandchild = spawn(child, 5, 0);
+    child->flags |= TASK_AT_REST;
+    grandchild->flags |= TASK_AT_REST;
+#endif
     delete_task_reparent_child(parent);
     update_game();
+#ifdef NONMATCHING
+    assert(!((child->flags | grandchild->flags) & TASK_AT_REST));
+#endif
     /* update_game unlinks the child before it moves it up to the root. the
      * unlink marks ID 4 in task_used until the next update_game */
     assert(!find_task(3) && find_task(4) == child && task_used[4]);
@@ -365,6 +400,40 @@ static void draw_offset_pass(Task *task)
     ++passes;
 }
 
+static int prop_visible;
+
+static void draw_prop(Task *task)
+{
+    if (!prop_visible) {
+        assert(!depth);
+        return;
+    }
+    begin_prop_draw(task);
+    draw_offset_pass(task);
+    end_prop_draw(task);
+}
+
+static void test_prop_matrices(void)
+{
+    Task actor = {.id = 3, .draw = draw_prop, .flags = PROP_DRAW_FLAGS};
+    TaskWork work = {.flags = WORK_REPEAT, .secondary = {2}};
+    int before = matrices;
+    matrix_x = 3;
+    passes = 0;
+    draw_tasks(&actor);
+    assert(!depth && matrix_x == 3 && matrices == before);
+    prop_visible = 1;
+    draw_tasks(&actor);
+    assert(!depth && matrix_x == 3 && matrices == before + 1 && passes == 1);
+    actor.work = &work;
+    work.flags |= WORK_FOLLOW;
+    work.offset.x = 4;
+    passes = 0;
+    draw_tasks(&actor);
+    assert(!depth && matrix_x == 3 && matrices == before + 3 && passes == 2);
+    passes = 0;
+}
+
 static void test_matrix_saves(void)
 {
     Task actor = {.id = 4, .draw = draw_offset_pass};
@@ -421,6 +490,61 @@ static void test_profile(void)
     reads = timer_reads;
     draw_tasks(root_task.task.child);
     assert(timer_reads == reads);
+}
+#endif
+
+#if defined(DREAMCAST) && SHINE_SCENERY
+static int calls[TASK_COUNT];
+static int draw_order[TASK_COUNT], draw_seq;
+
+static void count_draw(Task *task)
+{
+    draw_order[task->id] = ++draw_seq;
+    ++calls[task->id];
+}
+
+/* TASK_STAGE predraws ahead of TASK_PLAYER, whether the root's children or
+ * its slot name it. Its children still draw after TASK_PLAYER, and the
+ * skater's shadow follows the trails. */
+static void test_stage_predraw(void)
+{
+    Task *saved = root_task.task.child;
+    Task *camera = camera_task;
+    Task view = {.id = TASK_CAMERA, .draw = count_draw};
+    Task stage = {
+        .id = TASK_STAGE, .parent = &root_task.task, .draw = count_draw};
+    Task prop = {.id = TASK_SHARED_FIRST, .parent = &stage, .draw = count_draw};
+    Task player = {.id = TASK_PLAYER, .draw = count_draw};
+    TaskWork repeat = {.flags = WORK_REPEAT, .secondary.x = 3};
+    camera_task = &view;
+    root_task.task.child = &player;
+    player.work = &repeat;
+    player.next = &stage;
+    stage.child = &prop;
+    /* A full stack leaves the stage for the ordinary draw pass. */
+    depth = 32;
+    predraw_saves = predraw_restores = 0;
+    predraw_stage_task(&player);
+    assert(depth == 32 && !predraw_saves && !predraw_restores);
+    depth = 0;
+    for (int listed = 0; listed < 2; ++listed) {
+        memset(calls, 0, sizeof calls);
+        predraw_saves = predraw_restores = predraw_applies = 0;
+        shadow_flushes = trail_draws = 0;
+        tasks[TASK_STAGE] = listed ? &stage : 0;
+        draw_frame();
+        assert(calls[view.id] == 1 && calls[stage.id] == 1 && !depth);
+        assert(calls[player.id] == 2 && calls[prop.id] == 1);
+        assert(draw_order[stage.id] < draw_order[player.id]);
+        assert(draw_order[player.id] < draw_order[prop.id]);
+        assert(predraw_saves == 1 && predraw_restores == 1 &&
+               predraw_applies == 1);
+        assert(shadow_flushes == 1 && trail_draws == 1 &&
+               trails_at_shadow == 1);
+    }
+    tasks[TASK_STAGE] = 0;
+    root_task.task.child = saved;
+    camera_task = camera;
 }
 #endif
 
@@ -526,10 +650,14 @@ int main(void)
     test_pool();
     test_frames();
 #ifdef NONMATCHING
+    test_prop_matrices();
     test_matrix_saves();
 #endif
 #ifdef DREAMCAST
     test_profile();
+#endif
+#if defined(DREAMCAST) && SHINE_SCENERY
+    test_stage_predraw();
 #endif
     shutdown_task_system();
     assert(free_count == POOL_CAPACITY);

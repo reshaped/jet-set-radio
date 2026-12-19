@@ -1,5 +1,8 @@
 #include "stages/place56.h"
 #include "stages/draw56.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "shine_stage.h"
+#endif
 
 void draw_stage5_cell(int cell);
 void draw_stage5_group0(int cell);
@@ -27,12 +30,20 @@ void draw_stage5_cells(Task *task)
     int *visible;
 
     if (cell >= 0) {
+        BEGIN_CELL_DRAW();
+#if defined(DREAMCAST) && SHINE_SCENERY
+        if (shine_stage_draw(5, &cell, 1)) {
+            END_CELL_DRAW();
+            return;
+        }
+#endif
         draw_stage5_cell(cell);
         visible = stage_visibility[cell].visible;
         while (*visible >= 0) {
             draw_stage5_cell(*visible);
             ++visible;
         }
+        END_CELL_DRAW();
     }
 }
 #pragma opt_common_subs on
@@ -55,7 +66,9 @@ void draw_stage5_group0(int cell)
     TextureList *textures;
 
     if (p) {
+        BEGIN_CELL_ROW(BANTAM_GROUP0, cell, p, stage5_draw_distance_0);
         while (placement_in_row(p)) {
+            SKIP_CULLED_RUN(p);
             id = p->index;
             if (id < 0) {
                 ++p;
@@ -69,11 +82,13 @@ void draw_stage5_group0(int cell)
                 textures = stage5_group0_lod_textures[id];
             }
             njSetTexture(textures);
-            place_unscaled(p);
-            draw_visible_tree_easy(model, stage5_draw_distance_0);
-            njPopMatrix(1);
+            SKIP_CULLED_TREE(p);
+            PLACE_CELL_UNSCALED(p);
+            DRAW_CELL_EASY(BANTAM_GROUP0, model, stage5_draw_distance_0);
+            POP_CELL_MATRIX();
             ++p;
         }
+        END_CELL_ROW();
     }
 }
 
@@ -85,7 +100,9 @@ void draw_stage5_group1(int cell)
     TextureList *textures;
 
     if (p) {
+        BEGIN_CELL_ROW(BANTAM_GROUP1, cell, p, stage5_draw_distance_1);
         while (placement_in_row(p)) {
+            SKIP_CULLED_RUN(p);
             id = p->index;
             if (id < 0) {
                 ++p;
@@ -99,11 +116,13 @@ void draw_stage5_group1(int cell)
                 textures = stage5_group1_lod_textures[id];
             }
             njSetTexture(textures);
-            place_unscaled(p);
-            draw_visible_tree_easy(model, stage5_draw_distance_1);
-            njPopMatrix(1);
+            SKIP_CULLED_TREE(p);
+            PLACE_CELL_UNSCALED(p);
+            DRAW_CELL_EASY(BANTAM_GROUP1, model, stage5_draw_distance_1);
+            POP_CELL_MATRIX();
             ++p;
         }
+        END_CELL_ROW();
     }
 }
 
@@ -115,7 +134,9 @@ void draw_stage5_group2(int cell)
     TextureList *textures;
 
     if (p) {
+        BEGIN_CELL_ROW(BANTAM_GROUP2, cell, p, stage5_draw_distance_2);
         while (placement_in_row(p)) {
+            SKIP_CULLED_RUN(p);
             id = p->index;
             if (id < 0) {
                 ++p;
@@ -129,11 +150,13 @@ void draw_stage5_group2(int cell)
                 textures = stage5_group2_lod_textures[id];
             }
             njSetTexture(textures);
-            place_scaled(p);
-            draw_visible_tree_scaled(model, stage5_draw_distance_2);
-            njPopMatrixEx();
+            SKIP_CULLED_TREE(p);
+            PLACE_CELL_SCALED(p);
+            DRAW_CELL_SCALED(BANTAM_GROUP2, model, stage5_draw_distance_2);
+            POP_CELL_MATRIX_EX();
             ++p;
         }
+        END_CELL_ROW();
     }
 }
 
@@ -147,7 +170,9 @@ void draw_stage5_group3(int cell)
     Model *model;
 
     if (p) {
+        BEGIN_SHADOW_ROW(BANTAM_GROUP3, cell, p, stage5_draw_distance_4);
         while (placement_in_row(p)) {
+            SKIP_CULLED_RUN(p);
             id = p->index;
             if (id < 0) {
                 ++p;
@@ -163,8 +188,9 @@ void draw_stage5_group3(int cell)
                 continue;
             }
             model = stage5_group4_models[id];
+            SKIP_REPEATED_SHADOW(BANTAM_GROUP3, p, model);
             place_unscaled(p);
-            njCnkModDrawScenery(model);
+            scenery_modifier_draw(model);
             njPopMatrix(1);
             ++p;
         }

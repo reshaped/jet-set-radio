@@ -13,23 +13,15 @@
 #include "sh4zam_splash.h"
 #endif
 
-#ifdef NONMATCHING
-enum {
-    LOGO_STATE_SH4ZAM_START = 12,
-    LOGO_STATE_SH4ZAM_FADE_IN,
-    LOGO_STATE_SH4ZAM_HOLD,
-    LOGO_STATE_SH4ZAM_FADE_OUT_START,
-    LOGO_STATE_SH4ZAM_FADE_OUT,
-    LOGO_SH4ZAM_HOLD_TICKS = 120
-};
-#endif
-
 enum OpeningLogoState {
     SPLASH_INIT = 0,
     SPLASH_FADE_IN = 1,
     SPLASH_HOLD = 2,
     SPLASH_START_FADE_OUT = 3,
     SPLASH_FADE_OUT = 4,
+#ifdef NONMATCHING
+    SPLASH_DELETE
+#else
     SPLASH_NEXT = 5,
     SPLASH_NEXT_FADE_IN = 6,
     SPLASH_NEXT_DELAY = 7,
@@ -37,6 +29,7 @@ enum OpeningLogoState {
     SPLASH_NEXT_START_FADE_OUT = 9,
     SPLASH_NEXT_FADE_OUT = 10,
     SPLASH_DELETE = 11
+#endif
 };
 
 typedef struct {
@@ -48,12 +41,13 @@ typedef struct {
 void update_opening_camera(Task *);
 void draw_opening_camera(Task *);
 
-/* the first splash holds for SPLASH_HOLD_SECONDS. the next holds for up to
- * NEXT_HOLD_SECONDS, and a button ends it in its last
- * NEXT_SKIPPABLE_SECONDS */
-#define SPLASH_HOLD_SECONDS 2
+#ifdef NONMATCHING
+#define SPLASH_HOLD_TICKS 120
+#else
+#define SPLASH_HOLD_TICKS 2 * GAME_TICKS_PER_SECOND
 #define NEXT_HOLD_SECONDS 15
 #define NEXT_SKIPPABLE_SECONDS 10
+#endif
 #define LOGO_SPIN 300
 #define LOGO_Z -7.5F
 
@@ -63,18 +57,31 @@ void update_opening_logo(Task *task)
 {
     OpeningLogo *logo = (OpeningLogo *)task;
 
+#ifdef NONMATCHING
+    if ((logo->state == SPLASH_FADE_IN || logo->state == SPLASH_HOLD) &&
+        (buttons[0].pressed & (PAD_A | PAD_START))) {
+        logo->state = SPLASH_START_FADE_OUT;
+    }
+#endif
+
     switch (logo->state) {
     case SPLASH_INIT:
         create_camera_task(task, update_opening_camera, draw_opening_camera, 0,
                            0, sizeof(OpeningCamera));
         logo->reserved = 0;
+#ifdef NONMATCHING
+        if (!sh4zam_splash_load()) {
+            logo->state = SPLASH_DELETE;
+            break;
+        }
+#endif
         logo_fade = (FadeTask *)create_fade_task(task);
         begin_fade(logo_fade, 0, -(SCREEN_FADE_STEP * MOTION_STEP));
         ++logo->state;
         break;
     case SPLASH_FADE_IN:
         if (!get_fade_state(logo_fade)) {
-            logo->timer = SPLASH_HOLD_SECONDS * GAME_TICKS_PER_SECOND;
+            logo->timer = SPLASH_HOLD_TICKS;
             ++logo->state;
         }
         break;
@@ -90,46 +97,10 @@ void update_opening_logo(Task *task)
         break;
     case SPLASH_FADE_OUT:
         if (!get_fade_state(logo_fade)) {
-#ifdef NONMATCHING
-            if (sh4zam_splash_load()) {
-                logo->state = LOGO_STATE_SH4ZAM_START;
-            } else {
-                ++logo->state;
-            }
-#else
             ++logo->state;
-#endif
         }
         break;
-#ifdef NONMATCHING
-    case LOGO_STATE_SH4ZAM_START:
-        begin_fade(logo_fade, 0, -(SCREEN_FADE_STEP * MOTION_STEP));
-        logo->state = LOGO_STATE_SH4ZAM_FADE_IN;
-        break;
-    case LOGO_STATE_SH4ZAM_FADE_IN:
-        if (buttons[0].pressed & (PAD_A | PAD_START)) {
-            logo->state = LOGO_STATE_SH4ZAM_FADE_OUT_START;
-        } else if (!get_fade_state(logo_fade)) {
-            logo->timer = LOGO_SH4ZAM_HOLD_TICKS;
-            logo->state = LOGO_STATE_SH4ZAM_HOLD;
-        }
-        break;
-    case LOGO_STATE_SH4ZAM_HOLD:
-        if (--logo->timer < 0 || (buttons[0].pressed & (PAD_A | PAD_START))) {
-            logo->state = LOGO_STATE_SH4ZAM_FADE_OUT_START;
-        }
-        break;
-    case LOGO_STATE_SH4ZAM_FADE_OUT_START:
-        begin_fade(logo_fade, 0xff000000, (SCREEN_FADE_STEP * MOTION_STEP));
-        logo->state = LOGO_STATE_SH4ZAM_FADE_OUT;
-        break;
-    case LOGO_STATE_SH4ZAM_FADE_OUT:
-        if (!get_fade_state(logo_fade)) {
-            sh4zam_splash_release();
-            logo->state = SPLASH_NEXT;
-        }
-        break;
-#endif
+#ifndef NONMATCHING
     case SPLASH_NEXT:
         logo->reserved = 0;
         logo_fade = (FadeTask *)create_fade_task(task);
@@ -161,6 +132,7 @@ void update_opening_logo(Task *task)
             ++logo->state;
         }
         break;
+#endif
     case SPLASH_DELETE:
         delete_task(task);
         break;
@@ -177,6 +149,11 @@ void draw_opening_logo(Task *task)
 {
     OpeningLogo *logo = (OpeningLogo *)task;
 
+#ifdef NONMATCHING
+    if (logo->state >= SPLASH_FADE_IN && logo->state <= SPLASH_FADE_OUT) {
+        sh4zam_splash_draw();
+    }
+#else
     switch (logo->state) {
     case SPLASH_INIT:
     case SPLASH_FADE_IN:
@@ -194,16 +171,8 @@ void draw_opening_logo(Task *task)
     case SPLASH_DELETE:
         draw_opening_sprite(&segalogo_03_set_000, 1);
         break;
-#ifdef NONMATCHING
-    case LOGO_STATE_SH4ZAM_START:
-    case LOGO_STATE_SH4ZAM_FADE_IN:
-    case LOGO_STATE_SH4ZAM_HOLD:
-    case LOGO_STATE_SH4ZAM_FADE_OUT_START:
-    case LOGO_STATE_SH4ZAM_FADE_OUT:
-        sh4zam_splash_draw();
-        break;
-#endif
     }
+#endif
 }
 
 #ifdef NONMATCHING

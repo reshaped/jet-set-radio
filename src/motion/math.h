@@ -18,16 +18,20 @@ float approach_value(float value, float target, float step);
 int game_angle(float y, float x);
 
 #ifdef NONMATCHING
-/* whether value is finite. the port builds with -ffast-math, which may fold
- * isfinite to 1, so this tests the exponent's bits */
-static inline int finite_float(float value)
+/* Read the source bits directly. Fast-math can fold a finiteness test
+ * away once its argument is a floating-point value. */
+static inline int finite_float_at(const float *value)
 {
     enum { EXPONENT = 0x7f800000 };
-    union {
-        float value;
-        unsigned bits;
-    } word = {value};
-    return (word.bits & EXPONENT) != EXPONENT;
+    unsigned bits;
+    __builtin_memcpy(&bits, __builtin_assume_aligned(value, _Alignof(float)),
+                     sizeof bits);
+    return (bits & EXPONENT) != EXPONENT;
+}
+
+static inline int finite_float(float value)
+{
+    return finite_float_at(&value);
 }
 #endif
 

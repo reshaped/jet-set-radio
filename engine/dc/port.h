@@ -32,6 +32,8 @@ extern Presentation presentation;
  * main's loop goes on */
 int port_frame(void);
 
+/* Run the hit scan now or finish it during the midpoint flip. */
+void port_check_collisions(void);
 void port_step_lights(void);
 void port_draw_patrol_car(Task *task);
 void port_draw_police_bike(Task *task);
@@ -71,6 +73,9 @@ void port_restore_cone(void);
  * port_quad of any other vertex_count */
 void port_quad(SpriteVertex *vertices, int vertex_count, int texture,
                int flags);
+/* Share a header between adjacent sprites using the same texture.
+ * Return zero before drawing if any sprite needs the full transform. */
+int port_draw_sprite_batch(TextureList *textures, const SpriteList *list);
 /* draw nothing for a null polygon or polygon->points, or for a vertex_count
  * below 1 or above 16. a positive polygon->count below vertex_count limits the
  * points drawn */

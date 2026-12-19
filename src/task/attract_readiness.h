@@ -5,6 +5,8 @@
 
 /* a district's areas, 0 through 5. area 5 is the passage */
 enum { ATTRACT_COUNT = 6, ATTRACT_PASSAGE = 5 };
+/* The heap buffer used while loading one area's textures. */
+enum { AREA_BUFFER_BYTES = 0x40000 };
 /* the states of an area's textures */
 enum { AREA_UNLOADED = 0, AREA_LOADING = 1, AREA_READY = 2 };
 
@@ -18,6 +20,9 @@ void start_area_loading(int group);
  * it ends only while use_heap is set. so keep use_heap as it is while a
  * loader exists */
 void use_area_heap_buffers(int use_heap);
+#if SHINE_SCENERY && (defined(DREAMCAST) || defined(SHINE_WORLD_TEST))
+int reserve_area_buffer(void);
+#endif
 /* release every area and turn area loading off */
 void stop_area_loading(void);
 

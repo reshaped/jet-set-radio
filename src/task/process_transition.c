@@ -14,6 +14,10 @@
 #ifdef NONMATCHING
 #include <stdint.h>
 #endif
+#ifdef DREAMCAST
+#include "crash.h"
+#include "game.h"
+#endif
 
 void syCacheOCWB(void *data, unsigned bytes);
 void syCacheOCBI(void *data, unsigned bytes);
@@ -25,12 +29,72 @@ int njLoadTextureNum(unsigned number);
 void njGarbageTexture(void *address, unsigned count);
 unsigned njCalcTexture(unsigned mode);
 
+#ifdef NONMATCHING
+enum { MEMBER_RETRIES = 2 };
+
+/* ADXF advances the file position even on a failed read. Reopen the same
+ * member so the next attempt overwrites the buffer from its first sector. */
+static void retry_member(Transition *task, int error)
+{
+    close_transition_member(task->slot);
+    task->sectors_read = 0;
+    if (task->slot->retries < MEMBER_RETRIES) {
+        ++task->slot->retries;
+        task->state = TRANSITION_OPEN;
+        return;
+    }
+
+    release_transition(task);
+#ifdef DREAMCAST
+    unsigned partition = task->reads->partition;
+    const char *name = partition < PARTITION_COUNT
+                           ? localized_archives[language][partition].name
+                           : 0;
+    crash_archive(name ? name : "UNKNOWN ARCHIVE", error);
+#else
+    (void)error;
+#endif
+}
+
+static void start_member(Transition *task, void *data)
+{
+    unsigned bytes = task->sectors * GD_SECTOR_BYTES;
+    task->sectors_read = 0;
+    syCacheOCWB(data, bytes);
+    syCacheOCBI(data, bytes);
+    int accepted = ADXF_ReadNw32(task->slot->handle, task->sectors, data);
+    if (accepted != task->sectors) {
+        retry_member(task, accepted < 0 ? accepted : ADXF_STAT_ERROR);
+        return;
+    }
+    task->state = TRANSITION_POLL;
+}
+
+static void poll_member(Transition *task)
+{
+    ArchiveFile *file = task->slot->handle;
+    int status = ADXF_GetStat(file);
+    if (status != ADXF_STAT_READING && status != ADXF_STAT_READEND) {
+        retry_member(task, status);
+        return;
+    }
+    task->sectors_read = ADXF_GetNumReadSct(file);
+    if (status == ADXF_STAT_READEND) {
+        if (task->sectors_read == task->sectors) {
+            task->state = TRANSITION_DISPATCH;
+        } else {
+            retry_member(task, ADXF_STAT_ERROR);
+        }
+    }
+}
+#else
 #define READ_SECTORS(data)                                                     \
     do {                                                                       \
         syCacheOCWB(data, task->sectors * GD_SECTOR_BYTES);                    \
         syCacheOCBI(data, task->sectors * GD_SECTOR_BYTES);                    \
         ADXF_ReadNw32(task->slot->handle, task->sectors, data);                \
     } while (0)
+#endif
 
 /* a bank downloads as its member's size rounded up to whole BANK_ALIGN
  * bytes */
@@ -119,42 +183,55 @@ void process_transition(Transition *task)
         task->slot->handle =
             ADXF_OpenAfs(task->reads->partition, task->reads->member);
         if (!task->slot->handle) {
+#ifdef NONMATCHING
+            retry_member(task, ADXF_STAT_ERROR);
+#endif
             break;
         }
         /* on an empty member, the original stays in TRANSITION_OPEN and
-         * opens the member again next update. the port closes it, and closes
-         * one whose size is negative too */
-        if (!(task->sectors = ADXF_GetFsizeSct(task->slot->handle))
-#ifdef NONMATCHING
-            || task->sectors < 0
-#endif
-        ) {
+         * opens the member again next update. the port closes it */
+        if (!(task->sectors = ADXF_GetFsizeSct(task->slot->handle))) {
 #ifdef NONMATCHING
             task->state = TRANSITION_CLOSE;
 #endif
             break;
         }
+#ifdef NONMATCHING
+        if (task->sectors < 0) {
+            retry_member(task, task->sectors);
+            break;
+        }
+#endif
         task->state = TRANSITION_READ;
         break;
     case TRANSITION_READ:
         if (!stream_allows_read()) {
             break;
         }
+#ifdef NONMATCHING
+        if (task->reads->mode != READ_BANK &&
+            task->reads->mode != READ_BANK_ALT) {
+            buffer = task->reads->destination.bytes;
+        }
+        if (!buffer) {
+            task->state = TRANSITION_CLOSE;
+            break;
+        }
+        start_member(task, buffer);
+#else
         if (task->reads->mode == READ_BANK ||
             task->reads->mode == READ_BANK_ALT) {
             READ_SECTORS(buffer);
         } else {
-#ifdef NONMATCHING
-            if (!task->reads->destination.bytes) {
-                task->state = TRANSITION_CLOSE;
-                break;
-            }
-#endif
             READ_SECTORS(task->reads->destination.bytes);
         }
         task->state = TRANSITION_POLL;
+#endif
         break;
     case TRANSITION_POLL:
+#ifdef NONMATCHING
+        poll_member(task);
+#else
         switch (ADXF_GetStat(task->slot->handle)) {
         case ADXF_STAT_STOP:
         case ADXF_STAT_READING:
@@ -165,6 +242,7 @@ void process_transition(Transition *task)
             task->state = TRANSITION_DISPATCH;
             break;
         }
+#endif
         break;
     case TRANSITION_DISPATCH:
         if (task->override_bank) {
@@ -346,10 +424,15 @@ void process_transition(Transition *task)
         task->state = TRANSITION_CLOSE;
         break;
     case TRANSITION_CLOSE:
+#ifdef NONMATCHING
+        close_transition_member(task->slot);
+        task->slot->retries = 0;
+#else
         /* @bug the slot keeps the closed handle, and release_transition closes
          * it again. if an open has taken its ADXF object by then, that close
          * frees the other's handle */
         ADXF_Close(task->slot->handle);
+#endif
         ++task->reads;
         /* fall through */
     case TRANSITION_NEXT:

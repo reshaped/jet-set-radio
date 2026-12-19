@@ -28,6 +28,38 @@ static inline void release_strip(Trail *trail)
     }
 }
 
+#ifdef NONMATCHING
+/* The tip already belongs to this picture. Each older pair is halfway
+ * through the shift the final draw makes. Keep the growing strip's tail
+ * anchored until it reaches capacity. */
+static void draw_midpoint_strip(const Trail *trail)
+{
+    /* Skaters and vehicles both trail ten samples. */
+    enum { PAIRS = 10 };
+    TrailStrip strip = *trail->strip;
+    if (!strip.count || strip.count > strip.capacity ||
+        strip.capacity > PAIRS) {
+        draw_trail_strip(trail->strip);
+        return;
+    }
+    Vec3 positions[2 * PAIRS];
+    positions[0] = trail->tip[0];
+    positions[1] = trail->tip[1];
+    unsigned n = 2 * strip.count;
+    for (unsigned i = 2; i < n; ++i) {
+        positions[i] =
+            trail_halfway(strip.positions[i - 2], strip.positions[i]);
+    }
+    if (strip.count < strip.capacity) {
+        positions[n] = strip.positions[n - 2];
+        positions[n + 1] = strip.positions[n - 1];
+        ++strip.count;
+    }
+    strip.positions = positions;
+    draw_trail_strip(&strip);
+}
+#endif
+
 void draw_trails(void)
 {
     Trail *trail;
@@ -151,6 +183,12 @@ void draw_trails(void)
     for (trail = trails; trail; trail = trail->next) {
         DEFAULT_BLEND();
         if (trail->strip) {
+#ifdef NONMATCHING
+            if (midpoint && trail->tip_ready) {
+                draw_midpoint_strip(trail);
+                continue;
+            }
+#endif
             draw_trail_strip(trail->strip);
         }
     }

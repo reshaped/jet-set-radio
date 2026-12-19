@@ -6,6 +6,9 @@
  * before it tests the count, so the chunk must hold one. the port draws
  * nothing for an empty chunk or a depth of 0 */
 #include "motion/projected.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include <dc/render.h>
+#endif
 
 void draw_easy_depth(Mesh *mesh, float depth)
 {
@@ -15,6 +18,11 @@ void draw_easy_depth(Mesh *mesh, float depth)
     int *vertices;
 #ifdef NONMATCHING
     if (!count || !depth) {
+        return;
+    }
+#endif
+#if defined(DREAMCAST) && SHINE_SCENERY
+    if (draw_depth_joint(mesh, depth, 0)) {
         return;
     }
 #endif
@@ -40,6 +48,11 @@ void draw_simple_depth(Mesh *mesh, float depth)
     int *vertices;
 #ifdef NONMATCHING
     if (!count || !depth) {
+        return;
+    }
+#endif
+#if defined(DREAMCAST) && SHINE_SCENERY
+    if (draw_depth_joint(mesh, depth, 1)) {
         return;
     }
 #endif

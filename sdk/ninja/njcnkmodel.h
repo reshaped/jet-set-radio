@@ -62,7 +62,6 @@
 #define AXIS_UNIT 32767.0F
 #define NJD_CONTROL_3D_CNK_CONSTANT_ATTR 0x800
 #define NJD_CONTROL_3D_TRANS_MODIFIER 0x2000
-#define NJD_EVAL_CLIP 0x100
 #define UNIT_TRANSFORM                                                         \
     (NJD_EVAL_UNIT_POS | NJD_EVAL_UNIT_ANG | NJD_EVAL_UNIT_SCL)
 

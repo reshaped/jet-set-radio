@@ -87,6 +87,50 @@ static inline int held_key(unsigned first, unsigned last, unsigned count,
 #define HAS_KEYS(keys, count) (keys)
 #endif
 
+#ifdef NONMATCHING
+#if SHINE_SCENERY
+/* Both key layouts begin with an unsigned frame. After held_key, the
+ * sample falls between two entries in frame order. Find the first key
+ * at or past the second frame, including the first of any duplicates. */
+static inline unsigned key_frame(const char *keys, unsigned stride, unsigned i)
+{
+    return *(const unsigned *)(keys + i * stride);
+}
+
+static inline unsigned next_key_index(const void *keys, unsigned stride,
+                                      unsigned count, unsigned frame)
+{
+    unsigned low = 0, high = count;
+    /* Dense tracks have one key per frame. */
+    if (frame < count && key_frame(keys, stride, frame) == frame &&
+        (!frame || key_frame(keys, stride, frame - 1) < frame)) {
+        return frame;
+    }
+    while (high - low > 4) {
+        unsigned mid = low + (high - low) / 2;
+        if (key_frame(keys, stride, mid) < frame) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    while (low < high && key_frame(keys, stride, low) < frame) {
+        ++low;
+    }
+    return low;
+}
+#define SEEK_KEY(key, count, target)                                           \
+    ((key) += next_key_index((key), sizeof *(key), (count), (target)))
+#endif
+#endif
+
+#ifndef SEEK_KEY
+#define SEEK_KEY(key, count, target)                                           \
+    while ((key)->frame < (target)) {                                          \
+        ++(key);                                                               \
+    }
+#endif
+
 /* the value of a channel at state's sample, blended from the keys on either
  * side of it. key is the first of the channel's count keys. a sample that
  * wraps blends the last key into the first */
@@ -105,9 +149,7 @@ static inline void sample_vector(Vec3 *value, VectorKey *key, unsigned count,
         previous = &key[count - 1];
         interpolate_vector(value, &previous->value, &key->value, state->weight);
     } else {
-        while (key->frame < state->second) {
-            ++key;
-        }
+        SEEK_KEY(key, count, state->second);
         previous = key - 1;
         interpolate_vector(value, &previous->value, &key->value,
                            (state->weight + state->first - previous->frame) /
@@ -130,9 +172,7 @@ static inline void sample_angles(Angles *value, RotationKey *key,
         previous = &key[count - 1];
         interpolate_angles(value, &previous->value, &key->value, state->weight);
     } else {
-        while (key->frame < state->second) {
-            ++key;
-        }
+        SEEK_KEY(key, count, state->second);
         previous = key - 1;
         interpolate_angles(value, &previous->value, &key->value,
                            (state->weight + state->first - previous->frame) /

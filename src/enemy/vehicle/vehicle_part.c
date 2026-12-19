@@ -11,6 +11,9 @@
 #include "task/queue.h"
 #ifdef NONMATCHING
 #include "midpoint.h"
+#if defined(DREAMCAST) && defined(__sh__) && SHINE_SCENERY
+_Bool scene_wall_hides_sphere(float cx, float cy, float cz, float radius);
+#endif
 #endif
 
 typedef struct {
@@ -132,6 +135,14 @@ void draw_vehicle_part(Task *task)
         return;
     }
     PART(task)->flags &= ~VEHICLE_PART_CULLED;
+#if defined(DREAMCAST) && defined(__sh__) && SHINE_SCENERY
+    if (!PART(task)->front && !PART(task)->rear &&
+        scene_wall_hides_sphere(
+            PART(task)->bounds->center.x, PART(task)->bounds->center.y,
+            PART(task)->bounds->center.z, PART(task)->bounds->radius)) {
+        return;
+    }
+#endif
     njSetTexture(PART(task)->textures);
     if (detail == ENEMY_FULL_DETAIL) {
         if (PART(task)->motion) {

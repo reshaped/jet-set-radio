@@ -40,12 +40,12 @@ static unsigned short saved[2];
 static unsigned start[2];
 static int active, pair;
 
-void cache_begin(int draw)
+void cache_begin(enum CachePhase phase)
 {
     /* each update moves the two counters on to the next pair of events. the
      * pictures after it count the same pair, a split tick's midpoint and
      * final picture alike */
-    if (!draw) {
+    if (phase == CACHE_UPDATE) {
         if (!active) {
             saved[0] = PMCR(0);
             saved[1] = PMCR(1);
@@ -63,16 +63,18 @@ void cache_begin(int draw)
     start[1] = PMCTR(1);
 }
 
-void cache_end(int draw)
+void cache_end(enum CachePhase phase)
 {
     /* an update's or a picture's count fits in 32 bits. so the difference
      * of the low words is exact */
     unsigned first = PMCTR(0) - start[0];
     unsigned second = PMCTR(1) - start[1];
-    Counts *counts = &zone[draw].counts[pair];
+    Counts *counts = &zone[phase == CACHE_DRAW].counts[pair];
     counts->first += first;
     counts->second += second;
-    ++counts->samples;
+    if (phase != CACHE_UPDATE_TAIL) {
+        ++counts->samples;
+    }
 }
 
 /* return the mean counts per update, for draw 0, or per picture. all are 0

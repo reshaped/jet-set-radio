@@ -1,5 +1,8 @@
 #include "draw/ninja_state.h"
 #include "draw/sprites.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "port.h"
+#endif
 
 void draw_sprites(TextureList *textures, SpriteList *list)
 {
@@ -8,6 +11,11 @@ void draw_sprites(TextureList *textures, SpriteList *list)
     njColorBlendingMode(NJD_SOURCE_COLOR, NJD_COLOR_BLENDING_SRCALPHA);
     njColorBlendingMode(NJD_DESTINATION_COLOR, NJD_COLOR_BLENDING_INVSRCALPHA);
     count = list->count;
+#if defined(DREAMCAST) && SHINE_SCENERY
+    if (count > 1 && port_draw_sprite_batch(textures, list)) {
+        return;
+    }
+#endif
     for (i = 0; i < count; ++i) {
         render_sprite(textures, list, i);
     }

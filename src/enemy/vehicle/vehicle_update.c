@@ -100,7 +100,13 @@ void draw_vehicle(Task *task)
         }
         return;
     }
+#ifdef NONMATCHING
+    if (!port_is_midpoint()) {
+        VEHICLE(task)->point.flags &= ~VEHICLE_PART_CULLED;
+    }
+#else
     VEHICLE(task)->point.flags &= ~VEHICLE_PART_CULLED;
+#endif
     if (detail == ENEMY_FULL_DETAIL) {
         model = VEHICLE(task)->model;
         mode = MESH_TOON;

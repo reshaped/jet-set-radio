@@ -14,6 +14,9 @@ enum {
 
 void init_graffiti_pickup(AreaPickup *pickup, GraffitiSpawn *spawn)
 {
+#ifdef NONMATCHING
+    pickup->task.flags |= TASK_DEFER_MATRIX;
+#endif
     pickup->state = PICKUP_ACTIVE;
     pickup->spawn.graffiti = spawn;
     pickup->variant = spawn->variant;

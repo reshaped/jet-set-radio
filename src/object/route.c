@@ -8,6 +8,9 @@
 #include "motion/discrete.h"
 #include "motion/mesh.h"
 #include "save/models.h"
+#ifdef NONMATCHING
+#include "midpoint.h"
+#endif
 
 void update_route_guide(Task *task)
 {
@@ -122,6 +125,12 @@ void draw_route_guide(Task *task)
         njCnkEasyDrawObject(ROUTE(task)->paths);
     }
 
+#ifdef NONMATCHING
+    /* The arrow reads this transition on the next update. */
+    if (port_is_midpoint()) {
+        return;
+    }
+#endif
     if (ROUTE(task)->flags & ROUTE_AT_TARGET) {
         RouteTarget *current = ROUTE_TARGET(ROUTE(task), ROUTE(task)->selected);
         if (sphere_depth_visible(&current->position, TARGET_RADIUS,

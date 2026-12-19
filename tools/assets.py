@@ -108,6 +108,47 @@ def describe(path: Path, digest: str) -> Asset:
     return Asset(path.stat().st_size, digest, entries)
 
 
+def partition_table(archive: Path) -> str:
+    """ADXF stores the first sector followed by one sector count per member."""
+    entries = members(archive)
+    start = entries[0].offset
+    sectors = [start // 2048]
+    for member in entries:
+        if member.offset != start:
+            raise ValueError(f'{archive}: gap before member {member.ordinal}')
+        sectors.append((member.size + 2047) // 2048)
+        start += sectors[-1] * 2048
+    if max(sectors) > 0xffff:
+        raise ValueError(f'{archive}: member exceeds ADXF sector range')
+    data = ', '.join(map(str, sectors))
+    return (f'{{"{archive.name}", {archive.stat().st_size}, {len(entries)}, '
+            f'(const Uint16[]){{{data}}}}},\n')
+
+
+def write_partitions(include: Path, root: Path | None, *, worlds: Path | None = None) -> None:
+    """Disc builds can skip the separate header read for each archive at boot."""
+    tables = []
+    if root is not None:
+        for name, digest in sorted(checksums(MANIFEST).items()):
+            if not name.endswith('.AFS'):
+                continue
+            path = root/name
+            if file_hash(path) != digest:
+                raise ValueError(f'{path} differs from {RELEASE.label}')
+            # Verify the original above, index the final sector-aligned file.
+            if name == 'JETRADIO/STAGECHK.AFS' and worlds is not None:
+                path = worlds
+            tables.append(partition_table(path))
+    include.mkdir(parents=True, exist_ok=True)
+    path = include/'partitions.inc'
+    data = ''.join(tables)
+    if not path.exists() or path.read_text() != data:
+        with tempfile.TemporaryDirectory(dir=include) as tmp:
+            output = Path(tmp)/path.name
+            output.write_text(data)
+            output.replace(path)
+
+
 def inventory(root: Path, hashes: dict[str, str]) -> dict[str, Asset]:
     result = {}
     for name, digest in hashes.items():
@@ -132,9 +173,11 @@ def check_disc_file_list(gdi: Path, hashes: dict[str, str]) -> None:
         raise ValueError(f'{gdi}: unexpected game directory for {RELEASE.label}')
 
 
-def check(gdi: Path) -> dict[str, Asset]:
+def check(gdi: Path, overrides: dict[str, str] | None = None) -> dict[str, Asset]:
     """Read back a newly built disc, or check an extracted directory directly."""
     hashes = checksums(MANIFEST)
+    if overrides:
+        hashes.update(overrides)
     check_disc_file_list(gdi, hashes)
     if gdi.is_dir():
         return inventory(gdi, hashes)

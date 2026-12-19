@@ -69,11 +69,15 @@ void scale_matrix(float x, float y, float z)
     step = 5;
 }
 
+#ifdef NONMATCHING
+void njGetMatrix(NJS_MATRIX *m)
+#else
 void njGetMatrix(float m[4][4])
+#endif
 {
-    assert(step == 5 && m == prop.task.matrix &&
+    assert(step == 5 && m == MATRIX_ARG(prop.task.matrix) &&
            (prop.task.flags & TASK_MATRIX));
-    m[0][0] = 17;
+    prop.task.matrix[0][0] = 17;
     step = 6;
 }
 
@@ -84,6 +88,14 @@ int njPopMatrixEx(void)
     return 1;
 }
 
+#ifdef REUSE_PLACEMENT
+/* Placed bodies register outside the matrix push. The cached path skips
+ * that push entirely. */
+static int registration_step = 7;
+#else
+enum { registration_step = 6 };
+#endif
+
 #ifdef TILT_PROP
 void register_collision_track(CollisionGroup *group, KeyMotion *track,
                               float frame, Hit **hits, int id, Vec3 *points)
@@ -93,7 +105,8 @@ void register_collision_track(CollisionGroup *group, KeyMotion *track,
 void register_sphere(Sphere *object, BoundingSphere *box, Hit **hits, int id,
                      int mask)
 {
-    assert(step == 6 && object == &sphere && id == 42 && box == &prop.bounds);
+    assert(step == registration_step && object == &sphere && id == 42 &&
+           box == &prop.bounds);
     assert(box->center.x == 2 && box->center.y == 3 && box->center.z == -4);
     assert(box->radius == 7 && hits == &prop.contacts);
     assert(mask == EXPECTED_SPHERE_MASK);
@@ -105,7 +118,7 @@ void register_body(CollisionBody *object, Hit **hits, int id)
 {
     assert(object == &body);
 #endif
-    assert(step == 6 && hits == &prop.hits && id == 42);
+    assert(step == registration_step && hits == &prop.hits && id == 42);
     *hits = &new_hit;
     ++bodies;
 }
@@ -127,7 +140,8 @@ void CALLBACK(destroy)(PropCommandData *cmd)
 Command *create_command(Task *task, CommandCallback execute, CommandInit init,
                         CommandCallback destroy, unsigned size)
 {
-    assert(step == 7 && task == &prop.task && size == sizeof(PropCommandData));
+    assert(step == (registration_step == 1 ? 1 : 7) && task == &prop.task &&
+           size == sizeof(PropCommandData));
     assert(execute == (CommandCallback)CALLBACK(draw));
     assert(init == (CommandInit)CALLBACK(init));
     assert(destroy == (CommandCallback)CALLBACK(destroy));
@@ -190,6 +204,21 @@ int main(void)
     prepare(899, 1);
     assert(bodies == 1 && prop.hits == &new_hit);
     assert(prop.model == &models[0] && prop.textures == &textures[0]);
+#ifdef REUSE_PLACEMENT
+    /* update_tasks clears TASK_MATRIX each tick. The prop must restore it
+     * for replay commands, even as the camera switches to the far model. */
+    prop.task.flags = TASK_AT_REST;
+    prop.task.matrix[0][0] = 23;
+    registration_step = 1;
+    step = bodies = draws = cameras = 0;
+    camera = 101;
+    PREPARE(&prop);
+    assert(step == 1 && bodies == 1 && draws == 1 && cameras == 1);
+    assert(prop.task.flags == (TASK_AT_REST | TASK_MATRIX));
+    assert(prop.task.matrix[0][0] == 23);
+    assert(prop.model == &models[1] && prop.textures == &textures[1]);
+    registration_step = 7;
+#endif
     prepare(900, 1);
 #ifdef JGR_STAGE2_BOUNCE_H
     assert(bodies == 1 && prop.hits == &new_hit);

@@ -12,6 +12,7 @@ class CrashTest(unittest.TestCase):
             binary = Path(folder) / "crash"
             subprocess.run([os.environ.get("CC", "cc"), "-std=gnu17", "-O3",
                             "-Wall", "-Wextra", "-Werror", "-DNONMATCHING",
-                            "-Isrc", "-idirafter", "sdk/include",
+                            "-Isrc", "-Iexternal/shine/include",
+                            "-idirafter", "sdk/include",
                             "tests/port_crash.c", "-o", binary], check=True)
             subprocess.run([binary], check=True, timeout=10)

@@ -9,12 +9,12 @@ typedef struct GDS_FS_DIRREC_TBL GdDirectory;
 #define GD_SECTOR_BYTES 2048
 /* gdFsGetDrvStat's result while the tray is open: the SDK's GDD_DRVSTAT_OPEN */
 enum { GD_DRIVE_OPEN = 6 };
-/* the first of gdFsGetStat's results: the SDK's GDD_STAT_IDLE to
- * GDD_STAT_READ */
+/* gdFsGetStat returns the SDK's GDD_STAT_* values. */
 enum {
     GD_REQUEST_IDLE, /* no request */
     GD_REQUEST_COMPLETE, /* a request that has finished */
-    GD_REQUEST_READ /* a read under way */
+    GD_REQUEST_READ, /* a read under way */
+    GD_REQUEST_BUSY = 4 /* the drive is retrying the request */
 };
 
 /* start the file system. work holds the handles of max_files open files, and

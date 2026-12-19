@@ -8,9 +8,6 @@
 #include "collision/pool.h"
 #include "object/area_events.h"
 #include "object/area_slots.h"
-#ifdef NONMATCHING
-#include "scenery.h"
-#endif
 
 Vec3 stage_reference_point, stage_previous_reference, stage_reference_velocity;
 float stage_reference_speed;
@@ -67,9 +64,6 @@ void reset_stage_cells(void)
     Vec3 *point;
     int no_cell;
 
-#ifdef NONMATCHING
-    reset_scenery_bounds();
-#endif
     stage_area = 0;
     stage_previous_area = PASSAGE;
     stage_area_ticks = 0;

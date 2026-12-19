@@ -119,6 +119,9 @@ int acquire_transition(Transition *task)
     if (!transition_slot.active && !task->slot) {
         task->slot = &transition_slot;
         task->state = TRANSITION_OPEN;
+#ifdef NONMATCHING
+        transition_slot.retries = 0;
+#endif
         transition_slot.active = 1;
         return 1;
     } else {
@@ -128,10 +131,24 @@ int acquire_transition(Transition *task)
     }
 }
 
+#ifdef NONMATCHING
+void close_transition_member(TransitionSlot *slot)
+{
+    if (slot->handle) {
+        ADXF_Close(slot->handle);
+        slot->handle = 0;
+    }
+}
+#endif
+
 void release_transition(Transition *task)
 {
     if (transition_slot.active && task->slot) {
+#ifdef NONMATCHING
+        close_transition_member(task->slot);
+#else
         ADXF_Close(task->slot->handle);
+#endif
         task->slot = 0;
         task->state = TRANSITION_DELETE;
         transition_slot.active = 0;

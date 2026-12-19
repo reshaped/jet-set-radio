@@ -20,6 +20,7 @@ sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(ROOT / 'tools'))
 
 import gcc as dc_gcc
+import inline
 import sh4
 
 
@@ -609,8 +610,23 @@ class Sh4Harness:
         obj = src.with_suffix('.o')
         src.write_text(text)
         flags = dc_gcc.switches(Path('sdk/ninja') / src.name, self.workdir)
-        subprocess.run([self.gcc, *flags, '-Isrc', '-Iengine/dc', '-c', str(src), '-o', str(obj)],
+        subprocess.run([self.gcc, *flags, '-Isrc', '-Iengine/dc', '-I' + str(dc_gcc.SHINE / 'src/pvr'),
+                        '-c', str(src), '-o', str(obj)],
                        cwd=ROOT, check=True)
+        return obj
+
+    def assemble_shine(self, source):
+        translator = self.workdir / 'shckit'
+        if not translator.exists():
+            subprocess.run(['cc', '-std=c99', 'tools/shckit/main.c', 'tools/shckit/shckit.c',
+                            '-o', translator], cwd=ROOT, check=True)
+        flags = dc_gcc.switches(source, self.workdir)
+        flags = [f for f in flags if not f.startswith('-DSHINE_SCENERY=')]
+        flags.append('-DSHINE_SCENERY=1')
+        asm = inline.split(ROOT / source, self.workdir / source.stem, translator,
+                           gcc=self.gcc, flags=flags)
+        obj = asm.with_suffix('.o')
+        subprocess.run([self.gcc, *flags, '-c', asm, '-o', obj], cwd=ROOT, check=True)
         return obj
 
     def link(self, objs, name, *, entry='njUnitMatrix'):
@@ -794,6 +810,7 @@ NJS_MATRIX _nj_unit_matrix_ = {
 };
 '''
         units = [
+            'engine/dc/xmtrx.c',
             'sdk/ninja/njPushMatrixEx.c', 'sdk/ninja/njPopMatrixEx.c',
             'sdk/ninja/njPushMatrix.c', 'sdk/ninja/njPopMatrix.c',
             'sdk/ninja/njUnitMatrix.c', 'sdk/ninja/njGetMatrix.c',
@@ -1018,6 +1035,143 @@ NJS_MATRIX _nj_unit_matrix_ = {
         self.assertFloatsClose([bits_to_f32(w) for w in m.xmtrx],
                                mat_rot_quat(base_m, qw, qx, qy, qz),
                                rel=5e-4, abs_tol=1e-3, msg='njQuaternionEx')
+
+    def test_toon_cache_lines(self):
+        """The first word of each projected vertex doubles as the lighting test."""
+        h = self.harness
+        obj = h.assemble_shine(Path('src/motion/chunk_vertices.src'))
+        m = ExtendedMachine(h.fpu)
+        m.load_elf(h.objdump, obj)
+        entry = symbols_of(h.nm, obj)['transform_lit_chunk_vertices']
+        args, src, dst = 0x0c100000, 0x0c200000, 0x0c300000
+        identity = list(map(f32_to_bits, mat_identity()))
+        m.xmtrx[:] = identity
+        # Make the normal's Y the light response. Alternate both tests
+        # independently, including equality at the near plane and at zero.
+        points = [(2., 1.), (1., -1.), (0.5, 1.), (4., 0.), (-2., 0.), (8., -1.)]
+        m.write_floats(args, [0., 1., 0., 1., 0.])
+        m.write_words(args + 20, [len(points), src, dst, dst])
+        m.write_floats(args + 36, [256., 128., 320., 240.])
+        for i, (depth, light) in enumerate(points):
+            m.write_floats(src + 24 * i, [1., -1., depth, 0., light, 0.])
+        self.assertEqual(m.run(entry, [args]), 3)
+        self.assertEqual(m.xmtrx, identity)
+        self.assertEqual(m.movca_addrs, [dst + 32 * i for i in range(len(points))])
+        for i, (depth, light) in enumerate(points):
+            line = dst + 32 * i
+            self.assertEqual(m.load(line), int(light > 0))
+            self.assertEqual(m.read_floats(line + 4, 7),
+                             [320 + 256 / depth, 240 - 128 / depth, 1 / depth,
+                              light, 1., -1., depth])
+
+    def test_stage_projection_pairs(self):
+        """The pair loop owns whole cache lines. The caller handles the odd point."""
+        h = self.harness
+        obj = h.compile_c_text("""
+#include "world_stream.h"
+void project(const ShineWorldPos *in, ShineScreenPos *out, unsigned count,
+             float cx, float cy)
+{
+    world_project_pairs(in, out, count, cx, cy);
+}
+""", 'world_pairs')
+        elf, syms = h.link([obj], 'pairs', entry='project')
+        m = ExtendedMachine(h.fpu)
+        m.load_elf(h.objdump, elf)
+        m.xmtrx[:] = list(map(f32_to_bits, mat_identity()))
+        src, dst = 0x0c100000, 0x0c200000
+        points = [(i - 52., 7. - i, float(1 << (i % 5))) for i in range(128)]
+        for i, point in enumerate(points):
+            m.write_floats(src + 12 * i, point)
+        for n in (0, 1, 2, 3, 6, 31, 127, 128):
+            end = dst + 32 * (n // 2)
+            m.write_words(end, [0xdeadbeef] * 8)
+            m.run(syms['project'], [src, dst, n], [f32_to_bits(320.), f32_to_bits(240.)])
+            self.assertEqual(m.movca_addrs, list(range(dst, end, 32)))
+            self.assertEqual(m.read_words(end, 8), [0xdeadbeef] * 8)
+            for i, (x, y, z) in enumerate(points[:n & ~1]):
+                self.assertFloatsClose(m.read_floats(dst + 16 * i, 4),
+                                       [320 + x / z, 240 + y / z, 1 / z, z])
+
+    def check_stage_packets(self, indexed):
+        """Compare both direct paths and the projected path at each SQ flush."""
+        h = self.harness
+        obj = h.compile_c_text("""
+#include "world_stream.h"
+uint32_t *screen(uint32_t *sq, const ShineScreenPos *points, const void *src,
+                 unsigned count, const uint32_t *palette)
+{
+    return world_screen_span(sq, points, src, count, palette);
+}
+
+uint32_t *direct(uint32_t *sq, const ShineWorldPos *points, const void *src,
+                 unsigned count, const uint32_t *palette, int linear,
+                 float cx, float cy)
+{
+    return world_direct_span(sq, points, src, count, palette, cx, cy, linear);
+}
+""", 'world_spans')
+        elf, syms = h.link([obj], 'spans', entry='screen')
+        src, points, lut, dst = 0x0c10001c, 0x0c200000, 0x0c300000, 0xe0000000
+
+        class VertexQueue(ExtendedMachine):
+            def do_pref(self, target):
+                addr = self.r[self.number(target)]
+                if addr < dst:
+                    return super().do_pref(target)
+                # Word 7 is unused. UV16 also leaves word 5 unspecified.
+                words = (0, 1, 2, 3, 4, 6) if indexed else range(7)
+                packet = []
+                for w in words:
+                    offset = addr + 4 * w
+                    if not self.written.issuperset(range(offset, offset + 4)):
+                        raise AssertionError(f'unwritten word at {offset:#x}')
+                    packet.append(self.load(offset))
+                if addr != dst + 32 * len(self.packets):
+                    raise AssertionError(f'out-of-order packet at {addr:#x}')
+                self.packets.append(packet)
+
+        m = VertexQueue(h.fpu)
+        m.load_elf(h.objdump, elf)
+        m.xmtrx[:] = list(map(f32_to_bits, mat_identity()))
+        palette = [0xff123456 ^ (i * 0x10101) for i in range(256)]
+        m.write_words(lut, palette)
+        center = [f32_to_bits(320.), f32_to_bits(240.)]
+        for path in ('screen', 'direct', 'linear'):
+            for count in (0, 3, 4, 7, 30, 79, 128):
+                expected = []
+                corners = []
+                for i in range(count):
+                    j = i if path == 'linear' else (127 - 17 * i) % 128
+                    x, y, z = j - 64., 32. - j, float(1 << (j % 4))
+                    inv = bits_to_f32(h.fpu.fsrra(f32_to_bits(z * z)))
+                    screen = [320 + inv * x, 240 + inv * y, inv]
+                    if path == 'screen':
+                        m.write_floats(points + j * 16, [*screen, z])
+                    else:
+                        m.write_floats(points + j * 12, [x, y, z])
+                    flags = 0x2000 | (0x1000 if i == count - 1 or i == 2 and count >= 6 else 0)
+                    color = (i * 11) % 256
+                    uv = [0x3f003f00 + i] if indexed else [f32_to_bits(i / 128), f32_to_bits(-i / 64)]
+                    if indexed:
+                        corners.extend([j * 16 | flags | color << 16, *uv])
+                    else:
+                        corners.extend([j * 16 | flags << 16, *uv, palette[color]])
+                    cmd = 0xe0000000 | ((flags & 0x1000) << 16)
+                    expected.append([cmd, *map(f32_to_bits, screen), *uv, palette[color]])
+                m.write_words(src, corners)
+                m.packets = []
+                args = [dst, points, src, count]
+                entry = syms['screen' if path == 'screen' else 'direct']
+                end = m.run(entry, args, center, [lut if indexed else 0, path == 'linear'])
+                self.assertEqual(end, dst + 32 * count)
+                self.assertEqual(m.packets, expected, (path, count))
+
+    def test_stage_palette_packets(self):
+        self.check_stage_packets(True)
+
+    def test_stage_float_uv_packets(self):
+        self.check_stage_packets(False)
 
     def test_direction_and_interpolation(self):
         obj = self.harness.compile_unit(ROOT / 'engine/dc/math.c', 'motion_math')

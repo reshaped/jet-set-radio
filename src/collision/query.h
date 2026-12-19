@@ -120,6 +120,9 @@ typedef struct {
 void init_collisions(void);
 void clear_collisions(void);
 void clear_special(void);
+#if defined(DREAMCAST) && defined(NONMATCHING)
+void release_collisions(void);
+#endif
 
 /* these allocate a query with tag, which the free_ functions release. the
  * port returns null when memory runs out */

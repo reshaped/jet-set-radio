@@ -1,5 +1,5 @@
+#include <stddef.h>
 #include "readout.h"
-#include "../../sdk/ninja/debugvq.h"
 
 /* each glyph's five columns, its left first, with the top row in bit 0. a
  * glyph's 8 by 8 cell keeps its last row and its last three columns clear.
@@ -79,16 +79,23 @@ void readout_font(struct nj_debug_texture *font)
                 pattern & (1 << i) ? 0xffff : 0;
         }
     }
-    /* the game prints ASCII from the glyphs' lower half. the readout's glyphs
-     * take the upper half, so c's glyph is c | 0x80 */
-    for (unsigned c = '('; c <= 'Z'; ++c) {
-        unsigned char *squares = font->glyphs[twiddle(c & 15, (c >> 4) | 8)];
-        for (unsigned x = 0; x < 8; x += 2) {
-            unsigned a = x < 5 ? face[c][x] : 0;
-            unsigned b = x < 4 ? face[c][x + 1] : 0;
-            for (unsigned y = 0; y < 8; y += 2) {
-                unsigned pattern = (a >> y & 3) | ((b >> y & 3) << 2);
-                squares[twiddle(x / 2, y / 2)] = READOUT_FIRST_ENTRY + pattern;
+    /* Populate both the standard ASCII half (0..127) for njPrint/njPrintC
+     * and the readout half (0x80..0xff) for readout_print. */
+    for (unsigned half = 0; half <= 8; half += 8) {
+        for (unsigned code = 32; code < 127; ++code) {
+            unsigned lookup = (code >= 'a' && code <= 'z') ? (code - 32) : code;
+            const unsigned char *glyph =
+                (lookup < sizeof(face) / sizeof(face[0])) ? face[lookup] : NULL;
+            unsigned char *squares =
+                font->glyphs[twiddle(code & 15, (code >> 4) | half)];
+            for (unsigned x = 0; x < 8; x += 2) {
+                unsigned a = (glyph && x < 5) ? glyph[x] : 0;
+                unsigned b = (glyph && x < 4) ? glyph[x + 1] : 0;
+                for (unsigned y = 0; y < 8; y += 2) {
+                    unsigned pattern = (a >> y & 3) | ((b >> y & 3) << 2);
+                    squares[twiddle(x / 2, y / 2)] =
+                        READOUT_FIRST_ENTRY + pattern;
+                }
             }
         }
     }

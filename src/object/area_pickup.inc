@@ -45,6 +45,7 @@ void PICKUP(draw)(AreaPickup *pickup)
 {
     if (in_range_a(pickup->position.x, pickup->position.z) &&
         in_view_a(&pickup->position)) {
+        begin_prop_draw(&pickup->task);
         translate(pickup->position.x, pickup->position.y, pickup->position.z);
         scale_matrix(pickup->scale, pickup->scale, pickup->scale);
         if (pickup->model) {
@@ -58,6 +59,7 @@ void PICKUP(draw)(AreaPickup *pickup)
                             pickup->frame, MESH_MODIFIER);
             }
         }
+        end_prop_draw(&pickup->task);
     }
 }
 

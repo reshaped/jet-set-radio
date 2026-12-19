@@ -20,7 +20,7 @@ enum SpawnPlayback {
 enum SpawnState { SPAWN_WAIT, SPAWN_PLAY, SPAWN_STOP, SPAWN_REMOVE };
 enum SpawnPulse { PULSE_IDLE, PULSE_EXPAND, PULSE_CONTRACT };
 
-typedef struct {
+typedef struct SpawnTask {
     Task task;
     int state;
     StageSpawn *spawn;
@@ -44,7 +44,19 @@ typedef struct {
     int has_pair, pulse;
     float scale;
     Model *left, *right;
+#if defined(NONMATCHING) && SHINE_SCENERY
+    /* The root travels on the animation, independently of task.matrix. */
+    struct {
+        Model *model;
+        KeyMotion *motion;
+        const void *tracks;
+        unsigned frames;
+        float frame;
+        int half;
+    } sample;
+#else
     int reserved_models[6];
+#endif
     SoundEffect *sound;
     int sound_id, armed;
 } SpawnTask;

@@ -2,12 +2,22 @@
  * port_midpoint writes each blended matrix into its task. it points each
  * skater at a pose in this file's buffers, and port_restore undoes both. the
  * game's motions aren't written */
+/* GCC may rewrite reciprocal normalization across the software quaternion
+ * conversion. Keep the host midpoint reference independent of that rewrite. */
+#if defined(__GNUC__) && !defined(__clang__) && !defined(__sh__)
+#pragma GCC optimize("no-reciprocal-math")
+#endif
 #include <sh4zam/shz_matrix.h>
 #include <sh4zam/shz_quat.h>
 #include <sh4zam/shz_mem.h>
 #include "port.h"
 #include "motion/allocate.h"
 #include "player/player.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "enemy/pedestrians/npc_route.h"
+#include "motion/math.h"
+#include "stages/spawn_task.h"
+#endif
 
 /* port_capture keeps poses for at most MAX_SKATERS skaters, with MAX_JOINTS
  * joints among them. ATTACHMENT_JOINT is the head, which a skater's
@@ -40,31 +50,30 @@ typedef struct {
     Motion *source, midpoint;
     const MotionTrack *tracks;
     JointKey *keys;
-    unsigned count;
+    unsigned count, mover;
     int attachment_saved;
     float attachment[4][4];
 } PoseSnapshot;
 
-/* tools/gcc.py compiles the port with -fpack-struct=4, which caps a member's
- * alignment at 4. packing to 16 lets matrix keep shz_mat4x4_t's alignment,
- * which the assert on _Alignof(TaskSnapshot) checks */
-#pragma pack(push, 16)
+/* Keep the two cache lines of a matrix together. The producer list can
+ * check identity without fetching the old transform. */
 typedef struct {
-    shz_mat4x4_t matrix;
-    Task *owner;
     TaskCallback draw;
-    int slot;
-    PoseSnapshot *pose;
+    short slot;
+#if defined(DREAMCAST) && SHINE_SCENERY
+    unsigned short generation;
+#else
+    Task *owner;
+#endif
 } TaskSnapshot;
-#pragma pack(pop)
 
+_Static_assert(TASK_COUNT <= 32767, "task slots must fit in a short");
 _Static_assert(sizeof(((Task *)0)->matrix) == sizeof(shz_mat4x4_t),
                "Task and SH4ZAM matrix sizes must match");
 _Static_assert(sizeof(((Task *)0)->matrix[0]) == sizeof(shz_vec4_t),
                "Task matrix rows must hold one SH4ZAM vector");
-_Static_assert(_Alignof(TaskSnapshot) >= _Alignof(shz_mat4x4_t),
-               "TaskSnapshot must preserve SH4ZAM matrix alignment");
 
+static _Alignas(32) shz_mat4x4_t matrices[TASK_COUNT];
 static TaskSnapshot movers[TASK_COUNT];
 static PoseSnapshot poses[MAX_SKATERS];
 static MotionTrack tracks[MAX_JOINTS];
@@ -121,7 +130,10 @@ static PoseSnapshot *capture_pose(const Player *player)
         }
         unsigned rotation = flags & ROTATION_CHANNELS;
         if (rotation == CHANNEL_SHORT_ANGLES) {
-            key->packed = *(const ShortAngles *)track->rotations;
+            const ShortAngles *a = track->rotations;
+            key->packed.x = a->x;
+            key->packed.y = a->y;
+            key->packed.z = a->z;
         } else if (rotation == CHANNEL_QUATERNION) {
             key->quaternion = *(const Quaternion *)track->rotations;
         } else if (rotation == CHANNEL_ROTATION) {
@@ -192,8 +204,7 @@ static int sample_attachment(Player *player, PoseSnapshot *pose)
         return 0;
     }
     JointMatrix joints[] = {{ATTACHMENT_JOINT, player->joint_matrix}, {-1, 0}};
-    shz_memcpy4(pose->attachment, player->joint_matrix,
-                sizeof pose->attachment);
+    shz_memcpy4_16(pose->attachment, player->joint_matrix);
     njUnitMatrix(0);
     int sampled =
         motion_matrices(player->model, player->current_pose, 0, joints);
@@ -232,22 +243,20 @@ static int is_rigid(const shz_mat4x4_t *m)
            shz_vec3_distance_sqr(shz_vec3_cross(x, y), z) < cross_tolerance;
 }
 
-static int blend_matrix(TaskSnapshot *mover)
+/* Compare the stored bits, including signed zero. The snapshot doubles as
+ * the final draw's restore buffer, so even a tiny movement must be saved. */
+static int same_row(const void *a, const void *b)
 {
-    shz_mat4x4_t previous = mover->matrix;
-    shz_mat4x4_t *current = &mover->matrix;
-    float (*matrix)[4] = mover->owner->matrix;
-    /* this copy replaces the matrix at capture in mover->matrix with the
-     * current one, which port_restore puts back. a task's matrix is only
-     * 4-byte aligned, hence shz_memcpy4 */
-    shz_memcpy4(current, matrix, sizeof *current);
-    if (shz_vec3_distance_sqr(previous.pos.xyz, current->pos.xyz) >=
-        CUT_DISTANCE * CUT_DISTANCE) {
-        return 0;
-    }
-    /* halfway takes previous's position before the rotation's blend
-     * overwrites previous */
-    shz_vec4_t halfway = shz_vec4_lerp(previous.pos, current->pos, .5F);
+    const shz_alias_uint32_t *left = a, *right = b;
+    return ((left[0] ^ right[0]) | (left[1] ^ right[1]) | (left[2] ^ right[2]) |
+            (left[3] ^ right[3])) == 0;
+}
+
+static void blend_rotation(shz_mat4x4_t *current, float matrix[4][4])
+{
+    shz_mat4x4_t previous = *current;
+    /* Task matrices have only four-byte alignment. */
+    shz_memcpy4_16(current, matrix);
     if ((!shz_vec3_equal(previous.left.xyz, current->left.xyz) ||
          !shz_vec3_equal(previous.up.xyz, current->up.xyz) ||
          !shz_vec3_equal(previous.forward.xyz, current->forward.xyz)) &&
@@ -257,44 +266,210 @@ static int blend_matrix(TaskSnapshot *mover)
         shz_mat4x4_set_rotation_quat(&previous, q);
         shz_memcpy4(matrix, previous.elem2D, 3 * sizeof *matrix);
     }
+}
+
+static int blend_matrix(shz_mat4x4_t *saved, Task *task)
+{
+    float (*matrix)[4] = task->matrix;
+    int fixed_basis = same_row(&saved->left, matrix[0]) &&
+                      same_row(&saved->up, matrix[1]) &&
+                      same_row(&saved->forward, matrix[2]);
+    if (fixed_basis && same_row(&saved->pos, matrix[3])) {
+        /* A stationary skater can still be changing pose. */
+        return 1;
+    }
+    shz_vec4_t position =
+        shz_vec4_init(matrix[3][0], matrix[3][1], matrix[3][2], matrix[3][3]);
+    if (shz_vec3_distance_sqr(saved->pos.xyz, position.xyz) >=
+        CUT_DISTANCE * CUT_DISTANCE) {
+        return 0;
+    }
+    shz_vec4_t halfway = shz_vec4_lerp(saved->pos, position, .5F);
+    if (fixed_basis) {
+        saved->pos = position;
+    } else {
+        blend_rotation(saved, matrix);
+    }
     shz_memcpy4(matrix[3], &halfway, sizeof halfway);
     return 1;
 }
 
+#if defined(DREAMCAST) && SHINE_SCENERY
+static int moving_spawn(const SpawnTask *child)
+{
+    KeyMotion *motion = child->motion;
+    return child->state == SPAWN_PLAY && !child->pulse && motion &&
+           motion->tracks && motion->frames > 1 &&
+           motion->channels == (CHANNEL_POSITION | CHANNEL_ROTATION) &&
+           !(motion->interpolation & KEY_INTERPOLATION_MASK);
+}
+
+static void capture_spawn(SpawnTask *child)
+{
+    KeyMotion *motion = child->motion;
+    child->sample.half = 0;
+    if (!moving_spawn(child)) {
+        child->sample.motion = 0;
+        return;
+    }
+    child->sample.model = child->model;
+    child->sample.motion = motion;
+    child->sample.tracks = motion->tracks;
+    child->sample.frames = motion->frames;
+    child->sample.frame = child->frame;
+}
+
+static void blend_spawn(SpawnTask *child)
+{
+    KeyMotion *motion = child->motion;
+    float before = child->sample.frame;
+    float after = child->frame;
+    /* Both Shibuya roads restart at the other end of town. A wrap,
+     * a stopped task or a changed model uses the current phase. */
+    if (!moving_spawn(child) || motion != child->sample.motion ||
+        motion->tracks != child->sample.tracks ||
+        motion->frames != child->sample.frames ||
+        child->model != child->sample.model || !finite_float(before) ||
+        !finite_float(after) || !finite_float(child->speed) || before < 0 ||
+        after <= before || after > motion->frames - 1 ||
+        after != before + child->speed) {
+        return;
+    }
+    child->sample.frame = (before + after) * 0.5F;
+    child->sample.half = 1;
+}
+
+static int is_pedestrian(TaskCallback draw)
+{
+    return draw == draw_npc || draw == draw_alt_npc;
+}
+
+static void capture_pedestrian(RouteNpc *npc)
+{
+    Motion *motion = npc->motion;
+    npc->sample.half = 0;
+    npc->sample.motion = 0;
+    if (!motion || !motion->tracks || npc->frame >= motion->frames ||
+        (npc->flags & (NPC_HIDDEN | NPC_CULLED))) {
+        return;
+    }
+    npc->sample.model = npc->model;
+    npc->sample.motion = motion;
+    npc->sample.tracks = motion->tracks;
+    npc->sample.index = motion->index;
+    npc->sample.frames = motion->frames;
+    npc->sample.frame = npc->frame;
+    npc->sample.state = npc->state;
+    npc->sample.yaw = npc->yaw;
+}
+
+static void blend_pedestrian(RouteNpc *npc)
+{
+    Motion *motion = npc->motion;
+    if (!motion || motion != npc->sample.motion ||
+        motion->tracks != npc->sample.tracks ||
+        motion->index != npc->sample.index ||
+        motion->frames != npc->sample.frames || motion->frames < 2 ||
+        npc->model != npc->sample.model || npc->state != npc->sample.state ||
+        npc->state < NPC_WALK || npc->state > NPC_FALLEN ||
+        npc->state == NPC_START_REACTION || npc->frame >= motion->frames ||
+        (npc->flags & NPC_HIDDEN)) {
+        return;
+    }
+
+    /* Only these states advance with loop_npc_motion. A reset to frame
+     * zero in any other state is a cut. */
+    unsigned next = npc->sample.frame + 1;
+    if (next == motion->frames &&
+        (npc->state == NPC_WALK || npc->state == NPC_IDLE_LOOP ||
+         npc->state == NPC_FALLEN ||
+         (npc->state == NPC_REACT && npc->task.draw == draw_alt_npc))) {
+        next = 0;
+    }
+    if (next == npc->frame) {
+        npc->sample.half = 1;
+        npc->sample.yaw = port_half_angle(npc->sample.yaw, npc->yaw);
+    }
+}
+#endif
+
 void port_capture(void)
 {
     pose_count = joint_count = mover_count = 0;
+#if defined(DREAMCAST) && SHINE_SCENERY
+    for (unsigned i = 0; i < port_task_count; ++i) {
+        int slot = port_task_slots[i];
+#else
     for (int slot = 0; slot < TASK_COUNT; ++slot) {
+#endif
         Task *task = tasks[slot];
-        if (task && task->draw &&
-            (task->flags & (TASK_NEW | TASK_MATRIX)) == TASK_MATRIX) {
-            TaskSnapshot *mover = &movers[mover_count++];
-            mover->owner = task;
-            mover->slot = slot;
-            mover->draw = task->draw;
-            mover->pose = task->draw == (TaskCallback)draw_player
-                              ? capture_pose((Player *)task)
-                              : 0;
-            shz_memcpy4(&mover->matrix, task->matrix, sizeof mover->matrix);
+        if (!task || !task->draw ||
+            (task->flags & (TASK_NEW | TASK_MATRIX | TASK_AT_REST)) !=
+                TASK_MATRIX) {
+            continue;
         }
+        TaskSnapshot *mover = &movers[mover_count];
+        mover->slot = slot;
+        mover->draw = task->draw;
+#if defined(DREAMCAST) && SHINE_SCENERY
+        mover->generation = port_task_generation[slot];
+        if (is_pedestrian(task->draw)) {
+            capture_pedestrian(NPC(task));
+        } else if (task->draw == (TaskCallback)draw_stage_spawn) {
+            capture_spawn((SpawnTask *)task);
+        }
+#else
+        mover->owner = task;
+#endif
+        if (task->draw == (TaskCallback)draw_player) {
+            PoseSnapshot *pose = capture_pose((Player *)task);
+            if (pose) {
+                pose->mover = mover_count;
+            }
+        }
+        shz_memcpy4_16(&matrices[mover_count++], task->matrix);
     }
 }
 
-/* a new task in a slot can have the old one's address and draw callback. so
- * neither tells the two apart. unlink_task sets task_used for its task's
- * slot until the next tick, and such a slot doesn't blend */
+/* task_used stays set even if a slot is recycled enough times in one
+ * tick to wrap its generation. */
+static Task *snapshot_owner(const TaskSnapshot *mover)
+{
+    int slot = mover->slot;
+    if (slot < 0 || task_used[slot]) {
+        return 0;
+    }
+#if defined(DREAMCAST) && SHINE_SCENERY
+    return port_task_generation[slot] == mover->generation ? tasks[slot] : 0;
+#else
+    return tasks[slot] == mover->owner ? mover->owner : 0;
+#endif
+}
+
 void port_midpoint(void)
 {
     for (unsigned i = 0; i < mover_count; ++i) {
         TaskSnapshot *mover = &movers[i];
-        Task *task = tasks[mover->slot];
-        if (task_used[mover->slot] || task != mover->owner ||
-            task->draw != mover->draw ||
+        Task *task = snapshot_owner(mover);
+        if (!task || task->draw != mover->draw ||
             (task->flags & (TASK_MATRIX | TASK_NEW)) != TASK_MATRIX ||
-            !blend_matrix(mover)) {
-            mover->owner = 0;
-        } else if (mover->pose && !blend_pose((Player *)task, mover->pose)) {
-            mover->pose = 0;
+            !blend_matrix(&matrices[i], task)) {
+            mover->slot = -1;
+            continue;
+        }
+#if defined(DREAMCAST) && SHINE_SCENERY
+        if (is_pedestrian(mover->draw)) {
+            blend_pedestrian(NPC(task));
+        } else if (mover->draw == (TaskCallback)draw_stage_spawn) {
+            blend_spawn((SpawnTask *)task);
+        }
+#endif
+    }
+    for (unsigned i = 0; i < pose_count; ++i) {
+        PoseSnapshot *pose = &poses[i];
+        Player *player = (Player *)snapshot_owner(&movers[pose->mover]);
+        if (!player || !blend_pose(player, pose)) {
+            pose->source = 0;
         }
     }
 }
@@ -302,19 +477,25 @@ void port_midpoint(void)
 void port_restore(void)
 {
     for (unsigned i = 0; i < mover_count; ++i) {
-        TaskSnapshot *mover = &movers[i];
-        if (mover->owner && tasks[mover->slot] == mover->owner &&
-            !task_used[mover->slot]) {
-            shz_memcpy4(mover->owner->matrix, &mover->matrix,
-                        sizeof mover->matrix);
-            if (mover->pose) {
-                Player *player = (Player *)mover->owner;
-                PoseSnapshot *pose = mover->pose;
-                player->current_pose = pose->source;
-                if (pose->attachment_saved) {
-                    shz_memcpy4(player->joint_matrix, pose->attachment,
-                                sizeof pose->attachment);
-                }
+        Task *task = snapshot_owner(&movers[i]);
+        if (task) {
+            shz_memcpy4_16(task->matrix, &matrices[i]);
+#if defined(DREAMCAST) && SHINE_SCENERY
+            if (is_pedestrian(movers[i].draw)) {
+                NPC(task)->sample.half = 0;
+            } else if (movers[i].draw == (TaskCallback)draw_stage_spawn) {
+                ((SpawnTask *)task)->sample.half = 0;
+            }
+#endif
+        }
+    }
+    for (unsigned i = 0; i < pose_count; ++i) {
+        PoseSnapshot *pose = &poses[i];
+        Player *player = (Player *)snapshot_owner(&movers[pose->mover]);
+        if (pose->source && player) {
+            player->current_pose = pose->source;
+            if (pose->attachment_saved) {
+                shz_memcpy4_16(player->joint_matrix, pose->attachment);
             }
         }
     }

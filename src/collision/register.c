@@ -3,11 +3,16 @@
 
 Segment *create_segment(int tag)
 {
+#if defined(DREAMCAST) && defined(NONMATCHING)
+    Segment *segment =
+        allocate_collision_bytes(sizeof(Segment), COLLISION_KIND_query);
+#else
     Segment *segment = syMalloc(sizeof(Segment));
 #ifdef NONMATCHING
     if (!segment) {
         return 0;
     }
+#endif
 #endif
     segment->tag = tag;
     return segment;
@@ -48,11 +53,16 @@ void free_segment(Segment *segment)
 
 Sphere *create_sphere(int tag)
 {
+#if defined(DREAMCAST) && defined(NONMATCHING)
+    Sphere *sphere =
+        allocate_collision_bytes(sizeof(Sphere), COLLISION_KIND_query);
+#else
     Sphere *sphere = syMalloc(sizeof(Sphere));
 #ifdef NONMATCHING
     if (!sphere) {
         return 0;
     }
+#endif
 #endif
     sphere->tag = tag;
     return sphere;
@@ -76,11 +86,16 @@ void free_sphere(Sphere *sphere)
 
 Capsule *create_capsule(int tag)
 {
+#if defined(DREAMCAST) && defined(NONMATCHING)
+    Capsule *capsule =
+        allocate_collision_bytes(sizeof(Capsule), COLLISION_KIND_query);
+#else
     Capsule *capsule = syMalloc(sizeof(Capsule));
 #ifdef NONMATCHING
     if (!capsule) {
         return 0;
     }
+#endif
 #endif
     capsule->tag = tag;
     return capsule;

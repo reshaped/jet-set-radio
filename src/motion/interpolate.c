@@ -1,6 +1,8 @@
 #include "ninja_memory.h"
 #include "motion/blend.h"
-#ifdef NONMATCHING
+#if defined(DREAMCAST) && defined(__sh__) && defined(NONMATCHING)
+#include <sh4zam/shz_quat.h>
+#elif defined(NONMATCHING)
 #include <math.h>
 #endif
 
@@ -17,7 +19,12 @@ void interpolate_quaternion(Quaternion *out, Quaternion *a, Quaternion *b,
     } else if (weight == 1) {
         njMemCopy(out, b, sizeof(Quaternion));
     } else {
-#ifdef NONMATCHING
+#if defined(DREAMCAST) && defined(__sh__) && defined(NONMATCHING)
+        shz_quat_t qa = shz_quat_load_wxyz(a);
+        shz_quat_t qb = shz_quat_load_wxyz(b);
+        shz_quat_store_wxyz(
+            shz_quat_normalize_or(shz_quat_lerp(qa, qb, weight), qa), out);
+#elif defined(NONMATCHING)
         /* the port takes the shorter arc and normalizes the blend. the original
          * does neither */
         float dot = a->w * b->w + a->x * b->x + a->y * b->y + a->z * b->z;

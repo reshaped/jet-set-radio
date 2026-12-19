@@ -1,5 +1,6 @@
 #include "motion/sampling.h"
 #include "motion/fade.h"
+#include "motion/mesh.h"
 
 FadeRenderer fade_renderers[MOTION_FORMAT_COUNT] = {
     draw_angle_fade, draw_quaternion_fade, draw_short_fade};
@@ -26,12 +27,17 @@ int draw_motion_fade(Model *model, Motion *base, Motion *other,
         motion_sample_format(other, other_frame) != format) {
         return 0;
     }
+    if (!model) {
+        return 1;
+    }
 #endif
     sample_motion(&base_state, base, base_frame);
     base_state.mode = mode;
     sample_motion(&other_state, other, other_frame);
     other_state.mode = mode;
+    begin_pose_draw(mode);
     fade_renderers[format](model, &base_state, &other_state, weight);
+    end_pose_draw(mode);
     return 1;
 }
 
@@ -52,7 +58,7 @@ void draw_angle_fade(Model *model, MotionState *base, MotionState *other,
                       weight);
         fade_scale(model, base_scales, base, other_scales, other, weight);
         if (model->mesh) {
-            mesh_renderers[base->mode](model->mesh);
+            draw_pose_mesh(base->mode, model->mesh);
         }
         ++base->track;
         ++other->track;
@@ -81,7 +87,7 @@ void draw_quaternion_fade(Model *model, MotionState *base, MotionState *other,
                         weight);
         fade_scale(model, base_scales, base, other_scales, other, weight);
         if (model->mesh) {
-            mesh_renderers[base->mode](model->mesh);
+            draw_pose_mesh(base->mode, model->mesh);
         }
         ++base->track;
         ++other->track;
@@ -110,7 +116,7 @@ void draw_short_fade(Model *model, MotionState *base, MotionState *other,
                             weight);
         fade_scale(model, base_scales, base, other_scales, other, weight);
         if (model->mesh) {
-            mesh_renderers[base->mode](model->mesh);
+            draw_pose_mesh(base->mode, model->mesh);
         }
         ++base->track;
         ++other->track;

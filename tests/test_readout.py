@@ -13,6 +13,7 @@ class ReadoutTest(unittest.TestCase):
             for flags in ([], ["-DJGR_PAL50"]):
                 with self.subTest(flags=flags):
                     subprocess.run(["cc", "-std=c99", "-O2", *flags, "-DNONMATCHING",
-                                    "-Iengine/dc", "-idirafter", "sdk/include", "tests/readout.c",
+                                    "-Iengine/dc", "-Iexternal/shine/include",
+                                    "-idirafter", "sdk/include", "tests/readout.c",
                                     "engine/dc/readout.c", "engine/dc/font.c", "-o", exe], check=True)
                     subprocess.run([exe], check=True)

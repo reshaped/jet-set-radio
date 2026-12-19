@@ -159,7 +159,7 @@ static KMDWORD field_toggle = 1;
 /* clear slot_busy. with vsync_wait 0, the countdown runs out at every blank
  * it counts, so count_down never clears slot_busy. once vsync_wait grows, a
  * stale slot_busy would let a blank through early */
-void kmiClearVsyncRetry(void)
+void vsync_retry_clear(void)
 {
     slot_busy = 0;
 }

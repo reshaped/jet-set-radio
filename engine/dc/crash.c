@@ -1,14 +1,20 @@
-/* the crash screen, drawn straight into the frame buffer the display scans
- * out. it allocates nothing and uses no renderer, so it works with the
- * allocator locked or the renderer busy */
+/* Crash screen drawn directly into scanout VRAM without heap or PVR calls. */
 #if defined(DREAMCAST) || defined(CRASH_TEST)
 #include "crash.h"
+#include "port.h"
 #include "stages/stage_time.h"
 #include "task/stage.h"
+#include <shine/dc_hw.h>
+
+extern volatile Int _nj_fatal_err_callback_;
 
 #ifdef DREAMCAST
-#include <kmistat.h>
-#include <shinobi.h>
+#include <machine.h>
+/* Only the timer calls are needed here. shinobi.h and the game disagree
+ * on the C type of the free-running counter. */
+Sint32 syTmrInt1Set(Uint32 count, void (*func)(void *), void *arg);
+void syTmrInt1Cancel(void);
+
 #define REG(address) (*(volatile Uint32 *)(address))
 #define FB_R_CTRL REG(0xa05f8044)
 #define FB_R_SOF1 REG(0xa05f8050)
@@ -53,7 +59,7 @@ enum {
     VRAM_BYTES = 8 * 1024 * 1024,
     STACK_WORDS = 512,
     MAX_CALLERS = 12,
-    HANG_SECONDS = 30,
+    STARTUP_SECONDS = 30,
     STALL_SECONDS = 10
 };
 
@@ -80,7 +86,7 @@ static Uint16 glyph(char c)
     return c == '+' ? 002720 : 0;
 }
 
-/* FB_R_CTRL's depth field, which picks a pixel's bytes */
+/* FB_R_CTRL's depth field */
 #define FB_DEPTH_SHIFT 2
 #define FB_DEPTH_MASK 3
 
@@ -154,6 +160,7 @@ static const char *cause(Uint32 code)
     case 0x060:
         return "TLB MISS";
     case 0x080:
+        return "INITIAL PAGE WRITE";
     case 0x0a0:
     case 0x0c0:
         return "PAGE PROTECTION";
@@ -242,16 +249,113 @@ static void callers(Uint32 sp)
     }
 }
 
-static void report(const Frame *f, Uint32 sp, const Uint32 bank[8], Uint32 code,
-                   Uint32 detail, const char *hang)
+static void clear_screen(void)
 {
-    static const char *const groups[] = {"R00", "R04", "R08", "R12"};
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLUMNS; x++) {
             screen[y][x] = ' ';
         }
     }
     text(1, 2, "JET SET RADIO");
+}
+
+static volatile int drive_error, drive_detail;
+static volatile unsigned drive_fad;
+
+void crash_disc_error(int error, int detail, unsigned fad)
+{
+    drive_detail = detail;
+    drive_fad = fad;
+    drive_error = error;
+}
+
+static void last_read(unsigned row)
+{
+    if (drive_error) {
+        text(row, 2, "LAST GD          EXT          FAD");
+        hex(row, 10, drive_error, 8);
+        hex(row, 23, drive_detail, 8);
+        hex(row, 36, drive_fad, 8);
+    }
+}
+
+/* Sample the main loop independently of the display interrupt. A rising
+ * update or draw count on a frozen picture means the CPU is still running. */
+static void graphics_status(void)
+{
+    const volatile Presentation *p = &presentation;
+    const volatile ShineHwStats *st = shine_hw_stats();
+    text(3, 2, "UPD           DRAW           SHOW");
+    hex(3, 6, p->ticks, 8);
+    hex(3, 21, p->pictures, 8);
+    hex(3, 36, st->shown, 8);
+    text(6, 2, "BLANK           TA    GPU    FLIP    ERR");
+    hex(6, 8, st->blanks, 8);
+    hex(6, 21, st->ta_busy, 1);
+    hex(6, 28, st->core_busy, 1);
+    hex(6, 36, st->flip_pending, 1);
+    hex(6, 43, (Uint32)_nj_fatal_err_callback_, 2);
+    text(11, 2, "SENT    DONE    BANK   DISP    READY");
+    hex(11, 7, st->lists_sent, 2);
+    hex(11, 15, st->lists_done, 2);
+    hex(11, 23, st->active_ta_bank, 1);
+    hex(11, 30, st->display_fb, 2);
+    hex(11, 39, st->ready_count, 2);
+}
+
+static void task_heap_report(unsigned id, unsigned bytes, unsigned total,
+                             unsigned largest)
+{
+    clear_screen();
+    text(1, 18, "TASK HEAP ERROR");
+    text(2, 2, "TASK            BYTES");
+    hex(2, 7, id, 8);
+    hex(2, 24, bytes, 8);
+    text(4, 2, "TOTAL FREE           LARGEST");
+    hex(4, 13, total, 8);
+    hex(4, 31, largest, 8);
+    graphics_status();
+    last_read(18);
+}
+
+static void collision_heap_report(unsigned kind, unsigned bytes, unsigned total,
+                                  unsigned largest)
+{
+    clear_screen();
+    text(1, 18, "COLLISION HEAP ERROR");
+    text(2, 2, "POOL            BYTES");
+    hex(2, 7, kind, 8);
+    hex(2, 24, bytes, 8);
+    text(4, 2, "TOTAL FREE           LARGEST");
+    hex(4, 13, total, 8);
+    hex(4, 31, largest, 8);
+    graphics_status();
+    text(17, 2, "STAGE        AREA        TICK");
+    hex(17, 8, stage_number, 4);
+    hex(17, 20, stage_area, 4);
+    hex(17, 32, stage_elapsed, 8);
+    last_read(18);
+}
+
+static void dma_report(Uint32 source, Uint32 remaining, Uint32 control)
+{
+    clear_screen();
+    text(1, 18, "HANG");
+    text(2, 2, "TA DMA RESET TIMEOUT");
+    graphics_status();
+    text(7, 2, "SRC           LEFT           CHCR");
+    hex(7, 6, source, 8);
+    hex(7, 21, remaining, 8);
+    hex(7, 36, control, 8);
+    last_read(18);
+}
+
+static void report(const Frame *f, Uint32 sp, const Uint32 bank[8], Uint32 code,
+                   Uint32 detail, const char *hang)
+{
+    static const char *const groups[] = {"R00", "R04", "R08", "R12"};
+    clear_screen();
+    graphics_status();
     text(1, 18, hang ? "HANG" : "CRASH");
     if (hang) {
         text(2, 2, hang);
@@ -286,6 +390,7 @@ static void report(const Frame *f, Uint32 sp, const Uint32 bank[8], Uint32 code,
     hex(17, 8, stage_number, 4);
     hex(17, 20, stage_area, 4);
     hex(17, 32, stage_elapsed, 8);
+    last_read(18);
 }
 
 typedef struct {
@@ -293,7 +398,8 @@ typedef struct {
     unsigned idle, stalled;
 } Watch;
 
-static const char *check_progress(Watch *w, Uint32 flips, Uint32 blanks)
+static const char *check_progress(Watch *w, Uint32 flips, Uint32 blanks,
+                                  Uint32 ticks)
 {
     w->idle = flips == w->flips ? w->idle + 1 : 0;
     w->stalled = blanks == w->blanks ? w->stalled + 1 : 0;
@@ -302,7 +408,9 @@ static const char *check_progress(Watch *w, Uint32 flips, Uint32 blanks)
     if (w->stalled >= STALL_SECONDS) {
         return "NO VBLANK";
     }
-    return w->idle >= HANG_SECONDS ? "NO FRAME SWAP" : NULL;
+    /* Allow the initial disc loads their longer grace period. */
+    unsigned limit = ticks ? STALL_SECONDS : STARTUP_SECONDS;
+    return w->idle >= limit ? "NO FRAME SWAP" : NULL;
 }
 
 #ifdef DREAMCAST
@@ -328,8 +436,44 @@ static _Noreturn void stop(void)
     }
 }
 
+_Noreturn void crash_task_heap(unsigned id, unsigned bytes, unsigned total,
+                               unsigned largest)
+{
+    crash_watch_stop();
+    task_heap_report(id, bytes, total, largest);
+    stop();
+}
+
+_Noreturn void crash_collision_heap(unsigned kind, unsigned bytes,
+                                    unsigned total, unsigned largest)
+{
+    crash_watch_stop();
+    collision_heap_report(kind, bytes, total, largest);
+    stop();
+}
+
+_Noreturn void crash_dma_stuck(Uint32 source, Uint32 remaining, Uint32 control)
+{
+    crash_watch_stop();
+    dma_report(source, remaining, control);
+    stop();
+}
+
+_Noreturn void crash_archive(const char *name, int error)
+{
+    crash_watch_stop();
+    clear_screen();
+    text(1, 18, "ARCHIVE ERROR");
+    text(3, 2, name);
+    text(5, 2, "ADXF");
+    hex(5, 7, error, 8);
+    last_read(7);
+    stop();
+}
+
 _Noreturn void crash_exception(const Frame *frame)
 {
+    crash_watch_stop();
     Uint32 sp;
     __asm__ volatile("stc sgr,%0" : "=r"(sp));
     capture(frame, sp, EXPEVT, NULL);
@@ -340,11 +484,14 @@ _Noreturn void crash_exception(const Frame *frame)
  * interrupt found, is the next word, then bank 0's R0 to R7. the 32 float
  * registers syIntMasterISR pushed lie above those, and its Frame above them */
 #define SAVED_SGR 1
+#define SAVED_BANK0 2
 #define SAVED_FRAME 42
 
 _Noreturn void crash_interrupt(Uint16 code, const Uint32 *saved)
 {
-    capture((const Frame *)(saved + SAVED_FRAME), saved[SAVED_SGR], code, NULL);
+    crash_watch_stop();
+    report((const Frame *)(saved + SAVED_FRAME), saved[SAVED_SGR],
+           saved + SAVED_BANK0, code, TEA, NULL);
     stop();
 }
 
@@ -362,8 +509,9 @@ enum { ONE_SECOND = 50000000 / 64 - 1 };
  * replaces the screen */
 static void tick(void *arg)
 {
-    const char *hang = check_progress(&watch, kmiIntStatisticData.shown,
-                                      kmiIntStatisticData.blanks);
+    const volatile Presentation *p = &presentation;
+    const volatile ShineHwStats *st = shine_hw_stats();
+    const char *hang = check_progress(&watch, st->shown, st->blanks, p->ticks);
     (void)arg;
     if (hang) {
         Uint32 sp;
@@ -373,14 +521,17 @@ static void tick(void *arg)
         capture((const Frame *)(sp - sizeof(Frame)), sp, 0, hang);
         draw(VIDEO_RAM, FB_R_CTRL, FB_R_SOF1, FB_R_SOF2);
     }
-    ticking = syTmrInt1Set(ONE_SECOND, tick, NULL) == SYD_TMR_ERR_OK;
+    ticking = syTmrInt1Set(ONE_SECOND, tick, NULL) == 0;
 }
 
 void crash_watch_start(void)
 {
-    watch =
-        (Watch){kmiIntStatisticData.shown, kmiIntStatisticData.blanks, 0, 0};
-    ticking = syTmrInt1Set(ONE_SECOND, tick, NULL) == SYD_TMR_ERR_OK;
+    const volatile ShineHwStats *st = shine_hw_stats();
+    watch = (Watch){st->shown, st->blanks, 0, 0};
+    /* syTmrInit only takes over Timer 0. The watchdog owns Timer 1 in
+     * this build. Stop any inherited count before syTmrInt1Set checks it. */
+    syTmrInt1Cancel();
+    ticking = syTmrInt1Set(ONE_SECOND, tick, NULL) == 0;
 }
 
 void crash_watch_stop(void)

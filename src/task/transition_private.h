@@ -43,6 +43,10 @@ void setup_transition(Transition *task);
  * clears the task's slot pointer. the slot then stays taken, and no later
  * call takes it */
 int acquire_transition(Transition *task);
+#ifdef NONMATCHING
+/* Close the current member without giving up the transition's slot. */
+void close_transition_member(TransitionSlot *slot);
+#endif
 /* for a task that holds the slot, close its handle, free the slot and set
  * TRANSITION_DELETE */
 void release_transition(Transition *task);

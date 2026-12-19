@@ -52,8 +52,9 @@ int sphere_depth_visible(Vec3 *center, float radius, float distance,
                          float *depth);
 /* sphere_visible, for a sphere at the current matrix's origin */
 int origin_visible(float radius, float distance);
-/* Ninja's chunk draws, through the current matrix. the caller must bracket
- * these two with njGetkmPointer and njSetkmPointer. each returns -1 for a mesh
+/* Ninja's chunk draws, through the current matrix. bracket these two with
+ * njGetkmPointer and njSetkmPointer unless Shine owns the list cursors.
+ * each returns -1 for a mesh
  * that njCnkModelClip rejects under NJD_CONTROL_3D_MODEL_CLIP, and otherwise 0
  */
 int _njCnkEasyDrawModel(Mesh *mesh);
@@ -77,40 +78,94 @@ void draw_visible_simple(Mesh *mesh);
 void draw_toon_model(Mesh *mesh);
 
 #ifdef NONMATCHING
-/* the port draws all of a motion's toon meshes between one njGetkmPointer and
- * njSetkmPointer. draw_toon_object draws a tree the same way, and
- * draw_toon_joint draws one mesh without the pair. the original makes the pair
- * of calls around every mesh, in draw_toon_model */
+/* A whole skeleton shares Ninja's list cursors. The walkers only change
+ * the matrix between meshes. Passes that open their own lists, including
+ * shadows and depth edits, still go through their usual entry points. */
 void njGetkmPointer(void);
 void njSetkmPointer(void);
 void draw_toon_joint(void *mesh);
+#if SHINE_SCENERY
+void begin_toon_draw(void);
+#endif
+
+static inline int shared_joint_list(int mode)
+{
+#if SHINE_SCENERY
+    return mode == MESH_TOON || mode == MESH_EASY || mode == MESH_SIMPLE;
+#else
+    return mode == MESH_TOON;
+#endif
+}
 
 static inline void begin_joint_draw(int mode)
 {
+#if SHINE_SCENERY
     if (mode == MESH_TOON) {
+        begin_toon_draw();
+        return;
+    }
+#endif
+#if !defined(DREAMCAST) || !SHINE_SCENERY
+    if (shared_joint_list(mode)) {
         njGetkmPointer();
     }
+#endif
 }
 
 static inline void draw_joint_mesh(int mode, Mesh *mesh)
 {
-    if (mode == MESH_TOON) {
+    switch (mode) {
+    case MESH_TOON:
         draw_toon_joint(mesh);
-    } else {
+        break;
+#if SHINE_SCENERY
+    case MESH_EASY:
+        _njCnkEasyDrawModel(mesh);
+        break;
+    case MESH_SIMPLE:
+        _njCnkSimpleDrawModel(mesh);
+        break;
+#endif
+    default:
         mesh_renderers[mode](mesh);
+        break;
     }
 }
 
 static inline void end_joint_draw(int mode)
 {
-    if (mode == MESH_TOON) {
+#if defined(DREAMCAST) && SHINE_SCENERY
+    /* Model writers retain their cursor until a list switch or a reader
+     * needs it. njGetkmPointer, the stage and the flip each publish it. */
+    (void)mode;
+#else
+    if (shared_joint_list(mode)) {
         njSetkmPointer();
     }
+#endif
 }
 #else
 #define begin_joint_draw(mode) ((void)0)
 #define draw_joint_mesh(mode, mesh) mesh_renderers[mode](mesh)
 #define end_joint_draw(mode) ((void)0)
+#endif
+
+/* The baseline batches only draw_motion and draw_motion_frame. Shine
+ * also shares cursors across the pose, key, layer and attachment walks. */
+#ifdef NONMATCHING
+#if SHINE_SCENERY
+#define begin_pose_draw begin_joint_draw
+#define draw_pose_mesh draw_joint_mesh
+#define draw_key_mesh draw_toon_joint
+#define end_pose_draw end_joint_draw
+#endif
+#endif
+
+#ifndef begin_pose_draw
+#define begin_pose_draw(mode) ((void)0)
+#define draw_pose_mesh(mode, mesh) mesh_renderers[mode](mesh)
+#define draw_key_mesh draw_toon_model
+#define end_pose_draw(mode) ((void)0)
 #endif
 
 #endif

@@ -9,6 +9,51 @@
 #include "collision/body_model.h"
 #include "sound/playback.h"
 
+#ifdef NONMATCHING
+/* Init can run under the spawner's transform. Cache a fixed placement
+ * only after its first update under the stationary parent. A new parent
+ * or a moving prop needs a fresh matrix. */
+static inline int reuse_stage_matrix(Task *task, int stationary)
+{
+    unsigned flags = task->flags;
+    task->flags = flags | TASK_MATRIX;
+    if (!stationary || (flags & TASK_NEW)) {
+        task->flags &= ~TASK_AT_REST;
+        return 0;
+    }
+    task->flags |= TASK_AT_REST;
+    return flags & TASK_AT_REST;
+}
+
+static inline int reuse_prop_matrix(Task *task, int stationary)
+{
+    return reuse_stage_matrix(task, stationary && task->parent &&
+                                        task->parent->id == TASK_STAGE_EFFECTS);
+}
+
+/* These props test world coordinates before they need a model matrix.
+ * The scheduler still applies the matrix for follow and repeat passes. */
+#define PROP_DRAW_FLAGS TASK_DEFER_MATRIX
+static inline void begin_prop_draw(Task *task)
+{
+    if (!task->work) {
+        njPushMatrixEx();
+        njMultiMatrix(0, MATRIX_ARG(task->matrix));
+    }
+}
+
+static inline void end_prop_draw(Task *task)
+{
+    if (!task->work) {
+        njPopMatrixEx();
+    }
+}
+#else
+#define PROP_DRAW_FLAGS 0
+#define begin_prop_draw(task)
+#define end_prop_draw(task)
+#endif
+
 /* what a falling prop's upward speed loses each thirtieth of a second */
 #define PROP_GRAVITY 0.098F
 /* the spins a hit gives a thrown prop about X, Y and Z, in 1/65536 turns.
