@@ -1,4 +1,5 @@
 #include "motion/walkers.h"
+#include "motion/mesh.h"
 #include "motion/sampling.h"
 #include "motion/transform.h"
 
@@ -14,6 +15,9 @@ int motion_render_points(Model *model, Motion *motion, float frame, int mode,
         (unsigned)mode >= MESH_MODE_COUNT) {
         return 0;
     }
+    if (!model) {
+        return 1;
+    }
 #else
     int format = motion_formats[motion->index];
 #endif
@@ -21,7 +25,9 @@ int motion_render_points(Model *model, Motion *motion, float frame, int mode,
     state.mode = mode;
     target = *targets;
     joint = 0;
+    begin_pose_draw(mode);
     render_point_walkers[format](model, &state, &target, &joint);
+    end_pose_draw(mode);
     return 1;
 }
 
@@ -37,7 +43,7 @@ void render_points_rotation(Model *model, MotionState *state,
         transform_rotation(model, rotation, state);
         transform_scale(model, scale, state);
         if (model->mesh) {
-            mesh_renderers[state->mode](model->mesh);
+            draw_pose_mesh(state->mode, model->mesh);
         }
         if (*joint == (*target)->joint) {
             if ((*target)->count > 0) {
@@ -68,7 +74,7 @@ void render_points_short_rotation(Model *model, MotionState *state,
         transform_short_rotation(model, rotation, state);
         transform_scale(model, scale, state);
         if (model->mesh) {
-            mesh_renderers[state->mode](model->mesh);
+            draw_pose_mesh(state->mode, model->mesh);
         }
         if (*joint == (*target)->joint) {
             if ((*target)->count > 0) {

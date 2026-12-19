@@ -76,6 +76,7 @@ static inline void attach_target(StageTarget *target, StageObject *object)
         delete_task(&target->task);
         return;
     }
+    target->task.flags |= TASK_DEFER_MATRIX;
 #endif
     target->anchor = find_target_anchor(&object->position, &object->rotation);
     if (target->anchor) {

@@ -13,6 +13,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
+      - run: python3 tools/vendor_shine.py --check
       - run: make check build/gdi build/shckit
       - name: Check formatting
         run: |

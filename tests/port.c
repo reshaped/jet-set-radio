@@ -6,12 +6,12 @@
 #endif
 #define DC_ENGINE_SDK_TU
 #include <math.h>
-#include <kamui.h>
+#include <shine/dc_hw.h>
 #include <dc/render.h>
+#include <dc/timing.h>
 #include "port.h"
 #include "meter.h"
-#include "scenery.h"
-#include "../sdk/ninja/njcnkparams.h"
+#include "preferences.h"
 #include "profile.h"
 #include "motion/aim.h"
 #include "motion/angles.h"
@@ -26,6 +26,7 @@
 #include "task/draw.h"
 #include "hud/hud_meters.h"
 #include "stages/group.h"
+#include "stages/lights.h"
 #include "stages/stage_cells.h"
 #include "enemy/patrol_car/patrol_car.h"
 #include "enemy/police_bike/police_bike.h"
@@ -41,8 +42,12 @@
  * late split ticks lasts as long */
 #define HALF_SECOND_TICKS ((GAME_TICKS_PER_SECOND + 1) / 2)
 
-volatile struct kmi_interrupt_statistics kmiIntStatisticData;
-KMDWORD kmGetCurrentVertexOffset(KMINT32 list)
+static volatile ShineHwStats fake_hw_stats;
+const volatile ShineHwStats *shine_hw_stats(void)
+{
+    return &fake_hw_stats;
+}
+unsigned ninja_list_words(unsigned list)
 {
     assert(presentation.page == READOUT_TASKS);
     return (list + 1) * 256 + 128 * port_is_midpoint();
@@ -50,9 +55,20 @@ KMDWORD kmGetCurrentVertexOffset(KMINT32 list)
 static HudTimer timer;
 static int animation, light_steps, stage_draws, vehicle_draws[3];
 static Task *spawn;
+int cell_light_enabled;
+Vec3 camera_light_direction, cell_direction;
+
+void njCalcVector(NinjaMatrix *matrix, Vec3 *src, Vec3 *dst)
+{
+    assert(port_is_midpoint() && cell_light_enabled);
+    assert(!matrix && src == &cell_direction);
+    *dst = (Vec3){src->z, src->y, -src->x};
+}
 
 void step_cell_lighting(void)
 {
+    assert(!port_is_midpoint());
+    assert(camera_light_direction.x == 0 && camera_light_direction.z == 1);
     ++light_steps;
 }
 static int camera_cut, camera_reused, look_up;
@@ -80,6 +96,9 @@ void draw_stage_group(Task *t)
     port_step_lights();
     if (!port_is_midpoint()) {
         ++animation;
+    } else if (cell_light_enabled) {
+        assert(fabsf(camera_light_direction.x - 1) < .001F);
+        assert(camera_light_direction.z == 0);
     }
     ++stage_draws;
 }
@@ -111,18 +130,26 @@ float view_tangent;
 
 static PlayerView view;
 static Task rider;
-static unsigned clock_count, frame_start, update_cost, draw_cost;
+static unsigned clock_count, frame_start, update_cost, draw_cost, meter_cost;
+static unsigned callback_cost, hit_cost;
+static int hit_tick, after_restore;
 Uint32 _nj_wait_vsync_in_, _nj_wait_vsync_out_;
-static PKMCALLBACKFUNC wait_callback;
-static unsigned captures, printed;
-static int no_wait;
+static ShineHwCallback wait_callback;
+static void *wait_callback_arg;
+static unsigned captures, restores, printed;
+static int no_wait, load_fixed;
 static int flips, updates, draws, vsync_wait = 2, offscreen, submitted, reused;
 static float rider_x[2], camera_x[2], basis[2], aspect, vertex, scale;
+static float updated_x;
 static unsigned seed[2];
 static Command *history;
 
 unsigned syTmrGetCount(void)
 {
+    /* Simulate work inside the midpoint and final flip callbacks. */
+    if (timing_phase == TIMING_PREPARE) {
+        clock_count += draws == 1 ? 30 : 60;
+    }
     return clock_count;
 }
 int render_enabled(void)
@@ -145,18 +172,40 @@ void update_peripherals(void)
 void njRenderStart(void)
 {
 }
-KMSTATUS kmSetWaitVsyncCallback(PKMCALLBACKFUNC callback, void *argument)
+void shine_hw_set_wait_callback(ShineHwCallback callback, void *argument)
 {
-    assert(!argument);
     wait_callback = callback;
-    return 0;
+    wait_callback_arg = argument;
+}
+
+ShineHwFlip shine_hw_last_flip(void)
+{
+    assert(0);
+    return (ShineHwFlip){0};
+}
+
+uint32_t ninja_last_flip_release(uint32_t start, uint32_t end)
+{
+    (void)start;
+    return end - callback_cost;
 }
 
 void njFlipFrameBuffer(void)
 {
-    assert(!wait_callback);
+    assert(draws == 1 && wait_callback);
     _nj_wait_vsync_in_ = clock_count;
-    clock_count = _nj_wait_vsync_out_ = frame_start + BLANK_COUNTS;
+    if (!no_wait) {
+        wait_callback(wait_callback_arg);
+        assert(rider.matrix[3][0] == updated_x);
+        if (wait_callback) {
+            assert(hit_cost && hit_tick < updates);
+            wait_callback(wait_callback_arg);
+            assert(hit_tick == updates && !wait_callback);
+        }
+        ++restores;
+    }
+    clock_count = _nj_wait_vsync_out_ =
+        frame_start + BLANK_COUNTS + callback_cost;
     flips++;
 }
 void njSetWaitVsyncCount(int n)
@@ -174,6 +223,9 @@ void readout_print(int x, int y, const char *s, unsigned color)
     if (y == 400 && strstr(s, " FPS ")) {
         assert(!strcmp(s, presentation.smooth ? ADAPTIVE_FPS " AUTO"
                                               : FIXED_FPS " FIXED"));
+    }
+    if (y == 108) {
+        clock_count += meter_cost;
     }
     ++printed;
 }
@@ -261,7 +313,7 @@ void njControl3D(Uint32 flag)
 void njSetTextureInfo(NJS_TEXINFO *info, Uint16 *tex, Sint32 type, Sint32 width,
                       Sint32 height)
 {
-    assert(info && tex && type == (KM_TEXTURE_RECTANGLE | KM_TEXTURE_RGB565) &&
+    assert(info && tex && type == RECTANGLE_RGB565 &&
            width == (Sint32)SPLASH_TEX_W && height == (Sint32)SPLASH_TEX_H);
     info->texaddr = tex;
 }
@@ -642,6 +694,33 @@ static void turn_test(void)
                  .draw = draw_rider,
                  .matrix = {{1}, {0, 1}, {0, 0, 1}, {0, 0, 0, 1}}};
     tasks[5] = &body;
+    /* Even when the task stayed put, a draw cannot change the final pose. */
+    float final[4][4];
+    memcpy(final, body.matrix, sizeof final);
+    port_capture();
+    port_midpoint();
+    assert(!memcmp(final, body.matrix, sizeof final));
+    body.matrix[0][0] = body.matrix[3][0] = 42;
+    port_restore();
+    assert(!memcmp(final, body.matrix, sizeof final));
+
+    /* A fixed basis and a tiny translation still move halfway. Preserve
+     * the updated matrix's exact bits, including the fourth component. */
+    const float step = 0x1p-26F;
+    port_capture();
+    body.matrix[3][1] = step;
+    port_midpoint();
+    assert(body.matrix[3][1] == step / 2);
+    port_restore();
+    assert(body.matrix[3][1] == step);
+    port_capture();
+    unsigned sign = 1U << 31;
+    memcpy(&body.matrix[1][3], &sign, sizeof sign);
+    memcpy(final, body.matrix, sizeof final);
+    port_midpoint();
+    port_restore();
+    assert(!memcmp(final, body.matrix, sizeof final));
+
     port_capture();
     body.matrix[0][0] = body.matrix[1][1] = 0;
     body.matrix[0][1] = 1;
@@ -696,9 +775,20 @@ static void turn_test(void)
     tasks[5] = 0;
 }
 
+void check_collisions(void)
+{
+    assert(hit_cost && hit_tick < updates && rider.matrix[3][0] == updated_x);
+    hit_tick = updates;
+    after_restore += draws == 1;
+    clock_count += hit_cost;
+}
+
 void update_game(void)
 {
     ++updates;
+    if (load_fixed) {
+        presentation.smooth = 0;
+    }
     if (spawn) {
         tasks[16] = spawn;
         spawn = 0;
@@ -712,9 +802,47 @@ void update_game(void)
         view.current.direction = (Vec3){-.6F, .8F, 0};
     }
     rider.matrix[3][0] += 4;
+    updated_x = rider.matrix[3][0];
     rider.matrix[0][0] = -1;
     rider.matrix[2][2] = -1;
     clock_count += update_cost;
+#if SHINE_SCENERY
+    if (hit_cost) {
+        port_check_collisions();
+    }
+#endif
+}
+
+/* Two scenery trees, one modifier and an unrelated actor. The actor and
+ * scenery projection peak on different pictures. */
+static void draw_timed_scene(void)
+{
+    TimingPhase actor = timing_begin(TIMING_PROJECT);
+    assert(actor == TIMING_OFF);
+    clock_count += port_is_midpoint() ? 300 : 100;
+    timing_end(actor);
+
+    TimingPhase tree = timing_begin(TIMING_VISIBILITY);
+    clock_count += 100;
+    TimingPhase project = timing_begin(TIMING_PROJECT);
+    clock_count += port_is_midpoint() ? 200 : 500;
+    timing_end(project);
+    TimingPhase materials = timing_begin(TIMING_MATERIALS);
+    clock_count += 100;
+    TimingPhase strips = timing_begin(TIMING_STRIPS);
+    clock_count += 200;
+    timing_end(strips);
+    clock_count += 50;
+    timing_end(materials);
+    clock_count += 100;
+    timing_end(tree);
+
+    tree = timing_begin(TIMING_VISIBILITY);
+    clock_count += 50;
+    timing_end(tree);
+    TimingPhase modifier = timing_begin(TIMING_MODIFIER);
+    clock_count += 200;
+    timing_end(modifier);
 }
 
 void draw_frame(void)
@@ -725,8 +853,16 @@ void draw_frame(void)
     if (port_is_midpoint()) {
         camera_area = 3;
         camera_cell = 15;
+    } else {
+        assert(!hit_cost || hit_tick == updates);
+        assert(!wait_callback && rider.matrix[3][0] == updated_x);
     }
     clock_count += draw_cost;
+    if (presentation.page == READOUT_PHASES) {
+        draw_timed_scene();
+    } else {
+        assert(timing_phase == TIMING_OFF);
+    }
     rider.draw(&rider);
     if (tasks[TASK_STAGE]) {
         tasks[TASK_STAGE]->draw(tasks[TASK_STAGE]);
@@ -755,40 +891,139 @@ static void step(int pictures, unsigned blanks)
     frame_start += BLANK_COUNTS * blanks;
     _nj_wait_vsync_in_ = clock_count;
     if (wait_callback && !no_wait) {
-        wait_callback(0);
+        wait_callback(wait_callback_arg);
         assert(!wait_callback);
         ++captures;
     }
-    kmiIntStatisticData.blanks += blanks;
-    kmiIntStatisticData.shown += draws;
+    fake_hw_stats.blanks += blanks;
+    fake_hw_stats.shown += draws;
     flips = draws = 0;
     printed = 0;
-    clock_count = _nj_wait_vsync_out_ = frame_start;
+    clock_count = _nj_wait_vsync_out_ = frame_start + callback_cost;
     assert(!port_frame());
     assert(updates == before + 1 && draws == pictures);
+    assert(!hit_cost || hit_tick == updates);
     assert(flips == (pictures == 2) && vsync_wait == (pictures == 2 ? 1 : 2));
     assert(!wide_draw && wide_anchor == WIDE_MIDDLE && queue_tail == &history);
 }
 
-/* run the warmup. smooth splits a tick only after three ticks of one picture
- * that keep within budget */
+/* Elastic 60 Hz pacing warms up in 1 tick (`WARMUP_TICKS = 1`). */
 static void warmup(void)
 {
-    for (int i = 0; i < 3; i++) {
-        step(1, 2);
-    }
+    step(1, 2);
 }
 
-/* check that the current hold lasts hold ticks, counting the tick that
- * started it. run out the rest, then warm up and split a tick */
-static void retry(unsigned hold)
+#if SHINE_SCENERY
+static void hit_stage(Task *stage)
 {
-    assert(presentation.hold_ticks == hold);
-    for (unsigned i = 1; i < hold; ++i) {
-        step(1, 2);
-    }
+    (void)stage;
+}
+
+static void stage_change_test(void)
+{
+    Task stage = {.draw = hit_stage};
+    tasks[TASK_STAGE] = &stage;
+    /* Loading another stage can recycle both the task slot and address.
+     * Start a fresh 1-tick warmup even if the player camera survives the load.
+     */
+    task_used[TASK_STAGE] = 1;
+    step(1, 2);
+    task_used[TASK_STAGE] = 0;
+    assert(!presentation.hold_ticks);
+    step(2, 2);
+    tasks[TASK_STAGE] = NULL;
+}
+
+static void hit_overlap_test(void)
+{
+    Task stage = {.draw = hit_stage};
+    Task player = {0};
+    tasks[TASK_STAGE] = &stage;
+    tasks[TASK_PLAYER] = &player;
+    queue_paused = 1;
+    step(1, 2);
+    queue_paused = 0;
+    draw_cost = BLANK_COUNTS - 3750;
+    fake_hw_stats.ta_wait = 1000;
+    fake_hw_stats.shown_render_time = BLANK_COUNTS - 500;
+    update_cost = 2800;
+    hit_cost = 200;
+    /* A hardware transfer fault resets warmup for one tick (`RENDER ERROR`). */
+    ++fake_hw_stats.ta_timeouts;
+    warmup();
+    assert(!after_restore);
+    step(2, 2);
+    assert(after_restore == 1);
+    no_wait = 1;
+    step(2, 2);
+    no_wait = 0;
+    assert(after_restore == 2);
+    camera_cut = 1;
+    step(1, 2);
+    camera_cut = 0;
+    assert(after_restore == 2);
     warmup();
     step(2, 2);
+    assert(after_restore == 3);
+    draw_cost = update_cost = hit_cost = 0;
+    fake_hw_stats.ta_wait = fake_hw_stats.shown_render_time = 0;
+    tasks[TASK_STAGE] = tasks[TASK_PLAYER] = NULL;
+}
+#endif
+
+static void snapshot_test(void)
+{
+    queue_paused = 1;
+    step(1, 2);
+    queue_paused = 0;
+    unsigned before = captures;
+    warmup();
+    assert(captures == before && wait_callback);
+#if SHINE_SCENERY
+    /* A render fault after capture cancels the split and warms up cleanly. */
+    ++fake_hw_stats.ta_timeouts;
+    step(1, 2);
+#else
+    step(2, 2);
+#endif
+    assert(captures == before + 1 && wait_callback);
+    /* A camera change after the capture also cancels the split. */
+    camera_reused = 1;
+    step(1, 2);
+    camera_reused = 0;
+    assert(captures == before + 2 && !wait_callback);
+    warmup();
+    /* Neither flip waits. The first split needs a fresh snapshot and
+     * must restore the rider before the final draw. */
+    unsigned previous = restores;
+    no_wait = 1;
+    step(2, 2);
+    no_wait = 0;
+    assert(captures == before + 2 && restores == previous);
+    assert(rider_x[0] == updated_x - 2 && rider_x[1] == updated_x);
+    step(2, 2);
+    assert(captures == before + 3 && restores == previous + 1);
+    /* A save loaded during the update can also cancel the split. */
+    load_fixed = 1;
+    step(1, 2);
+    assert(!presentation.smooth && !wait_callback);
+    load_fixed = 0;
+    presentation.smooth = 1;
+    warmup();
+    step(2, 2);
+}
+
+static void spike_recovery_test(void)
+{
+    /* An update lasting at least 1.5 vertical blanks skips one midpoint. The
+     * next tick can split immediately. */
+    update_cost = BLANK_COUNTS + BLANK_COUNTS / 2;
+    step(1, 2);
+    update_cost = 0;
+    step(2, 2);
+    for (int i = 0; i < GAME_TICKS_PER_SECOND; ++i) {
+        step(2, 2);
+    }
 }
 
 /* press the shortcut that turns the meter to its next page, and check the
@@ -809,6 +1044,26 @@ static const ReadoutSample *page(enum ReadoutPage mode, int pictures)
     return meter_sample();
 }
 
+static void readout_pages_test(void)
+{
+    assert(page(READOUT_FPS, 2));
+    /* L+R+LEFT is no shortcut, and reaches gameplay. */
+    triggers[0] = (Triggers){255, 255};
+    buttons[0] = (Buttons){.pressed = PAD_LEFT};
+    step(2, 2);
+    assert(buttons[0].pressed == PAD_LEFT);
+    assert(triggers[0].left == 255 && triggers[0].right == 255);
+    for (int next = READOUT_TIMES; next < READOUT_COUNT; ++next) {
+        triggers[0] = (Triggers){255, 255};
+        buttons[0] = (Buttons){.pressed = PAD_B};
+        step(2, 2);
+        assert(buttons[0].pressed == PAD_B);
+        assert(triggers[0].left == 255 && triggers[0].right == 255);
+        assert(page(next, 2));
+    }
+    assert(!page(READOUT_OFF, 2));
+}
+
 static void meter_test(void)
 {
     /* a flip that returns without waiting never runs the capture callback.
@@ -823,20 +1078,57 @@ static void meter_test(void)
     assert(captures == before + 1);
     update_cost = 2000;
     draw_cost = 3400;
-    kmiIntStatisticData.ta_time = 1100;
-    kmiIntStatisticData.render_time = 5100;
+    fake_hw_stats.ta_wait = 1100;
+    fake_hw_stats.shown_render_time = 5100;
     const ReadoutSample *sample = page(READOUT_FPS, 2);
     assert(printed == 2 && sample->fps == 2 * GAME_TICKS_PER_SECOND &&
            sample->tick_rate == GAME_TICKS_PER_SECOND);
+    /* The vblank callback after each release belongs to the next picture.
+     * WAIT ends at that release, so no part of the callback counts twice. */
+    meter_cost = 120;
+    callback_cost = 250;
     sample = page(READOUT_TIMES, 2);
+    meter_cost = callback_cost = 0;
     assert(sample->smooth && sample->wide);
     assert(sample->ticks == HALF_SECOND_TICKS &&
            sample->splits == HALF_SECOND_TICKS && !sample->hold);
     assert(sample->update.mean == update_cost &&
            sample->draw.mean == draw_cost);
-    assert(sample->busy.peak == 6500 && sample->busy.mean == 5500);
+    assert(sample->other_cpu.mean == 370 && sample->other_cpu.peak == 370);
+    assert(sample->cpu.peak == 5770 && sample->cpu.mean == 4770);
+    assert(sample->busy.peak == 6870 && sample->busy.mean == 5870);
+    assert(sample->wait.mean == BLANK_COUNTS - sample->busy.mean);
+    assert(sample->wait.peak == BLANK_COUNTS - 4870);
     assert(sample->render.peak == 5100 && sample->ta.mean == 1100);
     assert(sample->late == 0);
+#if SHINE_SCENERY
+    /* STEP includes the scan during the flip. CPU and BUSY stop at
+     * submission and transfer respectively. */
+    Task stage = {.draw = hit_stage};
+    Task player = {0};
+    tasks[TASK_STAGE] = &stage;
+    tasks[TASK_PLAYER] = &player;
+    hit_cost = 200;
+    for (int i = 0; i < 2 * HALF_SECOND_TICKS; ++i) {
+        step(2, 2);
+    }
+    sample = meter_sample();
+    assert(sample->update.mean == 2200 && sample->update.peak == 2200);
+    assert(sample->cpu.mean == 4400 && sample->busy.mean == 5500);
+    assert(!sample->other_cpu.mean && !sample->other_cpu.peak);
+    /* Without a wait, the final picture pays for the entire scan. */
+    no_wait = 1;
+    for (int i = 0; i < 2 * HALF_SECOND_TICKS; ++i) {
+        step(2, 2);
+    }
+    no_wait = 0;
+    sample = meter_sample();
+    assert(sample->update.mean == 2200 && sample->update.peak == 2200);
+    assert(sample->cpu.mean == 4500 && sample->busy.mean == 5600);
+    assert(!sample->other_cpu.mean && !sample->other_cpu.peak);
+    hit_cost = 0;
+    tasks[TASK_STAGE] = tasks[TASK_PLAYER] = NULL;
+#endif
     /* toggling smooth starts a new meter sample. turning it back on splits a
      * tick only after the warmup */
     triggers[0] = (Triggers){255, 255};
@@ -854,60 +1146,55 @@ static void meter_test(void)
     warmup();
     assert(presentation.smooth && !meter_sample());
     step(2, 2);
-    /* each sample's hold names what kept its ticks from splitting. here that
-     * is a paused queue, then a warmup picture that overran a blank. "CPU +
-     * TA" means the CPU's time overran only once the TA's time was added */
+    /* Record the reason for each hold separately. The paused queue comes
+     * first, then a slow update. */
     queue_paused = 1;
     for (int i = 0; i <= HALF_SECOND_TICKS; i++) {
         step(1, 2);
     }
     assert(!strcmp(meter_sample()->hold, "PAUSED"));
     queue_paused = 0;
-    kmiIntStatisticData.render_time = BLANK_COUNTS;
-    for (int i = 0; i < 2 * HALF_SECOND_TICKS; i++) {
+    warmup();
+    update_cost = BLANK_COUNTS + BLANK_COUNTS / 2;
+    for (int i = 0; i < HALF_SECOND_TICKS; i++) {
         step(1, 2);
     }
-    assert(!strcmp(meter_sample()->hold, "GPU RENDER"));
+    assert(!strcmp(meter_sample()->hold, "UPDATE"));
     assert(meter_sample()->fps == GAME_TICKS_PER_SECOND &&
            !meter_sample()->splits);
-    kmiIntStatisticData.render_time = 0;
-    draw_cost = BLANK_COUNTS - update_cost - 500;
-    for (int i = 0; i < HALF_SECOND_TICKS; i++) {
-        step(1, 2);
-    }
-    assert(!strcmp(meter_sample()->hold, "CPU + TA"));
-    draw_cost += 600;
-    for (int i = 0; i < HALF_SECOND_TICKS; i++) {
-        step(1, 2);
-    }
-    assert(!strcmp(meter_sample()->hold, "CPU"));
-    kmiIntStatisticData.render_time = BLANK_COUNTS;
-    draw_cost = BLANK_COUNTS - update_cost - kmiIntStatisticData.ta_time;
-    for (int i = 0; i < HALF_SECOND_TICKS; i++) {
-        step(1, 2);
-    }
-    assert(!strcmp(meter_sample()->hold, "CPU + TA + GPU"));
-    draw_cost = BLANK_COUNTS - update_cost;
-    for (int i = 0; i < HALF_SECOND_TICKS; i++) {
-        step(1, 2);
-    }
-    assert(!strcmp(meter_sample()->hold, "CPU + GPU"));
-    /* costs a few hundred timer counts short of a blank still let a tick
-     * split */
-    draw_cost = BLANK_COUNTS - update_cost - 600;
-    kmiIntStatisticData.ta_time = 200;
-    kmiIntStatisticData.render_time = BLANK_COUNTS - 500;
-    warmup();
-    step(2, 2);
-    draw_cost = update_cost = 0;
-    kmiIntStatisticData.ta_time = kmiIntStatisticData.render_time = 0;
+    draw_cost = update_cost = callback_cost = 0;
+    fake_hw_stats.ta_wait = fake_hw_stats.shown_render_time = 0;
     assert(page(READOUT_CACHE, 2)->fps == 2 * GAME_TICKS_PER_SECOND);
     assert(page(READOUT_TASKS, 2)->tick_rate == GAME_TICKS_PER_SECOND);
     assert(meter_sample()->lists.opaque == 320);
     assert(meter_sample()->peak_lists.translucent == 896);
     assert(meter_sample()->lists.punch == 1344);
-    assert(meter_sample()->peak_lists.shadows == 1792);
+    assert(meter_sample()->peak_lists.opaque_modifier == 640);
+    assert(meter_sample()->peak_lists.trans_modifier == 1152);
+    update_cost = 700;
+    fake_hw_stats.ta_wait = 300;
+    fake_hw_stats.shown_render_time = 1900;
+    const ReadoutPhases *p = &page(READOUT_PHASES, 2)->phases;
+    unsigned n = (2 * HALF_SECOND_TICKS + 4) / 5;
+    unsigned midpoints = (n + 1) / 2;
+    unsigned finals = n / 2;
+    assert(p->sampled == n && p->pictures == 2 * HALF_SECOND_TICKS);
+    assert(p->visibility.mean == 250 && p->visibility.peak == 250);
+    assert(p->project.mean == (200 * midpoints + 500 * finals) / n);
+    assert(p->project.peak == 500 && p->materials.mean == 150);
+    assert(p->strips.mean == 200 && p->modifier.mean == 200);
+    assert(p->other_draw.mean == (300 * midpoints + 100 * finals) / n);
+    assert(p->other_draw.peak == 300);
+    assert(p->draw.mean == (1300 * midpoints + 1400 * finals) / n);
+    assert(p->draw.peak == 1400);
+    assert(p->cpu.mean == (2000 * midpoints + 1400 * finals) / n);
+    assert(p->cpu.peak == 2000 && p->ta.mean == 300 && p->render.mean == 1900);
+    assert(p->prepare.mean == (30 * midpoints + 60 * finals) / n);
+    assert(p->prepare.peak == 60);
+    update_cost = 0;
+    fake_hw_stats.ta_wait = fake_hw_stats.shown_render_time = 0;
     assert(!page(READOUT_OFF, 2) && !printed);
+    assert(timing_phase == TIMING_OFF);
 }
 
 static void frame_test(void)
@@ -940,13 +1227,14 @@ static void frame_test(void)
     assert(fabsf(basis[0]) < .001F && basis[1] == -1);
     assert(_rnext == 1 && seed[0] == seed[1]);
     assert(camera_area == 2 && camera_cell == 7);
+    assert(captures == 1 && restores == 1);
     /* a task whose slot was released and taken again in the update isn't
      * blended */
     reused = 1;
     step(2, 2);
     assert(rider_x[0] == 8 && rider_x[1] == 8);
     reused = 0;
-    /* only the final picture steps the stage's animation and lights. it alone
+    /* only the final picture steps the stage's animation and fades. it alone
      * keeps the enemy flags a vehicle's draw sets. a vehicle spawned or reused
      * in the update is no different */
     StageGroupTask stage = {.group = 3, .buffer = &animation};
@@ -967,7 +1255,10 @@ static void frame_test(void)
     tasks[14] = &patrol_car.task;
     tasks[15] = &police_bike.task;
     spawn = &sedan.task;
+    cell_direction.z = 3;
+    camera_light_direction.z = 1;
     for (int tick = 1; tick <= 2; ++tick) {
+        cell_light_enabled = tick == 1;
         reused = tick == 2;
         step(2, 2);
         assert(animation == tick && light_steps == tick &&
@@ -1021,28 +1312,17 @@ static void frame_test(void)
     offscreen = 0;
     warmup();
     step(2, 2);
-    update_cost = BLANK_COUNTS;
-    step(1, 2);
-    update_cost = 0;
-    /* the TA, the render and the update each hold off splitting while they
-     * overrun a blank */
-    kmiIntStatisticData.ta_time = BLANK_COUNTS;
-    step(1, 1);
-    warmup();
-    kmiIntStatisticData.ta_time = 0;
-    kmiIntStatisticData.render_time = BLANK_COUNTS;
-    warmup();
-    step(1, 2);
-    kmiIntStatisticData.render_time = 0;
-    update_cost = BLANK_COUNTS;
-    step(1, 2);
-    step(1, 1);
-    update_cost = 0;
-    warmup();
-    step(2, 2);
+#if SHINE_SCENERY
+    hit_overlap_test();
+#endif
+    snapshot_test();
+    spike_recovery_test();
+#if SHINE_SCENERY
+    stage_change_test();
+#endif
     meter_test();
-    /* PAD_LEFT isn't one of the shortcut's buttons. with both triggers down,
-     * the game still sees it and the triggers */
+    readout_pages_test();
+    /* With the meter off, the game still sees left and both triggers. */
     triggers[0] = (Triggers){255, 255};
     buttons[0] = (Buttons){.pressed = PAD_LEFT};
     step(2, 2);
@@ -1050,41 +1330,14 @@ static void frame_test(void)
            !printed);
     triggers[0] = (Triggers){0};
     buttons[0] = (Buttons){0};
-    /* a split tick is late when it spans more than two blanks. three late
-     * ones start a hold. here they straddle the start of a second. the count
-     * covers the last GAME_TICKS_PER_SECOND split ticks, not the clock's
-     * second, so they still start one */
-    while (presentation.ticks % GAME_TICKS_PER_SECOND !=
-           GAME_TICKS_PER_SECOND - 1) {
-        step(2, 2);
-    }
+    /* Elastic 60 Hz pacing counts late split ticks (> 2 blanks) without
+     * imposing a multi-second 30-FPS lockout. */
+    unsigned late = presentation.late;
     step(2, 3);
     step(2, 2);
     step(2, 3);
-    step(1, 3);
-    assert(presentation.late == 3);
-    retry(HALF_SECOND_TICKS);
-    /* a hold doubles the next one until a second of split ticks is on time.
-     * here the last three of that second are late, so this hold is twice the
-     * first */
-    for (int i = 0; i < GAME_TICKS_PER_SECOND - 3; ++i) {
-        step(2, 2);
-    }
     step(2, 3);
-    step(2, 3);
-    step(1, 3);
-    retry(2 * HALF_SECOND_TICKS);
-    /* two late ticks a second back no longer count. a second of split ticks
-     * on time brings the next hold back to its first length */
-    step(2, 3);
-    step(2, 3);
-    for (int i = 0; i < GAME_TICKS_PER_SECOND; ++i) {
-        step(2, 2);
-    }
-    step(2, 3);
-    step(2, 3);
-    step(1, 3);
-    assert(presentation.hold_ticks == HALF_SECOND_TICKS);
+    assert(presentation.late == late + 3 && !presentation.hold_ticks);
     triggers[0] = (Triggers){255, 255};
     buttons[0].pressed = PAD_DOWN | PAD_RIGHT;
     step(1, 2);
@@ -1102,6 +1355,13 @@ static void frame_test(void)
     assert(buttons[0].pressed == PAD_RIGHT && !presentation.wide);
     display_enabled = 0;
     step(0, 2);
+    /* No flip took place while the display was disabled. Re-enabling display
+     * warms up in 1 tick (`WARMUP_TICKS = 1`) and resumes 60 Hz splitting. */
+    display_enabled = 1;
+    triggers[0] = (Triggers){255, 255};
+    buttons[0] = (Buttons){.pressed = PAD_DOWN};
+    step(1, 200);
+    step(2, 2);
 }
 
 static void memory_test(void)
@@ -1218,90 +1478,6 @@ static void xmtrx_batch_test(void)
     }
 }
 
-CnkVertexParams _nj_vertex_easy, _nj_vertex_simple;
-
-/* vertex chunks that follow each position with a color, a normal or both,
- * which scenery.c keeps private */
-#define CHUNK_VERTEX_XYZ_COLOR 35
-#define CHUNK_VERTEX_XYZ_NORMAL 41
-#define CHUNK_VERTEX_XYZ_NORMAL_COLOR 42
-
-static void scenery_test(void)
-{
-    _nj_vertex_easy =
-        (CnkVertexParams){.scale_x = 320, .scale_y = 320, .cx = 320, .cy = 240};
-    _nj_vertex_simple = _nj_vertex_easy;
-    _nj_vertex_simple.scale_x = 240;
-    /* one chunk of two positions, then the list's end */
-    int mesh[9] = {CHUNK_VERTEX_XYZ | (7 << VERTEX_LENGTH_SHIFT),
-                   2 << VERTEX_COUNT_SHIFT, [8] = CHUNK_END};
-    float points[6] = {-1, -1, -1, 1, 1, 1};
-    memcpy(mesh + VERTEX_HEADER_WORDS, points, sizeof points);
-    shz_xmtrx_init_translation(13, 0, 10);
-    assert(!scenery_visible(mesh, 0) && scenery_visible(mesh, 1));
-    assert(!scenery_modifier_visible(mesh, 320, 320));
-    assert(scenery_modifier_visible(mesh, 240, 320));
-    _nj_vertex_easy.cx = 160;
-    assert(scenery_visible(mesh, 0));
-    _nj_vertex_easy.cx = 320;
-    shz_xmtrx_init_translation(13, 0, 0);
-    assert(scenery_modifier_visible(mesh, 320, 320));
-    shz_xmtrx_init_translation(2000, 0, 10);
-    assert(scenery_modifier_visible(mesh, 320, 320));
-    shz_xmtrx_init_translation(-13, 0, 10);
-    assert(!scenery_visible(mesh, 0));
-    shz_xmtrx_init_translation(0, -11, 10);
-    assert(!scenery_visible(mesh, 0));
-    shz_xmtrx_init_translation(0, 11, 10);
-    assert(!scenery_visible(mesh, 1));
-    shz_xmtrx_init_translation(0, 0, -2);
-    assert(!scenery_visible(mesh, 0));
-    assert(!scenery_modifier_visible(mesh, 320, 320));
-    shz_xmtrx_init_identity();
-    assert(scenery_visible(mesh, 0));
-    shz_xmtrx_init_translation(12, 0, 10);
-    assert(scenery_visible(mesh, 0));
-    shz_xmtrx_init_translation(15, 0, 10);
-    shz_xmtrx_scale(5, 1, 1);
-    assert(scenery_visible(mesh, 0));
-    /* scenery.c fits a box to each vertex list and keeps it by the list's
-     * address. the next stage can fill that address with other positions.
-     * reset_scenery_bounds forgets the old boxes */
-    shz_xmtrx_init_translation(0, 0, 10);
-    points[0] = points[3] = 20;
-    memcpy(mesh + VERTEX_HEADER_WORDS, points, sizeof points);
-    reset_scenery_bounds();
-    assert(!scenery_visible(mesh, 0));
-    /* a chunk type the boxes don't know has no box, so it is drawn */
-    reset_scenery_bounds();
-    mesh[0] |= 0x8000;
-    assert(scenery_visible(mesh, 0));
-    assert(scenery_visible(NULL, 1));
-
-    /* a box that read the colors and normals, zero here, would reach the
-     * screen. a list starting past vertex zero, or with no end, is drawn */
-    const int types[] = {CHUNK_VERTEX_XYZ_COLOR, CHUNK_VERTEX_XYZ_NORMAL,
-                         CHUNK_VERTEX_XYZ_NORMAL_COLOR},
-              strides[] = {4, 6, 7};
-    for (int i = 0; i < 3; ++i) {
-        int stride = strides[i], size = 1 + 2 * stride;
-        int list[17] = {types[i] | (size << VERTEX_LENGTH_SHIFT),
-                        2 << VERTEX_COUNT_SHIFT};
-        memcpy(list + VERTEX_HEADER_WORDS, points, 3 * sizeof(float));
-        memcpy(list + VERTEX_HEADER_WORDS + stride, points + 3,
-               3 * sizeof(float));
-        list[1 + size] = CHUNK_END;
-        reset_scenery_bounds();
-        assert(!scenery_visible(list, 0));
-        reset_scenery_bounds();
-        list[1] |= 1;
-        assert(scenery_visible(list, 0));
-        list[1] &= ~1;
-        list[1 + size] = CHUNK_VERTEX_XYZ;
-        assert(scenery_visible(list, 0));
-    }
-}
-
 int main(void)
 {
     sprite_test();
@@ -1309,7 +1485,6 @@ int main(void)
     direction_test();
     splash_test();
     xmtrx_batch_test();
-    scenery_test();
     memory_test();
     pose_test();
     full_registry_test();

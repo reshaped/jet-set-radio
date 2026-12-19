@@ -7,6 +7,25 @@
 #include "draw/matrix.h"
 #include "stages/placements.h"
 
+#define END_CELL_ROW()
+#define POP_CELL_MATRIX() njPopMatrix(1)
+#define POP_CELL_MATRIX_EX() njPopMatrixEx()
+#define PLACE_CELL_UNSCALED(p) place_unscaled(p)
+#define PLACE_CELL_STAGE2(p) place_stage2(p)
+#define PLACE_CELL_SCALED(p) place_scaled(p)
+#define DRAW_CELL_EASY(group, model, limit) draw_visible_tree_easy(model, limit)
+#define DRAW_CELL_SCALED(group, model, limit)                                  \
+    draw_visible_tree_scaled(model, limit)
+#define DRAW_CELL_OBJECT(group, model) draw_stage_object(model)
+#define BEGIN_CELL_DRAW()
+#define END_CELL_DRAW()
+#define BEGIN_CELL_ROW(group, cell, cursor, limit)
+#define BEGIN_SHADOW_ROW(group, cell, cursor, limit)
+#define SKIP_CULLED_RUN(cursor)
+#define SKIP_CULLED_TREE_AFTER(cursor, restore)
+#define SKIP_REPEATED_SHADOW(group, cursor, model)
+#define SKIP_CULLED_TREE(cursor) SKIP_CULLED_TREE_AFTER(cursor, (void)0)
+
 #ifdef NONMATCHING
 /* the original draws these with njCnkEasyDrawObject, which has no distance
  * test. the port's version skips the meshes that fall off screen */
@@ -18,9 +37,9 @@ void draw_stage_object(Model *model);
 #if defined(DREAMCAST) && defined(NONMATCHING)
 /* njCnkModDrawObject for a placement's modifier volume. the port culls a
  * single node with a unit transform when it falls off the main screen */
-void njCnkModDrawScenery(Model *model);
+void scenery_modifier_draw(Model *model);
 #else
-#define njCnkModDrawScenery njCnkModDrawObject
+#define scenery_modifier_draw njCnkModDrawObject
 #endif
 
 /* Shibuya and Kogane scale their squared near-model distances by this. it is

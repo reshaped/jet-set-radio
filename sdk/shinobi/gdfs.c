@@ -7,6 +7,9 @@
 #include <shinobi.h>
 
 #include "shinobi/gdfs.h"
+#ifdef DREAMCAST
+#include <crash.h>
+#endif
 
 /* a sector's frame address is its ISO 9660 sector number plus 150. the
  * GD-ROM's high-density area starts at frame address 45150, where track 3
@@ -301,6 +304,10 @@ Sint32 gdFsGetStatG(void)
                 }
             }
         error:
+#ifdef DREAMCAST
+            crash_disc_error(gdfs->err, gdfs->ex_errcode,
+                             (unsigned)gdfs->fad + gdfs->ofs);
+#endif
             if (gdfs->err == GDD_ERR_TRAYOPEND ||
                 gdfs->err == GDD_ERR_UNITATTENT) {
                 gd_wk->istray = TRUE;

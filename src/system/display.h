@@ -1,6 +1,8 @@
 #ifndef JGR_SYSTEM_DISPLAY_H
 #define JGR_SYSTEM_DISPLAY_H
 
+#include "system/vertex_buffer.h"
+
 /* syCblCheck's results: SYE_CBL_VGA and SYE_CBL_PAL in sdk/include/shinobi.h */
 enum { CABLE_VGA = 1, CABLE_PAL = 2 };
 /* the display modes sbInitSystem and njChangeSystem take. the 50 Hz game runs
@@ -20,8 +22,7 @@ enum {
 #define FLIP_EVERY_VBLANK 1
 #define FLIP_EVERY_OTHER_VBLANK 2
 
-#define NINJA_VERTEX_BUFFER ((void *)0x8ce00000)
-enum { NINJA_VERTEX_CAPACITY = 0xd55, LOADING_TEXTURE_BYTES = 0x20800 };
+enum { LOADING_TEXTURE_BYTES = 0x20800 };
 
 /* Ninja's calls, declared with the game's types. sdk/include/ninja.h declares
  * each but njFlipFrameBuffer, njSetColorClamp and njStopDisplay */

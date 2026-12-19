@@ -76,5 +76,12 @@ void default_lights(void);
 void update_tasks(Task *task, int deleting);
 /* draw the same tasks, each before its children */
 void draw_tasks(Task *task);
+#if defined(DREAMCAST) && SHINE_SCENERY
+void stage_predraw_save(void);
+void stage_predraw_restore(void);
+void stage_predraw_apply(void);
+void predraw_stage_task(Task *root);
+void finish_predraw_stage_task(void);
+#endif
 
 #endif

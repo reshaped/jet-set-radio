@@ -22,11 +22,13 @@ class CollisionTest(unittest.TestCase):
     def test_dispatch_full_blocks_and_tail(self):
         with tempfile.TemporaryDirectory() as folder:
             exe = Path(folder) / "dispatch"
-            subprocess.run(["cc", "-std=c99", "-O2", "-Isrc", "tests/dispatch.c",
-                            "src/collision/dispatch.c", "src/collision/check_nodes.c",
-                            "src/collision/check_group.c", "src/collision/check_special.c",
-                            "-o", exe], check=True)
-            subprocess.run([exe], check=True)
+            for flags in ([], ["-DNONMATCHING"]):
+                with self.subTest(flags=flags):
+                    subprocess.run(["cc", "-std=c99", "-O2", "-Isrc", *flags, "tests/dispatch.c",
+                                    "src/collision/dispatch.c", "src/collision/check_nodes.c",
+                                    "src/collision/check_group.c", "src/collision/check_special.c",
+                                    "-o", exe], check=True)
+                    subprocess.run([exe], check=True)
 
     def test_static_and_moving_strips(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -8,8 +8,8 @@ void draw_key_motion(Model *model, KeyMotion *motion, float frame)
     unsigned first, second;
 
 #ifdef NONMATCHING
-    if (!motion || !motion->tracks || !finite_float(frame) || frame < 0 ||
-        frame >= motion->frames ||
+    if (!model || !motion || !motion->tracks || !finite_float(frame) ||
+        frame < 0 || frame >= motion->frames ||
         (motion->interpolation & KEY_UNSUPPORTED_INTERPOLATION)) {
         return;
     }
@@ -30,7 +30,9 @@ void draw_key_motion(Model *model, KeyMotion *motion, float frame)
     state.weight = frame - first;
     state.mode = (motion->interpolation & KEY_INTERPOLATION_MASK) >>
                  KEY_INTERPOLATION_SHIFT;
+    begin_pose_draw(MESH_TOON);
     key_renderers[format](model, &state);
+    end_pose_draw(MESH_TOON);
 }
 
 void draw_key_positions(Model *model, KeyState *state)
@@ -48,7 +50,7 @@ void draw_key_positions(Model *model, KeyState *state)
             njScaleEx(&model->scale);
         }
         if (model->mesh) {
-            draw_toon_model(model->mesh);
+            draw_key_mesh(model->mesh);
         }
         state->track = (PositionTrack *)state->track + 1;
         if (model->child) {
@@ -74,7 +76,7 @@ void draw_key_rotations(Model *model, KeyState *state)
             njScaleEx(&model->scale);
         }
         if (model->mesh) {
-            draw_toon_model(model->mesh);
+            draw_key_mesh(model->mesh);
         }
         state->track = (RotationTrack *)state->track + 1;
         if (model->child) {
@@ -99,7 +101,7 @@ void draw_key_scales(Model *model, KeyState *state)
                                        track->rotation_count);
         scale_samplers[state->mode](model, scale, state, track->scale_count);
         if (model->mesh) {
-            draw_toon_model(model->mesh);
+            draw_key_mesh(model->mesh);
         }
         state->track = (ScaleTrack *)state->track + 1;
         if (model->child) {

@@ -4,6 +4,7 @@
  * - DRAW_DISTANCE_SQ, the reach of the draw command
  * - for a bouncing prop, CHECK_BODY(distance), true where its body
  *   registers, and SPHERE_MASK, its sphere's mask
+ * - REUSE_PLACEMENT if TASK_AT_REST can reuse a placed body
  * - for a tilt prop, TILT_PROP and BODY_DISTANCE_SQ, the reach of its body
  * it may define SINGLE_MODEL to skip the switch between near_model and
  * far_model. distance and each _DISTANCE_SQ are squared distances from the
@@ -26,28 +27,40 @@ void PREPARE(ActiveProp *prop)
     }
 #endif
     distance = stage_reference_distance_sq(&prop->position);
-    njPushMatrixEx();
+#ifdef REUSE_PLACEMENT
+    if (prop->task.flags & TASK_AT_REST) {
+        prop->task.flags |= TASK_MATRIX;
+    } else
+#endif
     {
+        njPushMatrixEx();
+        {
 #ifdef TILT_PROP
-        float z = prop->position.z;
+            float z = prop->position.z;
 #else
-        float z = POSITION_Z(prop);
+            float z = POSITION_Z(prop);
 #endif
-        float y = read_y(&prop->position.y);
-        float x = read_x(&prop->position.x);
-        translate(x, y, z);
-    }
-    rotate_xyz()(0, prop->rotation.x, prop->rotation.y, prop->rotation.z);
+            float y = read_y(&prop->position.y);
+            float x = read_x(&prop->position.x);
+            translate(x, y, z);
+        }
+        rotate_xyz()(0, prop->rotation.x, prop->rotation.y, prop->rotation.z);
 #ifndef TILT_PROP
-    {
-        float z = read_z(&prop->scale.z);
-        float y = read_y(&prop->scale.y);
-        float x = read_x(&prop->scale.x);
-        scale_matrix(x, y, z);
-    }
+        {
+            float z = read_z(&prop->scale.z);
+            float y = read_y(&prop->scale.y);
+            float x = read_x(&prop->scale.x);
+            scale_matrix(x, y, z);
+        }
 #endif
-    prop->task.flags |= TASK_MATRIX;
-    njGetMatrix(MATRIX_ARG(prop->task.matrix));
+        prop->task.flags |= TASK_MATRIX;
+        njGetMatrix(MATRIX_ARG(prop->task.matrix));
+#ifdef REUSE_PLACEMENT
+        /* register_body uses bounds built at placement. Only a tilt prop's
+         * collision track needs the transform on the stack. */
+        njPopMatrixEx();
+#endif
+    }
 #ifdef TILT_PROP
     {
         CollisionGroup *body = prop->body;
@@ -85,7 +98,9 @@ void PREPARE(ActiveProp *prop)
         CLEAR_LIST(prop, hits);
     }
 #endif
+#ifndef REUSE_PLACEMENT
     njPopMatrixEx();
+#endif
     if (distance < DRAW_DISTANCE_SQ) {
         create_command(&prop->task, (CommandCallback)CALLBACK(draw),
                        (CommandInit)CALLBACK(init),

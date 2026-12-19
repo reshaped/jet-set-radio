@@ -14,6 +14,54 @@ static inline void draw_pass(Task *task, TaskCallback draw)
     CALL_DRAW(draw, task);
 }
 
+#if defined(DREAMCAST) && SHINE_SCENERY
+static Task *s_predrawn_stage;
+
+static Task *find_predraw_stage(Task *root)
+{
+    Task *stage = tasks[TASK_STAGE];
+    if (stage) {
+        for (const Task *cur = stage; cur; cur = cur->parent) {
+            if (cur == &root_task.task) {
+                return stage;
+            }
+        }
+    }
+    for (Task *t = root; t; t = t->next) {
+        if (t->id == TASK_STAGE) {
+            return t;
+        }
+    }
+    return 0;
+}
+
+void predraw_stage_task(Task *root)
+{
+    s_predrawn_stage = 0;
+    Task *stage = find_predraw_stage(root);
+    if (!stage || (stage->flags & TASK_NEW) || !stage->draw || stage->work) {
+        return;
+    }
+    int visible = queue_paused ? (stage->flags & TASK_WHEN_PAUSED) != 0
+                  : queue_busy ? (stage->flags & TASK_WHEN_BUSY) != 0
+                               : 1;
+    if (!visible || !njPushMatrixEx()) {
+        return;
+    }
+    restore_camera = 0;
+    stage_predraw_save();
+    draw_pass(stage, stage->draw);
+    njPopMatrixEx();
+    stage_predraw_restore();
+    s_predrawn_stage = stage;
+}
+
+void finish_predraw_stage_task(void)
+{
+    s_predrawn_stage = 0;
+}
+#endif
+
 void draw_tasks(Task *task)
 {
     TaskCallback draw;
@@ -40,6 +88,21 @@ void draw_tasks(Task *task)
                 }
             }
         }
+#if defined(DREAMCAST) && SHINE_SCENERY
+        if (task == s_predrawn_stage) {
+            s_predrawn_stage = 0;
+            if (visible) {
+                stage_predraw_apply();
+                visible = 0;
+            }
+        }
+#endif
+#ifdef NONMATCHING
+        if (visible && (task->flags & TASK_DEFER_MATRIX) && !task->work) {
+            CALL_DRAW(draw, task);
+            visible = 0;
+        }
+#endif
         if (visible) {
 #ifdef NONMATCHING
             /* the original saves the matrix around all of a task's passes.
@@ -149,7 +212,13 @@ void draw_tasks(Task *task)
                 }
             }
         }
+#ifdef NONMATCHING
+        if (task->child) {
+            draw_tasks(task->child);
+        }
+#else
         draw_tasks(task->child);
+#endif
         task = task->next;
     }
 }

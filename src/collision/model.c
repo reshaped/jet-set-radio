@@ -34,11 +34,15 @@ CollisionGroup *create_collision_group(CollisionModel *model)
         return 0;
     }
 #endif
+#if defined(DREAMCAST) && defined(NONMATCHING)
+    data = allocate_collision_bytes(size, COLLISION_KIND_group_model);
+#else
     data = syMalloc(size);
 #ifdef NONMATCHING
     if (!data) {
         return 0;
     }
+#endif
 #endif
     group = (CollisionGroup *)data;
     data += sizeof(CollisionGroup);

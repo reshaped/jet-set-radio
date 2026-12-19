@@ -2,23 +2,51 @@
 #include "draw/matrix.h"
 #include "task/pool.h"
 
+#ifdef NONMATCHING
+#ifdef DREAMCAST
+#include "crash.h"
+#include "shine_stage.h"
+
+extern void syMallocStat(unsigned *total, unsigned *largest);
+#endif
+
+static Task *allocate_task(unsigned size, int id)
+{
+    Task *task = 0;
+    if (size >= sizeof(Task)) {
+        task = syMalloc(size);
+#if defined(DREAMCAST) && SHINE_SCENERY
+        if (!task) {
+            /* A live task takes priority over a reloadable world. Unload
+             * keeps the DMA target if the drive cannot cancel its read. */
+            shine_stage_unload();
+            task = syMalloc(size);
+        }
+#endif
+    }
+    if (!task) {
+#ifdef DREAMCAST
+        unsigned total, largest;
+        syMallocStat(&total, &largest);
+        crash_task_heap(id, size, total, largest);
+#else
+        (void)id;
+        for (;;) {
+        }
+#endif
+    }
+    return task;
+}
+#endif
+
 Task *create_task(Task *parent, TaskCallback update, TaskCallback draw,
                   TaskCallback init, TaskCallback destroy, unsigned size,
                   int id, unsigned flags)
 {
-    Task *task;
 #ifdef NONMATCHING
-    if (size < sizeof(Task)) {
-        for (;;) {
-        }
-    }
-#endif
-    task = syMalloc(size);
-#ifdef NONMATCHING
-    if (!task) {
-        for (;;) {
-        }
-    }
+    Task *task = allocate_task(size, id);
+#else
+    Task *task = syMalloc(size);
 #endif
     clear_bytes(task, size);
     task->flags = flags;
@@ -54,19 +82,10 @@ Task *create_task_with_arg(Task *parent, TaskCallback update, TaskCallback draw,
                            TaskInit init, TaskCallback destroy, unsigned size,
                            int id, void *arg, unsigned flags)
 {
-    Task *task;
 #ifdef NONMATCHING
-    if (size < sizeof(Task)) {
-        for (;;) {
-        }
-    }
-#endif
-    task = syMalloc(size);
-#ifdef NONMATCHING
-    if (!task) {
-        for (;;) {
-        }
-    }
+    Task *task = allocate_task(size, id);
+#else
+    Task *task = syMalloc(size);
 #endif
     clear_bytes(task, size);
     task->flags = flags;

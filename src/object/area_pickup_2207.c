@@ -23,6 +23,9 @@ static inline void place_pickup(SprayCan *item)
 void init_spray_can(SprayCan *item, SprayCanSpawn *spawn)
 {
     CollisionModel *shape;
+#ifdef NONMATCHING
+    item->task.flags |= TASK_DEFER_MATRIX;
+#endif
     item->state = SPRAY_CAN_ACTIVE;
     item->variant = spawn->variant;
     item->position = spawn->position;
@@ -115,10 +118,12 @@ void draw_spray_can(SprayCan *item)
     if (item->state == SPRAY_CAN_ACTIVE &&
         in_range_a(item->position.x, item->position.z) &&
         in_view_a(&item->position)) {
+        begin_prop_draw(&item->task);
         place_pickup(item);
         njControl3D(0);
         njSetTexture(item->textures);
         draw_motion(item->model, item->motion, item->frame, MESH_TOON);
+        end_prop_draw(&item->task);
     }
 }
 

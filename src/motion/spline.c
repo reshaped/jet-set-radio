@@ -56,9 +56,7 @@ void spline_position(Model *model, VectorKey *key, KeyState *state,
             interpolate_vector(&value, &previous->value, &key->value,
                                state->weight);
         } else {
-            while (current->frame < state->second) {
-                ++current;
-            }
+            SEEK_KEY(current, count, state->second);
             previous = current - 1;
             t = (state->weight + state->first - previous->frame) /
                 (current->frame - previous->frame);
@@ -104,9 +102,7 @@ void spline_rotation(Model *model, RotationKey *key, KeyState *state,
         } else {
             Vec3 control[4], result;
             RotationKey *current = key;
-            while (current->frame < state->second) {
-                ++current;
-            }
+            SEEK_KEY(current, count, state->second);
             previous = current - 1;
             t = (state->weight + state->first - previous->frame) /
                 (current->frame - previous->frame);
@@ -155,9 +151,7 @@ void spline_scale(Model *model, VectorKey *key, KeyState *state, unsigned count)
             interpolate_vector(&value, &previous->value, &key->value,
                                state->weight);
         } else {
-            while (current->frame < state->second) {
-                ++current;
-            }
+            SEEK_KEY(current, count, state->second);
             previous = current - 1;
             t = (state->weight + state->first - previous->frame) /
                 (current->frame - previous->frame);

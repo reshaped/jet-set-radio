@@ -7,6 +7,9 @@
 #include "stages/draw.h"
 #include "stages/kogane/district.h"
 #include "task/attract_readiness.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "shine_stage.h"
+#endif
 
 /* groups 0 and 2 draw their LOD models beyond 400 and 300 units of the
  * camera. stage_detail_scale scales both squared distances */
@@ -31,12 +34,20 @@ void draw_stage2_cells(Task *task)
     }
     cell = get_stage_cell();
     if (cell >= 0) {
+        BEGIN_CELL_DRAW();
+#if defined(DREAMCAST) && SHINE_SCENERY
+        if (shine_stage_draw(2, &cell, 1)) {
+            END_CELL_DRAW();
+            return;
+        }
+#endif
         draw_stage2_cell(cell);
         visible = stage_visibility[cell].visible;
         while (*visible >= 0) {
             draw_stage2_cell(*visible);
             ++visible;
         }
+        END_CELL_DRAW();
     }
 }
 
@@ -91,7 +102,9 @@ void draw_stage2_group0(int cell)
     TextureList *textures;
 
     if (p) {
+        BEGIN_CELL_ROW(KOGANE_GROUP0, cell, p, stage_distance_limit);
         while (placement_in_row(p)) {
+            SKIP_CULLED_RUN(p);
             if (!stage_in_range(p->position.x, p->position.z)) {
                 ++p;
                 continue;
@@ -107,12 +120,14 @@ void draw_stage2_group0(int cell)
                     textures = stage2_group0_lod_textures[id];
                 }
                 njSetTexture(textures);
-                place_scaled(p);
-                draw_visible_tree_scaled(model, stage_distance_limit);
-                njPopMatrixEx();
+                SKIP_CULLED_TREE(p);
+                PLACE_CELL_SCALED(p);
+                DRAW_CELL_SCALED(KOGANE_GROUP0, model, stage_distance_limit);
+                POP_CELL_MATRIX_EX();
             }
             ++p;
         }
+        END_CELL_ROW();
     }
 }
 
@@ -129,7 +144,9 @@ void draw_stage2_group1(int cell)
     Model *model;
     int id;
     if (p) {
+        BEGIN_CELL_ROW(KOGANE_GROUP1, cell, p, range_c_limit);
         while (placement_in_row(p)) {
+            SKIP_CULLED_RUN(p);
             if (!in_range_c(p->position.x, p->position.z)) {
                 ++p;
                 continue;
@@ -138,12 +155,14 @@ void draw_stage2_group1(int cell)
             if (id >= 0) {
                 model = stage2_group1_models[id];
                 njSetTexture(stage2_group1_textures[id]);
-                place_stage2(p);
-                draw_visible_tree_easy(model, range_c_limit);
-                njPopMatrixEx();
+                SKIP_CULLED_TREE(p);
+                PLACE_CELL_STAGE2(p);
+                DRAW_CELL_EASY(KOGANE_GROUP1, model, range_c_limit);
+                POP_CELL_MATRIX_EX();
             }
             ++p;
         }
+        END_CELL_ROW();
     }
 }
 
@@ -156,7 +175,9 @@ void draw_stage2_group2(int cell)
     TextureList *textures;
 
     if (p) {
+        BEGIN_CELL_ROW(KOGANE_GROUP2, cell, p, 0);
         while (placement_in_row(p)) {
+            SKIP_CULLED_RUN(p);
             if (!stage_in_range(p->position.x, p->position.z)) {
                 ++p;
                 continue;
@@ -172,12 +193,14 @@ void draw_stage2_group2(int cell)
                     textures = stage2_group2_lod_textures[id];
                 }
                 njSetTexture(textures);
-                place_scaled(p);
-                draw_stage_object(model);
-                njPopMatrixEx();
+                SKIP_CULLED_TREE(p);
+                PLACE_CELL_SCALED(p);
+                DRAW_CELL_OBJECT(KOGANE_GROUP2, model);
+                POP_CELL_MATRIX_EX();
             }
             ++p;
         }
+        END_CELL_ROW();
     }
 }
 
@@ -188,7 +211,9 @@ void draw_stage2_group4(int cell)
     int id;
 
     if (p) {
+        BEGIN_SHADOW_ROW(KOGANE_GROUP4, cell, p, 0);
         while (placement_in_row(p)) {
+            SKIP_CULLED_RUN(p);
             if (!in_range_c(p->position.x, p->position.z)) {
                 ++p;
                 continue;
@@ -197,7 +222,7 @@ void draw_stage2_group4(int cell)
             if (id >= 0) {
                 model = stage2_group4_models[id];
                 place_stage2(p);
-                njCnkModDrawScenery(model);
+                scenery_modifier_draw(model);
                 njPopMatrixEx();
             }
             ++p;

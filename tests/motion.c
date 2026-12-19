@@ -18,6 +18,13 @@
 #include "motion/projected.h"
 #include "stages/draw.h"
 
+/* Select the Dreamcast walker after loading the host matrix declarations. */
+#if SHINE_SCENERY
+#define DREAMCAST 1
+#endif
+#include "motion/discrete.c"
+#undef DREAMCAST
+
 #define ANGLE_CHANNELS (CHANNEL_POSITION | CHANNEL_ROTATION | CHANNEL_SCALE)
 #define QUATERNION_CHANNELS                                                    \
     (CHANNEL_POSITION | CHANNEL_QUATERNION | CHANNEL_SCALE)
@@ -26,7 +33,6 @@
 
 #ifdef NONMATCHING
 #include "midpoint.h"
-#include "scenery.h"
 NJS_VERTEX_BUF *_nj_vertex_buf_;
 int _nj_vertex_num_;
 static int midpoint;
@@ -50,7 +56,9 @@ static Quaternion quat;
 
 int njPushMatrixEx(void)
 {
-    assert(level < 3);
+    if (level == 3) {
+        return 0;
+    }
     ++pushes;
     matrix_x[level + 1] = matrix_x[level];
     ++level;
@@ -175,19 +183,6 @@ void njCnkSimpleDrawModel(Mesh *mesh)
 }
 #ifdef NONMATCHING
 static int open, batches;
-static int culled;
-static int materials[2];
-static short polygons[] = {255};
-void scenery_materials(short *list, int simple)
-{
-    assert(open && list == polygons);
-    ++materials[simple];
-}
-
-int scenery_visible(const int *vertices, int simple)
-{
-    return !culled;
-}
 
 void njGetkmPointer(void)
 {
@@ -195,6 +190,12 @@ void njGetkmPointer(void)
     open = 1;
     ++batches;
 }
+#if SHINE_SCENERY
+void begin_toon_draw(void)
+{
+    njGetkmPointer();
+}
+#endif
 void njSetkmPointer(void)
 {
     assert(open);
@@ -289,6 +290,9 @@ static void test_key_renderers(void)
     ScaleTrack full[] = {{keys, NULL, NULL, 4, 0, 0},
                          {NULL, turns, keys, 0, 4, 4}};
     KeyMotion motion = {pos, 4, CHANNEL_POSITION, 0};
+#ifdef NONMATCHING
+    int before = batches;
+#endif
 
     draw_key_motion(&parent, &motion, 1.5F);
     assert(!level && toon_draws == 1 && drawn_x == 11);
@@ -319,6 +323,11 @@ static void test_key_renderers(void)
     draw_key_motion(&parent, &motion, 0);
     jtCnkShadowDrawMotion(&parent, &motion, 0);
     assert(toon_draws == 5 && shadows == 2 && warnings == 1 && !level);
+#if defined(NONMATCHING) && SHINE_SCENERY
+    assert(!open && batches == before + 5);
+#elif defined(NONMATCHING)
+    assert(!open && batches == before);
+#endif
     draw_shadow_object(&parent);
     assert(shadows == 3 && drawn_x == 4 && !level);
 }
@@ -477,6 +486,46 @@ static void test_tracks(void)
 }
 
 #ifdef NONMATCHING
+#if SHINE_SCENERY
+static void test_short_chain(void)
+{
+    Mesh mesh = {0};
+    Model tail = {.mesh = &mesh};
+    Model right = {.mesh = &mesh, .position = {5}};
+    Model leaf = {.flags = MODEL_HIDE, .mesh = &mesh, .position = {4}};
+    Model left = {.position = {3}, .child = &leaf, .sibling = &right};
+    Model spine = {
+        .flags = MODEL_SKIP_CHILDREN, .position = {2}, .child = &left};
+    Model root = {.position = {1}, .child = &spine, .sibling = &tail};
+    Vec3 shifts[] = {{0}, {12}};
+    MotionTrack tracks[] = {[5] = {CHANNEL_POSITION, shifts}};
+    Motion motion = {CHANNEL_POSITION | CHANNEL_SHORT_ANGLES, 2, tracks};
+    int before = batches, shadow = shadows, simple = simple_draws;
+
+    pushes = joints = 0;
+    assert(draw_motion(&root, &motion, 1, MESH_TOON));
+    assert(!open && !level && batches == before + 1 && pushes == 4);
+    assert(joints == 3 && joint_x[0] == 10 && joint_x[1] == 8 &&
+           joint_x[2] == 12);
+    assert(draw_motion(&root, &motion, 1, MESH_SHADOW));
+    assert(!open && !level && batches == before + 1 && shadows == shadow + 3);
+    assert(draw_motion(&root, &motion, 1, MESH_SIMPLE));
+    assert(!open && !level && batches == before + 2 &&
+           simple_draws == simple + 3);
+    simple_draws = simple;
+
+    /* The last slot fits the spine but neither branch. The root's sibling
+     * still needs its own position key. */
+    assert(njPushMatrixEx() && njPushMatrixEx());
+    matrix_x[level] = 20;
+    joints = 0;
+    assert(draw_motion(&root, &motion, 1, MESH_TOON));
+    assert(!open && level == 2 && matrix_x[level] == 20);
+    assert(joints == 1 && joint_x[0] == 32);
+    assert(njPopMatrixEx() && njPopMatrixEx());
+}
+#endif
+
 static void test_joint_draw(void)
 {
     Mesh mesh = {0};
@@ -509,8 +558,45 @@ static void test_joint_draw(void)
     tracks[1] = (MotionTrack){CHANNEL_QUATERNION, 0, keys};
     motion.index = CHANNEL_POSITION | CHANNEL_QUATERNION;
     assert(draw_motion(&root, &motion, 1.0F, MESH_EASY));
+#if SHINE_SCENERY
+    assert(!open && !level && batches == before + 3);
+#else
     assert(!open && !level && batches == before + 2);
+#endif
     assert(!memcmp(&quat, &keys[1], sizeof quat));
+
+#if SHINE_SCENERY
+    int simple = simple_draws;
+    assert(draw_motion(&root, &motion, 0.5F, MESH_SIMPLE));
+    assert(!open && !level && batches == before + 4 &&
+           simple_draws == simple + 3);
+
+    Vec3 p = {1, 0, 0}, out;
+    JointPoints list[] = {{1, 1, &p, &out}, {-1}};
+    JointPoints *targets = list;
+    vector_samples = 0;
+    assert(motion_render_points(&root, &motion, 1, MESH_SIMPLE, &targets));
+    assert(!open && !level && batches == before + 5 &&
+           simple_draws == simple + 6);
+    assert(targets == list && out.x == 10 && !vector_samples);
+    simple_draws = simple;
+
+    int shadow = shadows;
+    assert(draw_motion_frame(&root, &motion, 1, MESH_SHADOW));
+    assert(!open && !level && batches == before + 5 && shadows == shadow + 3);
+
+    /* A baked short rotation keeps its signed angles. Only the fractional
+     * sample across the loop boundary needs position and scale blends. */
+    motion.index = CHANNEL_POSITION | CHANNEL_SHORT_ANGLES | CHANNEL_SCALE;
+    tracks[1] = (MotionTrack){CHANNEL_SHORT_ANGLES | CHANNEL_SCALE, 0, turns,
+                              positions};
+    assert(motion_points(&root, &motion, 1, &targets));
+    assert(targets == list && out.x == 10 && !vector_samples);
+    assert(rotation.x == -32768 && rotation.y == -1 && scale_x == 6);
+    assert(motion_points(&root, &motion, 1.5F, &targets));
+    assert(targets == list && out.x == 8 && vector_samples == 2);
+    assert(rotation.x == -32768 && rotation.z == 5 && scale_x == 4);
+#endif
 }
 #endif
 
@@ -887,6 +973,37 @@ static void test_sparse_keys(void)
     assert(!expand_scales(&keys, 65535));
 }
 
+#if SHINE_SCENERY
+static void test_key_search(void)
+{
+    enum { COUNT = 257 };
+    VectorKey positions[COUNT];
+    RotationKey turns[COUNT];
+    for (unsigned i = 0; i < COUNT; ++i) {
+        positions[i].frame = i;
+        /* Uneven gaps, a nonzero first frame and repeated times. */
+        turns[i].frame = 2 + (i / 3) * 7 + (i % 3 == 2);
+    }
+    for (unsigned count = 2; count <= COUNT; ++count) {
+        for (unsigned frame = 1; frame < count; ++frame) {
+            VectorKey *key = positions;
+            SEEK_KEY(key, count, frame);
+            assert(key == positions + frame);
+        }
+        RotationKey *next = turns;
+        for (unsigned frame = turns[0].frame + 1;
+             frame <= turns[count - 1].frame; ++frame) {
+            RotationKey *key = turns;
+            while (next->frame < frame) {
+                ++next;
+            }
+            SEEK_KEY(key, count, frame);
+            assert(key == next);
+        }
+    }
+}
+#endif
+
 static void test_projected_vertices(void)
 {
     float points[8] = {1, 2, 0.5F, 0, 3, 4, 0.25F, 0};
@@ -1022,21 +1139,29 @@ static void test_visible_trees(void)
     }
 #ifdef NONMATCHING
     easy_draws = simple_draws = 0;
-    mesh.polygons = polygons;
-    culled = 1;
-    draw_visible_tree_easy(&root, 10);
-    draw_visible_tree_simple(&root, 10);
-    draw_visible_tree_scaled(&root, 10);
-    assert(!open && batches == 6 && !easy_draws && !simple_draws);
-    assert(materials[0] == 6 && materials[1] == 3);
-    culled = 0;
-    draw_visible_tree_simple(&root, 10);
-    assert(simple_draws == 3 && !easy_draws && !open);
     /* draw_stage_object draws without the sphere test, so meshes behind the
      * eye still draw */
     mesh.center.z = -5;
     draw_stage_object(&root);
-    assert(easy_draws == 3 && !open && batches == 8);
+    assert(easy_draws == 3 && !open && batches == 4);
+    draw_visible_tree_easy(&leaf, 10);
+    assert(easy_draws == 3 && !open && batches == 4);
+    draw_stage_object(&leaf);
+    assert(easy_draws == 4 && !open && batches == 5);
+    mesh.center.z = 5;
+    draw_visible_tree_simple(&leaf, 10);
+    assert(simple_draws == 1 && !open && batches == 6);
+    scaled_radii = 0;
+    draw_visible_tree_scaled(&leaf, 10);
+    assert(easy_draws == 5 && scaled_radii == 1 && !open && batches == 7);
+    leaf.flags |= MODEL_HIDE;
+    draw_stage_object(&leaf);
+    assert(easy_draws == 5 && !open && batches == 7);
+    leaf.flags &= ~MODEL_HIDE;
+    leaf.sibling = &branch;
+    branch.child = NULL;
+    draw_visible_tree_easy(&leaf, 10);
+    assert(easy_draws == 7 && !open && batches == 8);
 #endif
 }
 
@@ -1047,6 +1172,9 @@ int main(void)
     test_projected_vertices();
     test_key_bounds();
     test_sparse_keys();
+#if SHINE_SCENERY
+    test_key_search();
+#endif
     test_invalid_samples();
     test_pose_capture();
 #endif
@@ -1067,6 +1195,9 @@ int main(void)
     assert(!sphere_visible(&center, 0.5F, 5));
 #ifdef NONMATCHING
     test_joint_draw();
+#if SHINE_SCENERY
+    test_short_chain();
+#endif
     batches = 0;
 #endif
     test_visible_trees();

@@ -13,6 +13,11 @@
 #include "sound/driver.h"
 #include "draw/texture_buffer.h"
 #include "archives/gdrom.h"
+#ifdef DREAMCAST
+#include "crash.h"
+#include "game.h"
+#include <setjmp.h>
+#endif
 
 extern unsigned char option_buffer[];
 int sound_result;
@@ -48,8 +53,14 @@ static TextureBinding empty[1];
 #define READ_BYTES (MEMBER_SECTORS * GD_SECTOR_BYTES)
 #define BANK_BYTES 4128
 
+static int reject_open, accepted = MEMBER_SECTORS;
+static int second_poll = ADXF_STAT_READING;
+
 Task *find_task(int id)
 {
+    if (id == TASK_LOADING) {
+        return 0;
+    }
     if (id == EFFECTS_TASK) {
         return &effects.task;
     }
@@ -86,6 +97,12 @@ ArchiveFile *ADXF_OpenAfs(int partition, int member)
 {
     assert(task.reads == pending && partition == pending->partition &&
            member == pending->member);
+#ifdef NONMATCHING
+    assert(!task.slot->handle && !opened.read);
+#endif
+    if (reject_open) {
+        return 0;
+    }
     opened.read = pending;
     return &opened;
 }
@@ -129,13 +146,22 @@ int ADXF_ReadNw32(ArchiveFile *file, int sectors, void *data)
     ++reads;
     cache_ops = 0;
     poll = 0;
-    return 0;
+    return accepted;
 }
 
 int ADXF_GetStat(ArchiveFile *file)
 {
     assert(file == &opened && file->read == pending);
-    return ++poll;
+    assert(accepted == MEMBER_SECTORS);
+    if (++poll == 2) {
+        return second_poll;
+    }
+#ifndef NONMATCHING
+    if (poll == 1) {
+        return ADXF_STAT_STOP;
+    }
+#endif
+    return poll == MEMBER_SECTORS ? ADXF_STAT_READEND : ADXF_STAT_READING;
 }
 int ADXF_GetNumReadSct(ArchiveFile *file)
 {
@@ -145,14 +171,25 @@ int ADXF_GetNumReadSct(ArchiveFile *file)
 void ADXF_Close(ArchiveFile *file)
 {
     assert(file == task.slot->handle);
+#ifdef NONMATCHING
+    assert(file == &opened && file->read == pending);
+    file->read = 0;
+#else
     if (task.state == TRANSITION_CLOSE) {
         assert(file == &opened && file->read == pending);
     }
+#endif
     ++closes;
 }
 
+#ifdef NONMATCHING
+void relocate_player(PlayerFile *file, int bytes)
+{
+    assert(bytes == MEMBER_BYTES);
+#else
 void relocate_player(PlayerFile *file)
 {
+#endif
     assert(pending->mode == READ_PLAYER && file == pending->destination.player);
     ++player_relocations;
 }
@@ -174,7 +211,11 @@ void njSetTextureInfo(TextureInfo *info, unsigned short *src, int type,
                       int width, int height)
 {
     assert(!type && !width && !height);
+#ifdef NONMATCHING
+    info->texaddr = src;
+#else
     info->pixels = src;
+#endif
 }
 
 void njSetTextureName(TextureName *name, void *address, unsigned index,
@@ -183,7 +224,7 @@ void njSetTextureName(TextureName *name, void *address, unsigned index,
     TextureInfo *info = address;
     assert(!index && attributes == TEXTURE_MEMORY);
     bound = name;
-    pixels = info->pixels;
+    pixels = TEXINFO_PIXELS(info);
     if (task.state == TRANSITION_TEXTURES) {
         TextureBinding *group = task.group;
         assert(next_name < group->list->count && group->list->count <= 100);
@@ -327,6 +368,110 @@ static void read_member(void)
     assert(task.sectors_read == task.sectors);
 }
 
+#ifdef NONMATCHING
+int display_enabled;
+unsigned char option_buffer[READ_BYTES];
+static unsigned char data[READ_BYTES];
+static ArchiveRead requests[] = {
+    ARCHIVE_MEMBER(PLAYER, 0, data, 0, 0, READ_PLAYER, 0, 0),
+    DATA(PLAYER, 1, data), END_LIST};
+static TransitionStep script[] = {{LOAD_PLAYER, 0}, {TRANSITION_END, 0}};
+
+void setup_transition(Transition *transition)
+{
+    transition->reads = pending = requests;
+}
+
+#ifdef DREAMCAST
+int language = LANGUAGE_ENGLISH;
+Partition *localized_archives[] = {0, archives[ARCHIVE_USA]};
+static jmp_buf archive_error;
+static int last_error;
+
+_Noreturn void crash_archive(const char *name, int error)
+{
+    assert(name == archives[ARCHIVE_USA][PART_PLAYER].name);
+    last_error = error;
+    longjmp(archive_error, 1);
+}
+#endif
+
+/* Reopen the member after a failed start or a partial read that stalls. Wait
+ * for the next loading screen update before retrying. */
+static void retry(void)
+{
+    int before = reads;
+    transition_update(&task.task);
+    assert(task.state == TRANSITION_OPEN && task.reads == pending);
+    assert(!task.sectors_read && !task.slot->handle && !opened.read);
+    assert(reads == before + !reject_open && closes == reads);
+}
+
+static void permanent_failure(int error)
+{
+    start(script);
+    retry();
+    retry();
+#ifdef DREAMCAST
+    if (!setjmp(archive_error)) {
+        transition_update(&task.task);
+        assert(0);
+    }
+    assert(last_error == error);
+#else
+    (void)error;
+    transition_update(&task.task);
+    assert(task.task.flags & TASK_DELETE);
+#endif
+    assert(!task.slot && !opened.read && task.reads == requests);
+    assert(reads == (reject_open ? 0 : 3) && closes == reads);
+    transition_destroy(&task.task);
+    assert(closes == reads);
+}
+
+int main(void)
+{
+    start(script);
+    reject_open = 1;
+    retry();
+    reject_open = 0;
+    second_poll = ADXF_STAT_ERROR;
+    retry();
+    second_poll = ADXF_STAT_READING;
+    read_member();
+    tick(TRANSITION_CLOSE);
+    assert(player_relocations == 1);
+    tick(TRANSITION_OPEN);
+    ++pending;
+
+    /* Each member gets its own retry budget. */
+    accepted = 0;
+    retry();
+    accepted = MEMBER_SECTORS - 1;
+    retry();
+    accepted = MEMBER_SECTORS;
+    read_member();
+    tick(TRANSITION_CLOSE);
+    tick(TRANSITION_RELEASE);
+    tick(TRANSITION_DELETE);
+    assert(!task.slot && reads == 5 && closes == reads);
+
+    reject_open = 1;
+    permanent_failure(ADXF_STAT_ERROR);
+    reject_open = 0;
+    accepted = -3;
+    permanent_failure(-3);
+    accepted = MEMBER_SECTORS;
+    second_poll = ADXF_STAT_ERROR;
+    permanent_failure(ADXF_STAT_ERROR);
+    second_poll = ADXF_STAT_STOP;
+    permanent_failure(ADXF_STAT_STOP);
+    second_poll = ADXF_STAT_READEND;
+    permanent_failure(ADXF_STAT_ERROR);
+    assert(player_relocations == 1);
+    return 0;
+}
+#else
 static void load_bank(void)
 {
     int slot = task.override_bank || pending->mode == READ_BANK_ALT
@@ -486,3 +631,4 @@ void check_loader_recovery(void)
     assert(music_hooks == 1 && task.slot);
     transition_destroy(&task.task);
 }
+#endif

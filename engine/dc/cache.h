@@ -3,10 +3,10 @@
 
 #include "readout.h"
 
-/* start and end the cache page's counts for an update or a picture. draw is
- * 0 for an update and 1 for a picture */
-void cache_begin(int draw);
-void cache_end(int draw);
+/* The two parts of an update share an event pair and count as one sample. */
+enum CachePhase { CACHE_UPDATE, CACHE_DRAW, CACHE_UPDATE_TAIL };
+void cache_begin(enum CachePhase phase);
+void cache_end(enum CachePhase phase);
 /* put the mean counts since the last sample in sample's update_cache and
  * draw_cache, and start a new sample */
 void cache_sample(ReadoutSample *sample);

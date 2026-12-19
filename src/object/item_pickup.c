@@ -9,6 +9,9 @@ void init_temporary_item(AreaPickup *pickup, HealthSpawn *spawn)
 void init_item_pickup(AreaPickup *pickup, HealthSpawn *spawn)
 {
     CollisionModel *body;
+#ifdef NONMATCHING
+    pickup->task.flags |= TASK_DEFER_MATRIX;
+#endif
     pickup->state = PICKUP_ACTIVE;
     pickup->spawn.item = spawn;
     pickup->variant = spawn->variant;

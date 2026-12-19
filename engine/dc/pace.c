@@ -1,41 +1,62 @@
-/* a tick takes two vertical blanks. port_frame splits a tick when the CPU and
- * the PowerVR have time. its midpoint picture, halfway from the last tick to
- * this one, shows at the first blank. the tick's final picture shows at the
- * second */
-#include <kmistat.h>
+/* Elastic 60 Hz frame scheduler for Shine's 2-FB + 2-TA chip-isolated ring.
+ * Draws an interpolated Midpoint picture at VBlank 1 and Final at VBlank 2. */
+#include <dc/timing.h>
+#include <shine/dc_hw.h>
 #include "cache.h"
 #include "meter.h"
+#include "route.h"
+#include "shine_stage.h"
 #include "port.h"
 #include "preferences.h"
 #include "game.h"
 #include "timing.h"
 #include "input/input.h"
 #include "task/draw.h"
+#include "collision/scan.h"
 #include "camera/view_commands.h"
+#include "draw/matrix.h"
 #include "draw/render.h"
 #include "hud/hud_meters.h"
 #include "stages/group.h"
+#include "stages/lights.h"
 #include "stages/stage_cells.h"
 #include "enemy/patrol_car/patrol_car.h"
 #include "enemy/police_bike/police_bike.h"
 #include "enemy/sedan/sedan.h"
 
 extern unsigned _rnext;
-extern Uint32 _nj_wait_vsync_in_, _nj_wait_vsync_out_;
+extern unsigned _nj_wait_vsync_in_, _nj_wait_vsync_out_;
+uint32_t ninja_last_flip_release(uint32_t start, uint32_t end);
 
 enum { NOTICE_TICKS = 2 * GAME_TICKS_PER_SECOND };
 
 Presentation presentation;
 
-/* a shortcut is both triggers pulled and up, down or right pressed on the
- * D-pad. hiding_shortcut is set when one fires. port_controls then hides the
- * triggers and those buttons from the game. it does so through the first
- * tick that finds them all released */
-static int hiding_shortcut;
+static unsigned hidden_buttons;
 static unsigned notice_ticks;
 static const char *notice;
 
-/* nonzero while the midpoint picture draws, which port_is_midpoint returns */
+#if SHINE_SCENERY
+static enum ReadoutPage route_page;
+static Task *route_camera;
+static unsigned render_errors;
+enum { ROUTE_TICKS = 10 * GAME_TICKS_PER_SECOND };
+_Static_assert((int)ROUTE_TICKS <= ROUTE_MAX_TICKS,
+               "route percentile capacity");
+static struct {
+    RouteSample sample;
+    unsigned warmup, start, shown, blank, update, paths, pending_paths;
+    ShineHwFlip mid, last;
+    PictureCost midpoint, final;
+    int active, pending, split, invalid;
+} route;
+
+static int measuring_route(void)
+{
+    return route.active && route.sample.ticks < ROUTE_TICKS;
+}
+#endif
+
 static int drawing_midpoint;
 
 int port_is_midpoint(void)
@@ -43,22 +64,16 @@ int port_is_midpoint(void)
     return drawing_midpoint;
 }
 
-/* stand in for step_cell_lighting, which stages' draw callbacks call to step
- * the cells' light and color fades. the midpoint picture skips it, so each
- * fade steps once a tick */
 void port_step_lights(void)
 {
     if (!drawing_midpoint) {
         step_cell_lighting();
+    } else if (cell_light_enabled) {
+        njCalcVector(NULL, &cell_direction, &camera_light_direction);
+        port_unit(&camera_light_direction);
     }
 }
 
-/* draw a patrol car. in the midpoint picture, put its enemy's flags back
- * after the draw, so only the final picture's view changes them. a vehicle's
- * draw records in those flags whether the view culls it. a culled vehicle
- * with ENEMY_STOP_REQUEST set also departs. the flags are saved just before
- * the draw, which covers a vehicle that spawned after port_capture's snapshot
- * too. port_draw_police_bike and port_draw_sedan do the same */
 void port_draw_patrol_car(Task *task)
 {
     PatrolCar *vehicle = (PatrolCar *)task;
@@ -98,17 +113,52 @@ void port_draw_sedan(Task *task)
     enemy->flags = flags;
 }
 
-static void port_controls(void)
+static int port_controls(void)
 {
     enum {
         SHORTCUT_BUTTONS = PAD_UP | PAD_DOWN | PAD_RIGHT,
         TRIGGER_THRESHOLD = 180
     };
     Buttons *pad = &buttons[0];
+    int toggle_route = 0;
+#if SHINE_SCENERY
+    const unsigned reset = PAD_START | PAD_A | PAD_B | PAD_X | PAD_Y;
+    if ((pad->held & reset) == reset) {
+        hidden_buttons = 0;
+        return route.active;
+    }
+    if (route.active && (pad->held & PAD_START)) {
+        toggle_route = 1;
+    }
+#endif
     if (triggers[0].left >= TRIGGER_THRESHOLD &&
         triggers[0].right >= TRIGGER_THRESHOLD) {
-        unsigned command = pad->pressed & SHORTCUT_BUTTONS;
+        unsigned shortcuts = SHORTCUT_BUTTONS;
+#if SHINE_SCENERY
+        if (route.active) {
+            shortcuts = PAD_X;
+            if (!measuring_route()) {
+                shortcuts |= PAD_UP;
+            }
+        } else if (presentation.page >= READOUT_TIMES &&
+                   !(pad->held & PAD_START)) {
+            shortcuts |= PAD_X;
+        }
+#endif
+        unsigned command = pad->pressed & shortcuts;
         if (command) {
+#if SHINE_SCENERY
+            if (command & PAD_X) {
+                command = PAD_X;
+                hidden_buttons |= PAD_L | PAD_R;
+                toggle_route = 1;
+                notice = 0;
+            } else if (route.active && (command & PAD_UP)) {
+                route.sample.details ^= 1;
+                hidden_buttons |= PAD_L | PAD_R;
+                command = 0;
+            }
+#endif
             if (command & PAD_RIGHT) {
                 presentation.wide ^= 1;
                 port_choose_wide();
@@ -125,48 +175,101 @@ static void port_controls(void)
                 presentation.page = (presentation.page + 1) % READOUT_COUNT;
                 notice = 0;
             }
-            hiding_shortcut = 1;
+            hidden_buttons |= SHORTCUT_BUTTONS | command;
             notice_ticks = notice ? NOTICE_TICKS : 0;
         }
     }
-    if (hiding_shortcut) {
-        hiding_shortcut = triggers[0].left || triggers[0].right ||
-                          (pad->held & SHORTCUT_BUTTONS);
+    if (hidden_buttons) {
+        unsigned mask = hidden_buttons;
+        if (!triggers[0].left && !triggers[0].right && !(pad->held & mask)) {
+            hidden_buttons = 0;
+        }
         triggers[0] = (Triggers){0};
-        pad->held &= ~SHORTCUT_BUTTONS;
-        pad->pressed &= ~SHORTCUT_BUTTONS;
-        pad->released &= ~SHORTCUT_BUTTONS;
+        pad->held &= ~mask;
+        pad->pressed &= ~mask;
+        pad->released &= ~mask;
+    }
+    return toggle_route;
+}
+
+enum WaitWork { WAIT_NONE, WAIT_CAPTURE, WAIT_RESTORE, WAIT_HITS };
+static enum WaitWork wait_work;
+static int captured_on_wait;
+
+static struct {
+    int pending;
+    unsigned duration, end;
+} hits;
+
+static void scan_hits(void)
+{
+    unsigned start = syTmrGetCount();
+    check_collisions();
+    hits.end = syTmrGetCount();
+    hits.duration = hits.end - start;
+}
+
+static void finish_hits(void)
+{
+    hits.pending = 0;
+    if (presentation.page == READOUT_CACHE) {
+        cache_begin(CACHE_UPDATE_TAIL);
+    }
+    scan_hits();
+    if (presentation.page == READOUT_CACHE) {
+        cache_end(CACHE_UPDATE_TAIL);
     }
 }
 
-/* after a split tick, main's flip calls capture_on_wait while it waits for
- * the blank. the call comes from the main loop, not an interrupt. so the next
- * tick's snapshot takes time the flip would idle, not the update's.
- * capture_pending is set until the callback runs, and captured_on_wait from
- * then until the next update */
-static int captured_on_wait, capture_pending;
+static void clear_wait(void)
+{
+    shine_hw_set_wait_callback(0, 0);
+    wait_work = WAIT_NONE;
+}
 
-static void capture_on_wait(void *arg)
+static void prepare_on_wait(void *arg)
 {
     (void)arg;
-    kmSetWaitVsyncCallback(0, 0);
-    capture_pending = 0;
-    port_capture();
-    captured_on_wait = 1;
+    enum WaitWork work = wait_work;
+    if (work == WAIT_RESTORE && hits.pending) {
+        wait_work = WAIT_HITS;
+    } else {
+        clear_wait();
+    }
+    TimingPhase previous = timing_begin(TIMING_PREPARE);
+    if (work == WAIT_CAPTURE) {
+        port_capture();
+        captured_on_wait = 1;
+    } else if (work == WAIT_RESTORE) {
+        port_restore();
+    } else if (work == WAIT_HITS) {
+        finish_hits();
+    }
+    timing_end(previous);
+}
+
+static void schedule_wait(enum WaitWork work)
+{
+    wait_work = work;
+    shine_hw_set_wait_callback(prepare_on_wait, 0);
 }
 
 static unsigned picture_start, draw_time;
 
-static void draw_picture(void)
+static void draw_scene(void)
 {
-    unsigned start = syTmrGetCount();
-    if (presentation.page == READOUT_CACHE) {
-        cache_begin(1);
-    }
     wide_draw = presentation.wide && !render_enabled();
     wide_anchor = WIDE_MIDDLE;
     begin_display();
+#if (defined(DREAMCAST) || defined(SHINE_WORLD_TEST)) && SHINE_SCENERY
+    shine_stage_begin_picture();
+#endif
     draw_frame();
+#if (defined(DREAMCAST) || defined(SHINE_WORLD_TEST)) && SHINE_SCENERY
+    if (measuring_route() && !route.warmup) {
+        route.paths |= shine_stage_path();
+    }
+#endif
     end_display();
     if (wide_draw) {
         njSetAspect(1, 1);
@@ -174,39 +277,72 @@ static void draw_picture(void)
     port_restore_cone();
     wide_anchor = WIDE_MIDDLE;
     wide_draw = 0;
-    if (presentation.page == READOUT_CACHE) {
-        cache_end(1);
+}
+
+static __attribute__((noinline)) void draw_panel(void)
+{
+#if SHINE_SCENERY
+    if (route.active) {
+        if (!render_enabled()) {
+            readout_route(&route.sample);
+        }
+        return;
     }
-    draw_time = syTmrGetCount() - start;
+#endif
+    readout_draw(presentation.page, notice_ticks ? notice : 0, meter_sample());
+}
+
+static void draw_picture(void)
+{
+    unsigned start = presentation.page ? syTmrGetCount() : 0;
+    if (presentation.page == READOUT_CACHE) {
+        cache_begin(CACHE_DRAW);
+    }
+    draw_scene();
+    if (presentation.page == READOUT_CACHE) {
+        cache_end(CACHE_DRAW);
+    }
+    if (presentation.page) {
+        draw_time = syTmrGetCount() - start;
+    }
     if (presentation.page == READOUT_TASKS) {
         meter_lists();
     }
-    if (presentation.page || notice_ticks) {
-        readout_draw(presentation.page, notice_ticks ? notice : 0,
-                     meter_sample());
+    int panel = presentation.page || notice_ticks;
+#if SHINE_SCENERY
+    panel |= route.active && !measuring_route();
+#endif
+    if (panel) {
+        draw_panel();
     }
     presentation.pictures++;
 }
 
-/* a picture's times, in syTmrGetCount counts. cpu runs from the last flip's
- * return to this picture's flip. the flip sends the tile accelerator the
- * lists left, and ta is the last such transfer's time. the PowerVR renders
- * the previous picture meanwhile, and render is the last render's time */
-typedef struct {
-    unsigned cpu, ta, render;
-} PictureCost;
-
-static PictureCost finish_picture(void)
+static PictureCost finish_picture(int midpoint)
 {
-    PictureCost cost = {_nj_wait_vsync_in_ - picture_start,
-                        kmiIntStatisticData.ta_time,
-                        kmiIntStatisticData.render_time};
+    const volatile ShineHwStats *st = shine_hw_stats();
+    unsigned release =
+        ninja_last_flip_release(_nj_wait_vsync_in_, _nj_wait_vsync_out_);
+    PictureCost cost = {.cpu = _nj_wait_vsync_in_ - picture_start,
+                        .ta = st->ta_wait,
+                        .render = st->shown_render_time,
+                        .dma = st->dma_time,
+                        .dma_bytes = st->dma_bytes};
+#if SHINE_SCENERY
+    if (midpoint && measuring_route()) {
+        route.mid = shine_hw_last_flip();
+    }
+#endif
     if (presentation.page) {
-        unsigned flip = _nj_wait_vsync_out_ - _nj_wait_vsync_in_;
+        unsigned flip = release - _nj_wait_vsync_in_;
+        if (midpoint && hits.duration) {
+            int tail = (int)(hits.end - release);
+            meter_step_tail(hits.duration, tail > 0 ? (unsigned)tail : 0);
+        }
         meter_picture(draw_time, cost.cpu + cost.ta, cost.ta, cost.render,
                       flip > cost.ta ? flip - cost.ta : 0);
     }
-    picture_start = _nj_wait_vsync_out_;
+    picture_start = release;
     return cost;
 }
 
@@ -234,11 +370,9 @@ static const char *view_hold(void)
     return 0;
 }
 
-/* the least square of a unit direction's horizontal part that gives a
- * heading */
 #define MIN_HEADING_SQUARE 1e-6F
 
-static const char *camera_hold(PlayerView *view, Camera *last)
+static const char *camera_hold(PlayerView *view, Camera *last, Vec3 *direction)
 {
     const char *hold = view_hold();
     if (hold) {
@@ -250,173 +384,285 @@ static const char *camera_hold(PlayerView *view, Camera *last)
         port_dot(&last->direction, &view->current.direction) <= 0.0F) {
         return "CAMERA CUT";
     }
-    /* a midpoint camera looking straight up or down gives stage culling no
-     * heading, so the tick holds */
-    Vec3 dir = port_halfway(last->direction, view->current.direction);
-    port_unit(&dir);
-    return dir.x * dir.x + dir.z * dir.z < MIN_HEADING_SQUARE
-               ? "VERTICAL CAMERA"
-               : 0;
+    *direction = port_halfway(last->direction, view->current.direction);
+    port_unit(direction);
+    float horizontal =
+        direction->x * direction->x + direction->z * direction->z;
+    return horizontal < MIN_HEADING_SQUARE ? "VERTICAL CAMERA" : 0;
 }
 
-static PictureCost draw_midpoint(PlayerView *view, const Camera *last)
+typedef struct {
+    Camera camera;
+    Vec3 light;
+    unsigned seed;
+    int area, cell;
+    Command **tail;
+} Redraw;
+
+static Redraw begin_redraw(PlayerView *view)
 {
-    Camera now = view->current;
-    /* _rnext is rand's state. draw_midpoint puts it back after the draw. so
-     * the midpoint picture leaves the game's random numbers as they were */
-    unsigned seed = _rnext;
-    /* the midpoint picture's draw can move camera_area and camera_cell. a
-     * camera whose target lies in no cell leaves them as it finds them. so
-     * draw_midpoint puts them back, or the final picture could keep the
-     * midpoint's */
-    int area = camera_area, cell = camera_cell;
-    /* create_command records nothing while queue_tail is null. so the
-     * midpoint picture's draw adds no command to the tick's history */
-    Command **tail = queue_tail;
+    Redraw saved = {view->current, camera_light_direction,
+                    _rnext,        camera_area,
+                    camera_cell,   queue_tail};
     queue_tail = 0;
+    return saved;
+}
+
+static void end_redraw(PlayerView *view, const Redraw *saved)
+{
+    queue_tail = saved->tail;
+    _rnext = saved->seed;
+    camera_area = saved->area;
+    camera_cell = saved->cell;
+    camera_light_direction = saved->light;
+    if (tasks[TASK_CAMERA] == (Task *)view && !task_used[TASK_CAMERA]) {
+        view->current = saved->camera;
+    }
+}
+
+static PictureCost draw_midpoint(PlayerView *view, const Camera *last,
+                                 const Vec3 *direction)
+{
+    Redraw saved = begin_redraw(view);
     port_midpoint();
-    view->current.position = port_halfway(last->position, now.position);
-    view->current.direction = port_halfway(last->direction, now.direction);
-    port_unit(&view->current.direction);
-    view->current.roll = port_half_angle(last->roll, now.roll);
-    view->current.angle = (last->angle + now.angle) / 2;
+    view->current.position =
+        port_halfway(last->position, saved.camera.position);
+    view->current.direction = *direction;
+    view->current.roll = port_half_angle(last->roll, saved.camera.roll);
+    view->current.angle = (last->angle + saved.camera.angle) / 2;
     drawing_midpoint = 1;
     draw_picture();
     drawing_midpoint = 0;
+    end_redraw(view, &saved);
     njRenderStart();
+    schedule_wait(WAIT_RESTORE);
     njFlipFrameBuffer();
-    PictureCost cost = finish_picture();
-    queue_tail = tail;
-    _rnext = seed;
-    camera_area = area;
-    camera_cell = cell;
-    if (tasks[TASK_CAMERA] == (Task *)view && !task_used[TASK_CAMERA]) {
-        view->current = now;
+    if (wait_work != WAIT_NONE) {
+        enum WaitWork remaining = wait_work;
+        clear_wait();
+        if (remaining == WAIT_RESTORE) {
+            port_restore();
+        }
+        if (hits.pending) {
+            finish_hits();
+        }
     }
-    port_restore();
+    PictureCost cost = finish_picture(1);
     return cost;
 }
 
-/* the vertical blanks a tick takes. a split tick flips after each one */
 #define TICK_BLANKS 2
 
-enum {
-    /* a warm-up picture is the final picture of a tick that nothing held but
-     * that didn't split. a tick can split once WARMUP_TICKS warm-up pictures
-     * in a row have each fit in a blank */
-    WARMUP_TICKS = 3,
-    /* the splits over which finish_split counts the late ones */
-    SPLIT_WINDOW = GAME_TICKS_PER_SECOND,
-    /* a hold's first length and its longest, in ticks */
-    FIRST_HOLD_TICKS = (GAME_TICKS_PER_SECOND + 1) / 2,
-    MAX_HOLD_TICKS = 8 * FIRST_HOLD_TICKS
-};
+/* One warm-up tick after a cut. A >1.5-VBlank spike drops only its midpoint
+ * and resumes 60 Hz splitting on the next tick. */
+enum { WARMUP_TICKS = 1, UPDATE_SPIKE_LIMIT = BLANK_COUNTS + BLANK_COUNTS / 2 };
 
-/* warmup counts the warm-up pictures in a row that fit. late_mask has a bit
- * for each of the last SPLIT_WINDOW splits, set if it was late. on_time
- * counts the splits on time in a row. next_hold is the next hold's length,
- * and hold_cause is why the last one began */
 static struct {
-    unsigned warmup, late_mask, on_time, next_hold;
-    const char *hold_cause;
-} pace = {.next_hold = FIRST_HOLD_TICKS};
+    unsigned warmup;
+} pace;
 
-static const char *over_budget(PictureCost cost)
+static void reset_pace(void)
 {
-    int gpu = cost.render >= BLANK_COUNTS;
-    if (cost.cpu >= BLANK_COUNTS) {
-        return gpu ? "CPU + GPU" : "CPU";
-    }
-    if (cost.cpu + cost.ta >= BLANK_COUNTS) {
-        return gpu ? "CPU + TA + GPU" : "CPU + TA";
-    }
-    return gpu ? "GPU RENDER" : 0;
+    pace.warmup = 0;
+    presentation.hold_ticks = 0;
 }
 
-/* count a split tick as late or on time. blanks counts the vertical blanks
- * from its start through main's flip of its final picture. more than
- * TICK_BLANKS is late */
-static void finish_split(unsigned blanks, PictureCost midpoint,
+#if SHINE_SCENERY
+static int live_scene(void)
+{
+    return !view_hold() && !task_used[TASK_CAMERA] && !task_used[TASK_STAGE] &&
+           tasks[TASK_STAGE] && tasks[TASK_PLAYER] && !tasks[TASK_PAUSE_MENU] &&
+           !tasks[TASK_RETRY_MENU] && !tasks[TASK_RESULTS] &&
+           !tasks[TASK_SAVE_MENU] && !tasks[TASK_AREA_LOADING];
+}
+
+void port_check_collisions(void)
+{
+    if (!presentation.smooth || !live_scene() || tasks[TASK_LOADING] ||
+        tasks[TASK_STAGE_MAP] || tasks[TASK_GRAFFITI_MENU]) {
+        check_collisions();
+    } else if (pace.warmup >= WARMUP_TICKS && !presentation.hold_ticks) {
+        hits.pending = 1;
+    } else {
+        scan_hits();
+    }
+}
+
+static unsigned render_faults(void)
+{
+    const volatile ShineHwStats *st = shine_hw_stats();
+    return st->list_faults + st->render_timeouts + st->ta_timeouts +
+           st->ol_overflows + st->isp_overflows;
+}
+
+static int displayed(ShineHwFlip draw, ShineHwFlip next)
+{
+    return next.displayed == draw.submitted &&
+           next.submitted == draw.submitted + 1 &&
+           next.shown == draw.shown + 1 && next.blank != draw.blank;
+}
+
+static void record_route(unsigned update, const PictureCost *midpoint,
                          PictureCost final)
 {
-    unsigned late = blanks > TICK_BLANKS;
-    presentation.late += late;
-    pace.late_mask = (pace.late_mask << 1 | late) & ((1U << SPLIT_WINDOW) - 1);
-    if (!late) {
-        /* SPLIT_WINDOW splits on time in a row put the next hold back to
-         * FIRST_HOLD_TICKS */
-        if (++pace.on_time == SPLIT_WINDOW) {
-            pace.next_hold = FIRST_HOLD_TICKS;
-        }
+    if (route.warmup) {
+        route.paths = 0;
+        --route.warmup;
         return;
     }
-    pace.on_time = 0;
-    /* a late split with two others among the last SPLIT_WINDOW starts a hold
-     * of next_hold ticks. each hold doubles the next one, up to
-     * MAX_HOLD_TICKS */
-    unsigned earlier = pace.late_mask >> 1;
-    if (earlier & (earlier - 1)) {
-        pace.hold_cause = over_budget(midpoint);
-        if (!pace.hold_cause) {
-            pace.hold_cause = over_budget(final);
+    ShineHwFlip last = shine_hw_last_flip();
+    ShineHwFlip first = midpoint ? route.mid : last;
+    RouteSample *sample = &route.sample;
+    if (!route.pending) {
+        route.start = first.when;
+        route.shown = first.shown;
+    } else {
+        if (!displayed(route.last, first)) {
+            route.invalid = 1;
+            return;
         }
-        if (!pace.hold_cause) {
-            pace.hold_cause = "MISSED VBLANK";
+        sample->scenery_paths |= route.pending_paths;
+        route.final.render = first.render;
+        route_tick(sample, first.blank - route.blank,
+                   route.last.blank - route.blank, route.update,
+                   route.split ? &route.midpoint : NULL, route.final);
+        if (sample->ticks == ROUTE_TICKS) {
+            route_finish(sample, first.shown - route.shown,
+                         first.when - route.start);
+            return;
         }
-        presentation.hold_ticks = pace.next_hold;
-        if (pace.next_hold < MAX_HOLD_TICKS) {
-            pace.next_hold *= 2;
-        }
-        pace.warmup = pace.late_mask = 0;
     }
+    if (midpoint) {
+        if (!displayed(first, last)) {
+            route.invalid = 1;
+            return;
+        }
+        route.midpoint = *midpoint;
+        route.midpoint.render = last.render;
+    }
+    route.pending_paths = route.paths;
+    route.paths = 0;
+    route.pending = 1;
+    route.split = midpoint != NULL;
+    route.blank = first.blank;
+    route.last = last;
+    route.update = update;
+    route.final = final;
 }
+
+/* pressed starts a route or closes the current one. A lost controller also
+ * closes it, as does a render fault or a scene change while measuring. */
+static void switch_route(int pressed, int measured)
+{
+    if (!route.active) {
+        if (!live_scene()) {
+            notice = "LIVE PLAY ONLY";
+            notice_ticks = NOTICE_TICKS;
+            return;
+        }
+        route_page = presentation.page;
+        presentation.page = READOUT_OFF;
+        notice_ticks = 0;
+        route_camera = camera_task;
+        render_errors = render_faults();
+        route.active = 1;
+        route.paths = route.pending_paths = 0;
+        route.pending = route.invalid = 0;
+        route.warmup = 1 + WARMUP_TICKS;
+        route.sample = (RouteSample){.wide = presentation.wide,
+                                     .smooth = presentation.smooth};
+        return;
+    }
+    if (measured && (render_errors != render_faults() || route.invalid)) {
+        notice = "RENDER ERROR";
+        notice_ticks = NOTICE_TICKS;
+    } else if (!pressed && route_connected() &&
+               (!measured || (camera_task == route_camera && live_scene()))) {
+        return;
+    }
+    route.active = 0;
+    presentation.page = route_page;
+}
+#endif
 
 int port_frame(void)
 {
-    /* what main flips after port_frame returns. WARMUP is a warm-up picture,
-     * and FINAL any other final picture */
     enum { NO_PICTURE, FINAL, WARMUP };
-    /* wait is the vertical blanks each flip waits for: 1 when the tick
-     * splits, else TICK_BLANKS. pending is what main flips next, which the
-     * next call measures */
-    static int wait, pending;
+    static int wait, pending, switching;
     static unsigned last_blank;
+#if SHINE_SCENERY
     static PictureCost midpoint_cost;
-    unsigned now = syTmrGetCount();
-    unsigned blank = kmiIntStatisticData.blanks;
+    static unsigned last_update, last_faults;
+    int measuring = measuring_route();
+    unsigned faults = render_faults();
+    int failed = faults != last_faults;
+    last_faults = faults;
+#endif
+    const volatile ShineHwStats *st = shine_hw_stats();
+    unsigned now, blank, shown;
+    do {
+        blank = st->blanks;
+        shown = st->shown;
+        now = syTmrGetCount();
+    } while (blank != st->blanks);
+
+    int reset_meter = switching;
     const char *budget = 0;
-    if (capture_pending) {
-        /* main's flip returned without waiting, so capture_on_wait never ran.
-         * captured_on_wait stays 0. a tick that can split captures before
-         * the update */
-        kmSetWaitVsyncCallback(0, 0);
-        capture_pending = 0;
+    if (wait_work != WAIT_NONE) {
+        clear_wait();
     }
     if (presentation.hold_ticks) {
         --presentation.hold_ticks;
     }
     if (pending) {
-        PictureCost cost = finish_picture();
-        if (wait == 1) {
-            finish_split(blank - last_blank, midpoint_cost, cost);
+        PictureCost cost = finish_picture(0);
+        if (switching) {
+            switching = 0;
+#if SHINE_SCENERY
+        } else if (failed) {
+            pace.warmup = 0;
+            budget = "RENDER ERROR";
+#endif
+        } else if (wait == 1) {
+            if (blank - last_blank > TICK_BLANKS) {
+                ++presentation.late;
+            }
         } else if (pending == WARMUP) {
-            budget = over_budget(cost);
-            pace.warmup = budget ? 0 : pace.warmup + 1;
+            pace.warmup++;
         }
+#if SHINE_SCENERY
+        if (measuring) {
+            record_route(last_update, wait == 1 ? &midpoint_cost : NULL, cost);
+        }
+#else
+        (void)cost;
+#endif
     } else {
         picture_start = now;
     }
     last_blank = blank;
     update_peripherals();
+
+#if SHINE_SCENERY
+    int pressed = port_controls();
+    if (pressed || route.active) {
+        switch_route(pressed, measuring);
+    }
+    if (!measuring && measuring_route()) {
+        reset_pace();
+        budget = 0;
+        switching = reset_meter = 1;
+    }
+#else
     port_controls();
-    meter_begin(now, kmiIntStatisticData.shown);
+#endif
+    meter_begin(now, shown, reset_meter);
 
     int ready = pace.warmup >= WARMUP_TICKS;
-    const char *hold = !presentation.smooth      ? "FIXED"
-                       : presentation.hold_ticks ? pace.hold_cause
-                                                 : view_hold();
+    const char *hold = presentation.smooth ? view_hold() : "FIXED";
     PlayerView *view = (PlayerView *)camera_task;
     Camera last;
+    Vec3 direction;
     if (!hold) {
         last = view->current;
         if (ready && !captured_on_wait) {
@@ -424,28 +670,62 @@ int port_frame(void)
         }
     }
     captured_on_wait = 0;
-    unsigned start = syTmrGetCount();
+    int measure = presentation.page != READOUT_OFF;
+    hits.duration = 0;
+#if SHINE_SCENERY
+    measure |= (!hold && !ready) || measuring_route();
+#endif
+    int prev_smooth = presentation.smooth, prev_wide = presentation.wide;
+    unsigned start = measure ? syTmrGetCount() : 0;
     if (presentation.page == READOUT_CACHE) {
-        cache_begin(0);
+        cache_begin(CACHE_UPDATE);
     }
     update_game();
     if (presentation.page == READOUT_CACHE) {
-        cache_end(0);
+        cache_end(CACHE_UPDATE);
     }
-    unsigned update = syTmrGetCount() - start;
+    if (presentation.smooth != prev_smooth || presentation.wide != prev_wide) {
+        notice_ticks = 0;
+#if SHINE_SCENERY
+        /* A settings load during the update can change the route's mode. */
+        if (measuring_route()) {
+            route.active = 0;
+            presentation.page = route_page;
+        }
+#endif
+    }
+    unsigned update = measure ? syTmrGetCount() - start : 0;
     ++presentation.ticks;
+
+#if SHINE_SCENERY
+    if (task_used[TASK_STAGE]) {
+        reset_pace();
+        ready = 0;
+        budget = 0;
+    }
+#endif
     if (!hold) {
-        hold = camera_hold(view, &last);
+        hold = presentation.smooth ? camera_hold(view, &last, &direction)
+                                   : "FIXED";
     }
     int live = !hold;
-    if (!live && !presentation.hold_ticks) {
-        pace.warmup = pace.on_time = pace.late_mask = 0;
-        pace.next_hold = FIRST_HOLD_TICKS;
-    } else if (live && syTmrGetCount() - picture_start >= BLANK_COUNTS) {
+    if (!live) {
+        reset_pace();
+    } else if (syTmrGetCount() - picture_start >= UPDATE_SPIKE_LIMIT) {
+        /* Skip only this tick's midpoint on an extreme simulation spike; keep
+         * pace.warmup intact so 60 Hz splitting resumes on the very next tick.
+         */
         hold = "UPDATE";
-        pace.warmup = 0;
     }
+
     int split = ready && !hold;
+    if (!split && hits.pending) {
+        finish_hits();
+        update += hits.duration;
+    }
+#if SHINE_SCENERY
+    last_update = update;
+#endif
     if (presentation.page) {
         meter_step(update, hold ? hold : budget, split);
     }
@@ -454,15 +734,19 @@ int port_frame(void)
         njSetWaitVsyncCount(wait);
     }
     if (split) {
-        midpoint_cost = draw_midpoint(view, &last);
+#if SHINE_SCENERY
+        midpoint_cost = draw_midpoint(view, &last, &direction);
+        last_update += hits.duration;
+#else
+        draw_midpoint(view, &last, &direction);
+#endif
     }
     pending = NO_PICTURE;
     if (display_enabled) {
         draw_picture();
-        pending = live && !split ? WARMUP : FINAL;
-        if (split) {
-            capture_pending = 1;
-            kmSetWaitVsyncCallback(capture_on_wait, 0);
+        pending = (live && !split) ? WARMUP : FINAL;
+        if (split || (pending == WARMUP && pace.warmup + 1 >= WARMUP_TICKS)) {
+            schedule_wait(WAIT_CAPTURE);
         }
     }
     if (render_enabled()) {

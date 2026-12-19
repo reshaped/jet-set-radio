@@ -36,6 +36,16 @@ int sphere_depth_visible(Vec3 *center, float radius, float distance,
      * reaches into the cone until the gap passes radius times the secant. the
      * test multiplies the gap by view_secant, so it culls from radius times
      * the cosine */
+#ifdef NONMATCHING
+    if (view_secant > 0.0F) {
+        float limit = z * view_secant + radius;
+        if (limit < 0.0F ||
+            (x * x + y * y) * (view_secant * view_secant) > limit * limit) {
+            return 0;
+        }
+        return 1;
+    }
+#endif
     if ((game_sqrt(x * x + y * y) - z) * view_secant > radius) {
         return 0;
     }

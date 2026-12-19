@@ -6,10 +6,14 @@
 #include "archives/buffers.h"
 #include "sound/resources.h"
 
-/* gdFsCreateDirhn needs GDFS_DIRREC_SIZE(DIRECTORY_LIMIT) bytes, which is
- * 20 + 44 * DIRECTORY_LIMIT. dir_buffer gives it DIRECTORY_WORDS words, nearly
- * four times as many bytes */
-enum { DIRECTORY_LIMIT = 512, DIRECTORY_WORDS = 16 + 44 * DIRECTORY_LIMIT };
+/* GDFS_DIRREC_SIZE counts bytes. The game reserves the directory in
+ * words so that its records are aligned. */
+enum { DIRECTORY_LIMIT = 512 };
+#ifdef NONMATCHING
+enum { DIRECTORY_WORDS = (20 + 44 * DIRECTORY_LIMIT) / sizeof(unsigned) };
+#else
+enum { DIRECTORY_WORDS = 16 + 44 * DIRECTORY_LIMIT };
+#endif
 GdDirectory *resource_dir;
 unsigned dir_buffer[DIRECTORY_WORDS];
 StreamPort streams[STREAM_PORT_COUNT];

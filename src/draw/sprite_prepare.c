@@ -40,7 +40,13 @@ void prepare_sprite(SpriteQuad *out, SpriteList *list, int index)
     out->angle = sprite->angle + list->angle;
     out->scale_x = list->scale_x;
     out->scale_y = list->scale_y;
+#ifdef NONMATCHING
+    for (unsigned i = 0; i < 4; ++i) {
+        out->colors[i] = sprite->colors[i];
+    }
+#else
     njMemCopy(out->colors, sprite->colors, sizeof(out->colors));
+#endif
     out->depth = list->depth + sprite->priority / SPRITE_PRIORITY_MAX;
     out->flags = sprite->flags;
 }

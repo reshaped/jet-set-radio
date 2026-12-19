@@ -73,6 +73,91 @@ DECLARE_COLLISION_POOL(pair_hits, PairHit);
  * pool's block */
 void check_pair(CollisionEntry *target, unsigned block, unsigned index);
 
+#if defined(DREAMCAST) && defined(NONMATCHING)
+extern void syMallocStat(unsigned *total, unsigned *largest);
+_Noreturn void crash_collision_heap(unsigned kind, unsigned bytes,
+                                    unsigned total, unsigned largest);
+#if SHINE_SCENERY
+void shine_stage_unload(void);
+#endif
+
+enum {
+    COLLISION_KIND_segment = 1,
+    COLLISION_KIND_sphere = 2,
+    COLLISION_KIND_capsule = 3,
+    COLLISION_KIND_group = 4,
+    COLLISION_KIND_pair = 5,
+    COLLISION_KIND_hits = 6,
+    COLLISION_KIND_segment_hits = 7,
+    COLLISION_KIND_sphere_hits = 8,
+    COLLISION_KIND_capsule_hits = 9,
+    COLLISION_KIND_pair_hits = 10,
+    COLLISION_KIND_query = 11,
+    COLLISION_KIND_group_model = 12,
+    COLLISION_KIND_body_model = 13,
+    COLLISION_KIND_follow = 14,
+    COLLISION_KIND_LIMIT = 0x100
+};
+
+static inline void *allocate_collision_bytes(unsigned bytes, unsigned kind)
+{
+    void *ptr = syMalloc(bytes);
+#if SHINE_SCENERY
+    if (!ptr) {
+        /* Collision queries, hit lists and models take priority over the
+         * reloadable world geometry cache. */
+        shine_stage_unload();
+        ptr = syMalloc(bytes);
+    }
+#endif
+    if (!ptr) {
+        unsigned total, largest;
+        syMallocStat(&total, &largest);
+        crash_collision_heap(kind, bytes, total, largest);
+    }
+    return ptr;
+}
+
+static inline _Noreturn void fail_collision_limit(unsigned kind, unsigned bytes)
+{
+    unsigned total, largest;
+    syMallocStat(&total, &largest);
+    crash_collision_heap(COLLISION_KIND_LIMIT | kind, bytes, total, largest);
+}
+
+/* Retain allocated pool blocks across ticks instead of freeing and
+ * fragmenting the heap every frame. Unload scenery cache on surge growth
+ * and fail loudly rather than silently dropping collision intersections. */
+#define COLLISION_POOL(name, type, at)                                         \
+    unsigned name##_count, name##_block;                                       \
+    type *name##_entries[POOL_BLOCKS];                                         \
+    void clear_##name(void)                                                    \
+    {                                                                          \
+        name##_block = 0;                                                      \
+        name##_count = 0;                                                      \
+    }                                                                          \
+    type *alloc_##name(void)                                                   \
+    {                                                                          \
+        unsigned index;                                                        \
+        type *result;                                                          \
+        if (name##_block == POOL_BLOCKS - 1 &&                                 \
+            name##_count == POOL_ENTRIES - 1) {                                \
+            fail_collision_limit(COLLISION_KIND_##name,                        \
+                                 sizeof(type) * POOL_ENTRIES);                 \
+        }                                                                      \
+        if (!name##_entries[name##_block]) {                                   \
+            name##_entries[name##_block] = allocate_collision_bytes(           \
+                sizeof(type) * POOL_ENTRIES, COLLISION_KIND_##name);           \
+        }                                                                      \
+        index = name##_count;                                                  \
+        result = at(type, name##_entries[name##_block], index);                \
+        if ((name##_count = index + 1) >= POOL_ENTRIES) {                      \
+            ++name##_block;                                                    \
+            name##_count = 0;                                                  \
+        }                                                                      \
+        return result;                                                         \
+    }
+#else
 /* the port's alloc_##name returns null when syMalloc fails. it returns null
  * too where the next entry would be the last block's last. name##_block thus
  * stays below POOL_BLOCKS, as clear_##name and the scans need. the original's
@@ -120,6 +205,7 @@ void check_pair(CollisionEntry *target, unsigned block, unsigned index);
         }                                                                      \
         return result;                                                         \
     }
+#endif
 
 #define ELEMENT_AT(type, base, i) (&(base)[i])
 

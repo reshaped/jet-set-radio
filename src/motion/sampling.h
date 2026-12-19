@@ -43,15 +43,27 @@ static inline int motion_sample_format(const Motion *motion, float frame)
 static inline void sample_motion(MotionState *state, Motion *motion,
                                  float frame)
 {
+#if defined(NONMATCHING) && SHINE_SCENERY
+    /* Port callers have bounded frame to the clip. One truncation gives
+     * both key indices and the fraction, including the last-to-first blend. */
+    int first = (int)frame;
+    float weight = frame - first;
+    unsigned second = first + (weight != 0);
+#else
     unsigned first = floorf(frame);
     unsigned second = ceil(frame);
+#endif
     if (second >= motion->frames) {
         second = 0;
     }
     state->track = motion->tracks;
     state->first = first;
     state->second = second;
+#if defined(NONMATCHING) && SHINE_SCENERY
+    state->weight = weight;
+#else
     state->weight = njFraction(frame);
+#endif
 }
 
 #endif

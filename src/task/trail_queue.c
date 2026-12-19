@@ -42,6 +42,9 @@ void begin_trail_frame(void)
     Trail *trail, *next;
     for (trail = trails; trail; trail = trail->next) {
         trail->updated = 0;
+#ifdef NONMATCHING
+        trail->tip_ready = 0;
+#endif
     }
     for (trail = retired_trails; trail; trail = next) {
         next = trail->next;

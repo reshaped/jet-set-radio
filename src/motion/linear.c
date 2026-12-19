@@ -18,9 +18,7 @@ static inline void linear_vector(Vec3 *value, VectorKey *key, unsigned count,
         interpolate_vector(value, &previous->value, &key->value, state->weight);
     } else {
         current = key;
-        while (current->frame < state->second) {
-            ++current;
-        }
+        SEEK_KEY(current, count, state->second);
         previous = current - 1;
         interpolate_vector(value, &previous->value, &current->value,
                            (state->weight + state->first - previous->frame) /
@@ -61,9 +59,7 @@ void linear_rotation(Model *model, RotationKey *key, KeyState *state,
             blend_angles(&value, &previous->value, &key->value, state->weight);
         } else {
             current = key;
-            while (current->frame < state->second) {
-                ++current;
-            }
+            SEEK_KEY(current, count, state->second);
             left = current - 1;
             previous = left;
             t = (state->weight + state->first - current[-1].frame) /

@@ -18,7 +18,14 @@ enum TaskFlags {
     TASK_WHEN_PAUSED = 16,
     TASK_WHEN_BUSY = 32,
     TASK_NEW = 0x40,
-    TASK_DELETE_CHILDREN = 0x80
+    TASK_DELETE_CHILDREN = 0x80,
+#ifdef NONMATCHING
+    /* The callback applies its own matrix after culling. A task with
+     * follow or repeat work always uses draw_tasks' normal passes. */
+    TASK_DEFER_MATRIX = 0x100,
+    /* The next tick will leave this task's world matrix unchanged. */
+    TASK_AT_REST = 0x200
+#endif
 };
 
 struct Task {
@@ -49,7 +56,12 @@ extern RootTask root_task;
 extern Task *tasks[TASK_COUNT];
 /* task_used[id] is 1 once unlink_task has given up id this tick. it stays
  * 1 if a task takes id again. update_game clears it as each tick starts */
-extern int task_used[TASK_COUNT];
+#ifdef DREAMCAST
+typedef unsigned char TaskUsed;
+#else
+typedef int TaskUsed;
+#endif
+extern TaskUsed task_used[TASK_COUNT];
 
 /* start the tree, the registry and the command histories empty, without
  * freeing what they held */

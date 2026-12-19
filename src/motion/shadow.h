@@ -3,12 +3,18 @@
 
 #include "motion/mesh.h"
 
-/* where the shadow draws build a volume, 32 KiB apart. they hold its vertex
- * list, its polygon list, and the faces turned from the light. the first
- * address is archives/buffers.h's save_buffer */
+/* The shadow draws borrow save_buffer for one volume at a time. */
 #define SHADOW_VERTICES ((int *)0x8cfc0000)
+#if defined(DREAMCAST) && SHINE_SCENERY
+/* shadow_faces reads points while writing both lists. At 32 KiB intervals
+ * all three evict one another from the same SH-4 cache lines. The two
+ * rings of 32 points fit in the first KiB. Keep 32 KiB for each list. */
+#define SHADOW_BACK_FACES ((short *)0x8cfc0800)
+#define SHADOW_POLYGONS ((short *)0x8cfc9000)
+#else
 #define SHADOW_POLYGONS ((short *)0x8cfc8000)
 #define SHADOW_BACK_FACES ((short *)0x8cfd0000)
+#endif
 
 /* how many points shadow_faces can index. front_edges has a word for each
  * point, and each word a bit for each point */

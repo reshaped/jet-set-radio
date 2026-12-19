@@ -75,6 +75,28 @@ class Assets(unittest.TestCase):
             with self.subTest(location=location), self.assertRaises(ValueError):
                 assets.members(path)
 
+    def test_partition_index(self):
+        self.install(self.out, ['JETRADIO'])
+        dest = self.root/'include'
+        path = dest/'partitions.inc'
+        with patch.object(assets, 'checksums', return_value=self.hashes):
+            assets.write_partitions(dest, self.out)
+            self.assertEqual(path.read_text(),
+                             '{"STAGE1.AFS", 6144, 2, (const Uint16[]){1, 1, 0}},\n')
+            (self.out/self.stage).write_bytes(archive(named=False))
+            with self.assertRaisesRegex(ValueError, 'differs'):
+                assets.write_partitions(dest, self.out)
+            assets.write_partitions(dest, None)
+            self.assertEqual(path.read_bytes(), b'')
+
+    def test_partition_gap(self):
+        data = archive(named=False) + bytes(2048)
+        struct.pack_into('<I', data, 16, 6144)
+        path = self.root/'STAGE1.AFS'
+        path.write_bytes(data)
+        with self.assertRaisesRegex(ValueError, 'gap'):
+            assets.partition_table(path)
+
     def install(self, directory, names):
         for name in self.files:
             if name in names or ('JETRADIO' in names and name.startswith('JETRADIO/')):

@@ -5,6 +5,9 @@
 #include "draw/ninja_state.h"
 #include "task/draw.h"
 #include "collision/query.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "midpoint.h"
+#endif
 
 RootTask root_task;
 Task *camera_task, *alternate_camera;
@@ -46,6 +49,9 @@ void init_task_system(void)
         scene_commands[i] = 0;
         camera_commands[i] = 0;
     }
+#if defined(DREAMCAST) && SHINE_SCENERY
+    port_task_count = 0;
+#endif
     for (i = 0; i < TASK_COUNT; ++i) {
         tasks[i] = 0;
     }

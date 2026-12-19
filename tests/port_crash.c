@@ -23,6 +23,14 @@ static unsigned read_ram(unsigned address, unsigned size)
 #include "../engine/dc/crash.c"
 
 int stage_number = 3, stage_area = 2, stage_elapsed = 0x1234;
+Presentation presentation;
+static volatile ShineHwStats fake_hw_stats;
+volatile Int _nj_fatal_err_callback_;
+
+const volatile ShineHwStats *shine_hw_stats(void)
+{
+    return &fake_hw_stats;
+}
 
 static void expect(int y, int x, const char *s)
 {
@@ -44,6 +52,7 @@ static void test_report(void)
      * follow a call below RAM, and one lies outside RAM */
     expect(13, 2, "+000 8C010004  +008 AC010006  +00C 0C010008");
     expect(17, 2, "STAGE 0003   AREA 0002   TICK 00001234");
+    expect(18, 2, "       ");
     /* a call returns four bytes past itself, after its delay slot. the
      * instruction four bytes before 0x8c01000a is the NOP, so no call returns
      * there */
@@ -55,11 +64,41 @@ static void test_report(void)
     expect(5, 32, "TRA 000000FF");
     expect(7, 2, "R00 89ABCDEF");
     expect(13, 2, "INVALID STACK POINTER");
+    crash_disc_error(-8, 0x123, 0x812ab);
+    presentation.ticks = 0x123;
+    presentation.pictures = 0x456;
+    fake_hw_stats.shown = 0x451;
+    fake_hw_stats.blanks = 0x712;
+    fake_hw_stats.ta_busy = fake_hw_stats.flip_pending = 1;
+    fake_hw_stats.lists_sent = 0x1f;
+    fake_hw_stats.lists_done = 0x17;
+    fake_hw_stats.active_ta_bank = 1;
+    fake_hw_stats.display_fb = 2;
+    fake_hw_stats.ready_count = 1;
+    _nj_fatal_err_callback_ = 4;
     report(&f, 0, bank, 0, 0, "NO FRAME SWAP");
+    expect(18, 2, "LAST GD FFFFFFF8 EXT 00000123 FAD 000812AB");
     expect(1, 18, "HANG ");
     expect(2, 2, "NO FRAME SWAP ");
+    expect(3, 2, "UPD 00000123  DRAW 00000456  SHOW 00000451");
+    expect(6, 2, "BLANK 00000712  TA 1  GPU 0  FLIP 1  ERR 04");
+    expect(11, 2, "SENT 1F DONE 17 BANK 1 DISP 02 READY 01");
     expect(5, 32, "            ");
     expect(13, 2, "INVALID STACK POINTER");
+    task_heap_report(0x1e, 0xb200, 0xd000, 0x7500);
+    expect(1, 18, "TASK HEAP ERROR");
+    expect(2, 2, "TASK 0000001E   BYTES 0000B200");
+    expect(4, 2, "TOTAL FREE 0000D000  LARGEST 00007500");
+    collision_heap_report(0x07, 0x1130, 0x9f20, 0x0ba0);
+    expect(1, 18, "COLLISION HEAP ERROR");
+    expect(2, 2, "POOL 00000007   BYTES 00001130");
+    expect(4, 2, "TOTAL FREE 00009F20  LARGEST 00000BA0");
+    expect(17, 2, "STAGE 0003   AREA 0002   TICK 00001234");
+    ++presentation.ticks;
+    dma_report(0x0c010000, 3, 0x12c1);
+    expect(2, 2, "TA DMA RESET TIMEOUT");
+    expect(3, 2, "UPD 00000124  DRAW 00000456  SHOW 00000451");
+    expect(7, 2, "SRC 0C010000  LEFT 00000003  CHCR 000012C1");
 }
 
 static void test_drawing(void)
@@ -93,20 +132,24 @@ static void test_drawing(void)
 
 static void test_watch(void)
 {
-    /* check_progress runs once a second, with the flips and blanks counted
-     * so far. it returns NO FRAME SWAP after HANG_SECONDS without a flip, and
-     * NO VBLANK after STALL_SECONDS without a blank */
+    /* Initial disc loads can run longer than an in-game stall. */
     Watch w = {0};
-    for (int second = 1; second < HANG_SECONDS; second++) {
-        assert(!check_progress(&w, 0, second * 60));
+    for (int second = 1; second < STARTUP_SECONDS; second++) {
+        assert(!check_progress(&w, 0, second * 60, 0));
     }
-    assert(!strcmp(check_progress(&w, 0, 1800), "NO FRAME SWAP"));
-    assert(!check_progress(&w, 1, 1860));
+    assert(!strcmp(check_progress(&w, 0, 1800, 0), "NO FRAME SWAP"));
+    assert(!check_progress(&w, 1, 1860, 1));
     for (int second = 1; second < STALL_SECONDS; second++) {
-        assert(!check_progress(&w, 1, 1860));
+        assert(!check_progress(&w, 1, 1860, 1));
     }
-    assert(!strcmp(check_progress(&w, 1, 1860), "NO VBLANK"));
-    assert(!check_progress(&w, 2, 1920));
+    assert(!strcmp(check_progress(&w, 1, 1860, 1), "NO VBLANK"));
+    assert(!check_progress(&w, 2, 1920, 2));
+    /* The game can keep updating without a single frame making it out. */
+    for (int second = 1; second < STALL_SECONDS; second++) {
+        assert(!check_progress(&w, 2, 1920 + second * 60, 2 + second * 30));
+    }
+    assert(!strcmp(check_progress(&w, 2, 2520, 302), "NO FRAME SWAP"));
+    assert(!check_progress(&w, 3, 2580, 332));
 }
 
 int main(void)

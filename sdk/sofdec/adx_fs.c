@@ -135,8 +135,7 @@ Sint32 adxf_ChkPrmPt(Sint32 ptid, void *ptinfo)
 
 /* read nsct sectors of adxf into buf, running the servers itself. it returns
  * the sectors read, or 0 when the request doesn't start within ADXF_RETRY_MAX
- * passes. the wait for the sectors ends early only at ADXF_STAT_READEND, so a
- * failed read takes all ADXF_RETRY_MAX passes */
+ * passes. the original polls even a failed request for the full timeout */
 Sint32 adxf_LoadData(ADXF adxf, Sint32 nsct, void *buf)
 {
     Sint32 i;
@@ -144,6 +143,11 @@ Sint32 adxf_LoadData(ADXF adxf, Sint32 nsct, void *buf)
 
     for (i = 0; i < ADXF_RETRY_MAX; i++) {
         n = ADXF_ReadNw32(adxf, nsct, buf);
+#ifdef NONMATCHING
+        if (n < 0) {
+            return 0;
+        }
+#endif
         if (n > 0) {
             break;
         }
@@ -159,13 +163,63 @@ Sint32 adxf_LoadData(ADXF adxf, Sint32 nsct, void *buf)
         gdFsExecServer();
         ADXSTM_ExecServer();
         ADXF_ExecServer();
+#ifdef NONMATCHING
+        /* The server has closed a failed stream. Let the partition
+         * loader retry this sector instead of polling a dead handle. */
+        Sint32 status = ADXF_GetStat(adxf);
+        if (status == ADXF_STAT_ERROR) {
+            return 0;
+        }
+        if (status == ADXF_STAT_READEND) {
+            break;
+        }
+#else
         if (ADXF_GetStat(adxf) == ADXF_STAT_READEND) {
             break;
         }
+#endif
         adxf_wait_1ms();
     }
     return ADXF_GetNumReadSct(adxf);
 }
+
+#ifdef DREAMCAST
+/* Disc builds already have the AFS directories. Resolve the base sector
+ * from the mounted disc so the files can move when the GDI is rebuilt. */
+static const struct {
+    const char *name;
+    Sint32 bytes, count;
+    const Uint16 *sectors;
+} archive_index[] = {
+#include <partitions.inc>
+    {0}};
+
+static int load_index(Sint32 id, const char *name, ADXF_PTINFO *pt, Sint32 max)
+{
+    for (unsigned i = 0; archive_index[i].name; ++i) {
+        if (strcmp(archive_index[i].name, name)) {
+            continue;
+        }
+        GDFS_DIRINFO file;
+        if (gdFsGetDirInfo(name, &file) < 0 ||
+            file.fsize != archive_index[i].bytes) {
+            return 0;
+        }
+        Sint32 count =
+            archive_index[i].count < max ? archive_index[i].count : max;
+        Sint32 bytes = (count + 1) * sizeof(Uint16);
+        *pt = (ADXF_PTINFO){.size = sizeof *pt + ((bytes + 3) & ~3),
+                            .top = file.fad,
+                            .nfile = count,
+                            .nentry = count,
+                            .type = ADXF_PT_LOADED};
+        memcpy(pt + 1, archive_index[i].sectors, bytes);
+        adxf_ptinfo[id] = pt;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 Sint32 ADXF_LoadPartition(Sint32 ptid, char *fname, void *ptinfo, Sint32 nmax)
 {
@@ -186,6 +240,11 @@ Sint32 ADXF_LoadPartition(Sint32 ptid, char *fname, void *ptinfo, Sint32 nmax)
     if (ret < 0) {
         return ret;
     }
+#ifdef DREAMCAST
+    if (nmax > 0 && load_index(ptid, fname, ptinfo, nmax)) {
+        return ADXF_ERR_OK;
+    }
+#endif
     if (ADXSTM_GetFad(fname, &fad) < 0) {
         ADXERR_CallErrFunc(
             "E9040803:can't get FAD of '%s'.(ADXF_LoadPartition)\n", fname);

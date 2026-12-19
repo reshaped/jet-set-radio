@@ -66,7 +66,9 @@ void draw_stage1_group5(int cell)
     int id;
 
     if (p) {
+        BEGIN_SHADOW_ROW(SHIBUYA_GROUP5, cell, p, 0);
         while (p->index > -2) {
+            SKIP_CULLED_RUN(p);
             if (!in_range_c(p->position.x, p->position.z)) {
                 ++p;
                 continue;
@@ -74,8 +76,9 @@ void draw_stage1_group5(int cell)
             id = p->index;
             if (id >= 0) {
                 model = stage1_group5_models[id];
+                SKIP_REPEATED_SHADOW(SHIBUYA_GROUP5, p, model);
                 place_model(p);
-                njCnkModDrawScenery(model);
+                scenery_modifier_draw(model);
                 njPopMatrixEx();
             }
             ++p;

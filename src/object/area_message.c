@@ -199,10 +199,10 @@ void draw_area_message(Task *task)
             clip[1].x = (MESSAGE(task)->x + MESSAGE_WIDTH) / 32;
 #endif
             clip[1].y = (MESSAGE(task)->y + 32) / 32;
-            njUserClipping(CLIP_INSIDE, clip);
+            sprite_clip(CLIP_INSIDE, clip);
             draw_scaled_text(MESSAGE(task)->text_x, MESSAGE(task)->text_y,
                              -0.175F, MESSAGE(task)->text, 1);
-            njUserClipping(CLIP_DISABLE, clip);
+            sprite_clip(CLIP_DISABLE, clip);
             break;
         }
     }

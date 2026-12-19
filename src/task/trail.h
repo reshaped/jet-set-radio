@@ -53,7 +53,19 @@ struct Trail {
     unsigned capacity;
     int lifetime;
     Trail *previous, *next;
+#ifdef NONMATCHING
+    /* The last tick's input pair and this midpoint's projected tip. */
+    Vec3 previous_points[2], tip[2];
+    int tip_ready;
+#endif
 };
+
+#ifdef NONMATCHING
+static inline Vec3 trail_halfway(Vec3 a, Vec3 b)
+{
+    return (Vec3){(a.x + b.x) * .5F, (a.y + b.y) * .5F, (a.z + b.z) * .5F};
+}
+#endif
 
 /* trails lists the live trails, and retired_trails those retired.
  * detached_strips lists the strips that trails let go of. each draw_trails

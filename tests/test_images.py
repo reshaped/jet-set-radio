@@ -55,6 +55,11 @@ class CompilerTest(unittest.TestCase):
             self.assertIn('-extra=a=800', args)
             self.assertNotIn('-size', args)
 
+    def test_retail_toon_vertices_use_store_queues(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(native, 'run') as run:
+            native.compile_unit(Path('src/motion/chunk_vertices.src'), Path(folder))
+            self.assertIn('-define=SHINE_SCENERY=0', run.call_args.args)
+
     def test_register_swap_rule_must_change_the_object(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(native, 'run'):
             with patch.object(rswap, 'apply', return_value=0), self.assertRaisesRegex(ValueError, 'no register swaps'):

@@ -14,6 +14,9 @@
 #include "task/pool.h"
 #include "system/system.h"
 #include "input/peripheral.h"
+#if defined(DREAMCAST) && defined(NONMATCHING)
+#include "collision/query.h"
+#endif
 
 /* read the browser's loader from the disc and run sbExitSystem. then call
  * syBtExit if the read failed, and the loader otherwise */
@@ -194,6 +197,9 @@ void game_shutdown(void)
 {
     ADXF_Finish();
     shutdown_task_system();
+#if defined(DREAMCAST) && defined(NONMATCHING)
+    release_collisions();
+#endif
     njExitPrint();
     njExitTexture();
     free_resources();

@@ -35,7 +35,9 @@ class TaskTest(unittest.TestCase):
             exe = Path(folder) / "tasks"
             linker = "-Wl,-dead_strip" if sys.platform == "darwin" else "-Wl,--gc-sections"
             for flags in ([], ["-DNONMATCHING", "-idirafter", "sdk/include"],
-                          ["-DDREAMCAST", "-Iengine/dc", "engine/dc/profile.c"]):
+                          ["-DDREAMCAST", "-Iengine/dc", "engine/dc/profile.c"],
+                          ["-DDREAMCAST", "-DSHINE_SCENERY=1", "-Iengine/dc",
+                           "engine/dc/profile.c"]):
                 with self.subTest(flags=flags):
                     subprocess.run(["cc", "-std=c99", "-O2", "-Isrc", *flags, "-ffunction-sections",
                                     linker, "tests/tasks.c", "src/camera/player_view_commands.c",
@@ -65,10 +67,13 @@ class TaskTest(unittest.TestCase):
 
     def test_prop_preparation(self):
         with tempfile.TemporaryDirectory() as folder:
-            for name in ("light_prop", "kogane/bounce", "kogane/track_prop", "bounce_prop", "tilt_prop"):
-                with self.subTest(prop=name):
+            cases = [(prop, []) for prop in ("light_prop", "kogane/bounce", "kogane/track_prop",
+                                             "bounce_prop", "tilt_prop")]
+            cases.append(("bounce_prop", ["-DNONMATCHING", "-idirafter", "sdk/include"]))
+            for name, flags in cases:
+                with self.subTest(prop=name, flags=flags):
                     exe = Path(folder) / Path(name).name
-                    subprocess.run(["cc", "-std=c99", "-O2", "-Isrc",
+                    subprocess.run(["cc", "-std=c99", "-O2", "-Isrc", *flags,
                                     f'-DPROP_SOURCE="stages/{name}_prepare.c"',
                                     "tests/prepare_bounce.c", "-o", exe], check=True)
                     subprocess.run([exe], check=True)
@@ -178,6 +183,16 @@ class TaskTest(unittest.TestCase):
                             "src/enemy/enemy_requests.c", "src/enemy/enemy_group_update.c",
                             "-o", exe], check=True)
             subprocess.run([exe], check=True)
+
+    def test_route_npc_placement(self):
+        with tempfile.TemporaryDirectory() as folder:
+            exe = Path(folder) / "npc_placement"
+            linker = "-Wl,-dead_strip" if sys.platform == "darwin" else "-Wl,--gc-sections"
+            subprocess.run(["cc", "-std=c99", "-O2", "-DNONMATCHING", "-Isrc",
+                            "-idirafter", "sdk/include", "-ffunction-sections", linker,
+                            "tests/npc_placement.c", "src/enemy/pedestrians/npc_draw.c",
+                            "src/enemy/pedestrians/npc_states.c", "-o", exe], check=True)
+            subprocess.run([exe], check=True, timeout=10)
 
     def test_route_npc_creation(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -321,9 +336,12 @@ class TaskTest(unittest.TestCase):
     def test_denki_draw(self):
         with tempfile.TemporaryDirectory() as folder:
             exe = Path(folder) / "denki_draw"
-            subprocess.run(["cc", "-std=c99", "-O2", "-Isrc", "tests/denki_draw.c",
-                            "src/enemy/denki/draw.c", "-o", exe], check=True)
-            subprocess.run([exe], check=True)
+            for flags in ([], ["-DNONMATCHING", "-Iengine/dc", "-idirafter", "sdk/include"]):
+                with self.subTest(flags=flags):
+                    subprocess.run(["cc", "-std=c99", "-O2", "-Isrc", *flags,
+                                    "tests/denki_draw.c", "src/enemy/denki/draw.c",
+                                    "-o", exe], check=True)
+                    subprocess.run([exe], check=True)
 
     def test_helicopter_start(self):
         with tempfile.TemporaryDirectory() as folder:

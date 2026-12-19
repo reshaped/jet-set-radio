@@ -100,7 +100,7 @@ static inline int _builtin_tas(char *addr)
 
 /* a PREF at a store queue's address writes the queue to memory. the memory
  * clobber keeps the stores that fill the queue ahead of the PREF */
-static inline void _builtin_prefetch(void *p)
+static inline void _builtin_prefetch(const void *p)
 {
     __asm__ volatile("pref @%0" : : "r"(p) : "memory");
 }

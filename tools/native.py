@@ -228,6 +228,8 @@ def compile_unit(source, folder, *, root=None, inputs=None, defines=(), generate
     options = []
     if source == Path('sdk/msl/divide.src'):
         options.append('-define=SIGNED_ONLY=' + str(int('JGR_SELECTOR' in defines)))
+    if source == Path('src/motion/chunk_vertices.src'):
+        options.append('-define=SHINE_SCENERY=0')
     run(R32/'asmsh.exe', dos(asm), '-object='+dos(obj), *TARGET, '-sjis', '-private', *options)
     return obj
 

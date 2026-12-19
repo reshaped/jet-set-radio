@@ -15,8 +15,10 @@
 
 _Static_assert(sizeof(NJS_MATRIX) == sizeof(shz_mat4x4_t), "Ninja matrix size");
 _Static_assert(sizeof(NJS_POINT3) == sizeof(shz_vec3_t), "Ninja point size");
+#ifndef NINJA_DC_HOST_TEST
 _Static_assert(_Alignof(shz_vec4_t) <= _Alignof(NJS_MATRIX),
                "Ninja matrix row alignment");
+#endif
 
 extern NJS_MATRIX *_nj_current_matrix_ptr_;
 extern Int _nj_stack_size_;
@@ -134,6 +136,18 @@ enum zam_order { ZAM_XYZ, ZAM_ZXY };
 /* turn XMTRX by x, y and z about their axes, in the sequence order gives. a
  * turn about one axis alone takes one FSCA. turns about two or three axes go
  * to SH4ZAM's three-axis kernel, which takes three */
+#if defined(DREAMCAST) && !defined(NINJA_DC_HOST_TEST)
+void zam_rotate_current_body(uint16_t x, uint16_t y, uint16_t z,
+                             enum zam_order order);
+
+ZAM_INLINE void zam_rotate_current(uint16_t x, uint16_t y, uint16_t z,
+                                   enum zam_order order)
+{
+    if ((x | y | z) != 0) {
+        zam_rotate_current_body(x, y, z, order);
+    }
+}
+#else
 ZAM_INLINE_FLAT void zam_rotate_current(uint16_t x, uint16_t y, uint16_t z,
                                         enum zam_order order)
 {
@@ -152,6 +166,7 @@ ZAM_INLINE_FLAT void zam_rotate_current(uint16_t x, uint16_t y, uint16_t z,
         shz_xmtrx_rotate_zyx_u16(z, y, x);
     }
 }
+#endif
 
 /* turn m by angx, angy and angz as zam_rotate_current turns XMTRX, and leave
  * XMTRX as it was */
@@ -363,8 +378,8 @@ ZAM_INLINE void zam_njRotateZ(NJS_MATRIX *m, Angle ang)
 ZAM_ASSERT_COMPATIBLE(njRotateZ);
 #define njRotateZ(m, ang) zam_njRotateZ(m, ang)
 
-ZAM_INLINE_FLAT void zam_njRotateXYZ(NJS_MATRIX *m, Angle angx, Angle angy,
-                                     Angle angz)
+ZAM_INLINE void zam_njRotateXYZ(NJS_MATRIX *m, Angle angx, Angle angy,
+                                Angle angz)
 {
     if (m == NULL) {
         zam_rotate_current((uint16_t)angx, (uint16_t)angy, (uint16_t)angz,
@@ -376,8 +391,8 @@ ZAM_INLINE_FLAT void zam_njRotateXYZ(NJS_MATRIX *m, Angle angx, Angle angy,
 ZAM_ASSERT_COMPATIBLE(njRotateXYZ);
 #define njRotateXYZ(m, angx, angy, angz) zam_njRotateXYZ(m, angx, angy, angz)
 
-ZAM_INLINE_FLAT void zam_njRotateZXY(NJS_MATRIX *m, Angle angx, Angle angy,
-                                     Angle angz)
+ZAM_INLINE void zam_njRotateZXY(NJS_MATRIX *m, Angle angx, Angle angy,
+                                Angle angz)
 {
     if (m == NULL) {
         zam_rotate_current((uint16_t)angx, (uint16_t)angy, (uint16_t)angz,
@@ -437,7 +452,7 @@ ZAM_INLINE void zam_njScaleEx(NJS_VECTOR *v)
 ZAM_ASSERT_COMPATIBLE(njScaleEx);
 #define njScaleEx(v) zam_njScaleEx(v)
 
-ZAM_INLINE_FLAT void zam_njRotateEx(Angle *ang, Sint32 lv)
+ZAM_INLINE void zam_njRotateEx(Angle *ang, Sint32 lv)
 {
     zam_rotate_current((uint16_t)ang[0], (uint16_t)ang[1], (uint16_t)ang[2],
                        lv > 0 ? ZAM_ZXY : ZAM_XYZ);

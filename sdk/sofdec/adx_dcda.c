@@ -31,13 +31,9 @@ Sint32 ADX_DecodeSteFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obufl,
                           Sint16 k0, Sint16 k1)
 {
 #ifdef NONMATCHING
-    /* the original's (int)x is FTRC, which saturates past int's range,
-     * where C leaves the conversion undefined. the port's adx_q16_to_pcm
-     * saturates as FTRC does */
     const Uint8 *__restrict in = (const Uint8 *)ibuf;
     Sint16 *__restrict outl = obufl;
     Sint16 *__restrict outr = obufr;
-    const float *__restrict qtbl = AdxQtblFloat;
     float newer_l = (float)delayl[0] * SAMPLE_ONE;
     float older_l = (float)delayl[1] * SAMPLE_ONE;
     float newer_r = (float)delayr[0] * SAMPLE_ONE;
@@ -50,49 +46,24 @@ Sint32 ADX_DecodeSteFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obufl,
     for (blk = 0; blk < pairs; blk++) {
         Uint32 header;
         float scale;
-        Sint32 j;
 
         header = ((Uint32)in[0] << 8) | in[1];
         if (header & SCALE_END) {
             return blk * 2;
         }
         scale = (float)((header & SCALE_MASK) + 1);
-        in += 2;
-        for (j = 0; j < BLOCK_CODES; j += 2) {
-            Uint32 code = *in++;
-            float x;
-
-            x = (c0 * newer_l) + (c1 * older_l) + (scale * qtbl[code >> 4]);
-            older_l = newer_l;
-            newer_l = x;
-            *outl++ = adx_q16_to_pcm(x);
-
-            x = (c0 * newer_l) + (c1 * older_l) + (scale * qtbl[code & 15]);
-            older_l = newer_l;
-            newer_l = x;
-            *outl++ = adx_q16_to_pcm(x);
-        }
+        adx_block(in + 2, outl, scale, c0, c1, &newer_l, &older_l);
+        in += ADXT_BLK_LEN;
+        outl += ADXT_BLK_SMPL;
 
         header = ((Uint32)in[0] << 8) | in[1];
         if (header & SCALE_END) {
             return blk * 2 + 1;
         }
         scale = (float)((header & SCALE_MASK) + 1);
-        in += 2;
-        for (j = 0; j < BLOCK_CODES; j += 2) {
-            Uint32 code = *in++;
-            float x;
-
-            x = (c0 * newer_r) + (c1 * older_r) + (scale * qtbl[code >> 4]);
-            older_r = newer_r;
-            newer_r = x;
-            *outr++ = adx_q16_to_pcm(x);
-
-            x = (c0 * newer_r) + (c1 * older_r) + (scale * qtbl[code & 15]);
-            older_r = newer_r;
-            newer_r = x;
-            *outr++ = adx_q16_to_pcm(x);
-        }
+        adx_block(in + 2, outr, scale, c0, c1, &newer_r, &older_r);
+        in += ADXT_BLK_LEN;
+        outr += ADXT_BLK_SMPL;
     }
     delayl[0] = adx_q16_to_pcm(newer_l);
     delayl[1] = adx_q16_to_pcm(older_l);

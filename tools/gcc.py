@@ -14,23 +14,33 @@ import sys
 import tempfile
 import time
 
+import assets
 import build
 import content
+from dc import OUT, SHINE_SCENERY
 import disc
 import inline
 
-OUT = disc.RELEASE.port_dir
 SH4ZAM = Path('external/sh4zam')
+SHINE = Path(os.environ.get('SHINE', 'external/shine'))
+SHINE_SOURCES = (SHINE/'src/core/world.c', SHINE/'src/pvr/hw_dc.c',
+                 SHINE/'src/pvr/world.c')
 PROGRAM = disc.RELEASE.game
 TARGET = ['-ml', '-m4-single-only', '-mfsca', '-mfsrra']
 MATH = ['-ffast-math', '-ffp-contract=fast', '-mno-ieee']
 SH4ZAM_FLAGS = ['-DSHZ_SH4_DOT_FIPR', '-DSHZ_ATAN2F_TERMS=7']
-LAYOUT = ['-fno-strict-aliasing', '-fno-delete-null-pointer-checks', '-fwrapv', '-fpack-struct=4']
+LAYOUT = ['-fno-strict-aliasing', '-fno-delete-null-pointer-checks', '-fwrapv']
+PACK4 = ['-fpack-struct=4']
 SECTIONS = ['-ffunction-sections', '-fdata-sections', '-fno-zero-initialized-in-bss']
-LTO = ['-flto', '-ffat-lto-objects']
-# Keep setjmp/longjmp fiber switching at -O0 without LTO. SDK units stay
-# outside LTO because ninja uses SH-4 xmtrx/store-queue conventions and
-# shinobi/sound contain non-volatile ISR and AICA-mailbox polling loops.
+LTO = ['-flto', '-ffat-lto-objects', '-fno-ipa-cp-clone']
+HOT_ENGINE = {
+    'hw_dc.c', 'math.c', 'motion.c', 'props.c', 'ninja_cnk.c',
+    'ninja_mod2d.c', 'ninja_pvr.c', 'shine_stage.c', 'shine_submit.c',
+    'ninja_xform.c', 'skater.c', 'traffic.c', 'wide.c', 'world.c', 'xmtrx.c',
+}
+# Keep setjmp/longjmp fiber switching at -O0 without LTO. Shinobi and sound
+# units stay outside LTO because they contain non-volatile ISR and AICA-mailbox
+# polling loops.
 NO_OPT_SDK = {Path('sdk/shinobi/rfiber.c')}
 
 # Replace game calls only. The engine still calls the ordinary Ninja entries
@@ -92,40 +102,43 @@ def sources():
             Path('src/motion/math.src'), Path('src/motion/direction.src'),
             Path('src/motion/interpolation.src'), Path('src/motion/radius.src'),
             Path('src/collision/distance.src')}
-    game = [p for p in image.units if p not in omit]
+    game = [p for p in image.units if p not in omit and p.parts[:2] != ('sdk', 'ninja')]
     # CodeWarrior's __strcpy intrinsic leaves R0 undefined. GCC callers
     # of the standard function need the SDK implementation's return value.
     game.append(Path('sdk/runtime/strcpy.c'))
     engine = Path('engine/dc')
-    return game + sorted(engine.glob('*.c')) + [engine/'divide.s', engine/'crash.s']
+    return game + sorted(engine.glob('*.c')) + [engine/'divide.s', engine/'crash.s', *SHINE_SOURCES]
 
 
 def switches(source, include):
     """Choose flags by owner. Keep inline-asm and setjmp units out of LTO."""
+    flags = [*TARGET, f'-DSHINE_SCENERY={SHINE_SCENERY}']
     if source.suffix in ('.src', '.s'):
-        return [*TARGET, '-Wa,--little,--isa=sh4,--no-pad-sections,--fatal-warnings']
-    tree = source.parts[0]
-    flags = [*TARGET, *MATH, *SECTIONS, f'-frandom-seed={source}', '-std=gnu17', '-ffreestanding',
-             '-DNDEBUG', '-DDREAMCAST', '-DNONMATCHING', *SH4ZAM_FLAGS,
-             '-isystem', str(SH4ZAM/'include'), '-Wall', '-Wno-unknown-pragmas', '-Wno-unused',
-             '-Werror', '-Wa,--isa=sh4,--fatal-warnings']
-    # Keep external/sh4zam out of LTO so link-time LAYOUT (-fpack-struct=4)
-    # cannot recompile out-of-line SH4ZAM routines with packed 8/16-byte types.
+        return flags + ['-Wa,--little,--isa=sh4,--no-pad-sections,--fatal-warnings']
+    tree = 'engine' if source in SHINE_SOURCES else source.parts[0]
+    flags += [*MATH, *SECTIONS, f'-frandom-seed={source}', '-std=gnu17', '-ffreestanding',
+              '-DNDEBUG', '-DDREAMCAST', '-DNONMATCHING', *SH4ZAM_FLAGS,
+              '-isystem', str(SH4ZAM/'include'), '-Wall', '-Wno-unknown-pragmas', '-Wno-unused',
+              '-Werror', '-Wa,--isa=sh4,--fatal-warnings']
+    # Keep external/sh4zam out of LTO so its hand-scheduled SH-4 assembly and
+    # paired 64-bit register conventions remain untouched.
     if tree == 'external':
         return flags + ['-O2', '-Isdk/include']
     flags.extend(LAYOUT)
+    if tree in ('src', 'sdk'):
+        flags.extend(PACK4)
     flags.extend('-D' + name for name in build.program_defines(PROGRAM))
+    port = ['-Iengine/dc', '-I'+str(SHINE/'include')]
     if tree == 'sdk':
         sdk = Path('sdk')
         dirs = [sdk/'include', sdk, sdk/'shinobi', sdk/'sofdec']
         if source in NO_OPT_SDK:
             opt = '-O0'
         else:
-            speed = source.parent.name == 'ninja' or source.name.startswith('adx_')
-            opt = '-O2' if speed else '-Os'
-        extra = ['-DKAMUI_111='] if source.parts[:2] == ('sdk', 'ninja') else []
+            opt = '-O2' if source.name.startswith('adx_') else '-Os'
+        extra = ['-I'+str(include)] if source == Path('sdk/sofdec/adx_fs.c') else []
         return flags + [opt, '-fno-toplevel-reorder', *extra,
-                        *('-I'+str(d) for d in dirs if d.is_dir())]
+                        *('-I'+str(d) for d in dirs if d.is_dir()), *port]
 
     flags += ['-Isrc', '-I'+str(include), '-idirafter', 'sdk/include',
               '-funsigned-char']
@@ -133,12 +146,23 @@ def switches(source, include):
         return flags + ['-Os', '-fno-toplevel-reorder']
     flags += LTO
     if tree == 'engine':
-        return flags + ['-O3', '-DKAMUI_111=', '-Iengine/dc']
-    hot = source.parts[1] in ('camera', 'collision', 'draw', 'effect', 'motion',
-                              'player', 'task', 'stages')
-    flags += ['-Iengine/dc', '-O2' if hot else '-Os']
+        opt = ['-O2', '-fno-unswitch-loops'] if source.name in HOT_ENGINE else ['-Os']
+        return flags + [*opt, '-Isdk', *port]
+    hot = (source.parts[1] in ('camera', 'collision', 'draw', 'effect', 'hud',
+                               'motion', 'player', 'task', 'stages') or
+           source.parts[:3] in (('src', 'enemy', 'pedestrians'),
+                                ('src', 'enemy', 'patrol_car'),
+                                ('src', 'enemy', 'police_bike'),
+                                ('src', 'enemy', 'sedan')) or
+           (source.parts[1] in ('enemy', 'graffiti', 'object') and
+            any(k in source.stem for k in ('draw', 'render', 'view', 'update', 'part'))))
+    flags += ['-Iengine/dc', *(['-O2', '-fno-unswitch-loops'] if hot else ['-Os'])]
     rename = CALLS.copy()
     rename.pop(ORIGINALS.get(str(source)), None)
+    if SHINE_SCENERY == '1' and source == Path('src/task/tick.c'):
+        rename['check_collisions'] = 'port_check_collisions'
+    if SHINE_SCENERY == '1' and source.parts[:2] == ('src', 'stages'):
+        rename['njCnkEasyDrawMotion'] = 'port_easy_motion'
     if str(source) in SCREEN:
         old, new = SCREEN[str(source)]
         rename[old] = new
@@ -174,7 +198,8 @@ def fingerprint(source, command, depfile, *, started=None):
 
 
 def compile_unit(source, root, include, gcc, builtin, tools):
-    folder = root/source
+    folder = (root/'shine'/(source.parent.name+'_'+source.name)
+              if source in SHINE_SOURCES else root/source)
     folder.mkdir(parents=True, exist_ok=True)
     obj = folder/(source.stem+'.o')
     dep = folder/'unit.d'
@@ -182,7 +207,8 @@ def compile_unit(source, root, include, gcc, builtin, tools):
     flags = switches(source, include)
     # The SDK can supply a whole assembly function through a header.
     # Run the splitter on its preprocessed C, including nested headers.
-    split = source.suffix == '.src' or (source.parts[0] == 'sdk' and source.suffix == '.c')
+    split = source.suffix == '.src' or (source.parts[0] == 'sdk' and source.suffix == '.c'
+                                        and source not in SHINE_SOURCES)
     if source.suffix == '.c':
         flags += ['-nostdinc', '-idirafter', builtin]
     command = [tools['compiler'], tools['split'] if split else None, gcc, *flags]
@@ -234,24 +260,67 @@ def compiler_info(prefix):
     for name in (gcc, query('-print-prog-name=cc1'), query('-print-prog-name=as')):
         compiler.append(checksum(Path(shutil.which(name) or name)))
     compiler.append(include_index([Path('src'), Path('sdk'), Path('engine/dc'),
-                                   SH4ZAM/'include', SH4ZAM/'source/sh4', Path(builtin)]))
+                                   SH4ZAM/'include', SH4ZAM/'source/sh4', SHINE/'include', Path(builtin)]))
     tools = dict(compiler=compiler, split=[checksum(Path('tools/inline.py')), checksum(Path('build/shckit'))])
     return gcc, version, builtin, tools
 
 
-def compile_all(prefix, jobs, stub):
+def generate_includes(include, image):
+    content.generate(include, image)
+    assets.write_partitions(include, assets.OUTPUT if image is not None and os.environ.get('GDI') else None)
+
+
+def generate_worlds(include, stub, staging=None):
+    # Regenerate both halves from verified extraction inputs, even without a GDI.
+    if SHINE_SCENERY != '1':
+        return
+    directory = include / 'shine_worlds_meta.inc'
+    root = assets.OUTPUT / 'JETRADIO'
+    archive = root / 'STAGECHK.AFS'
+    if stub or (not os.environ.get('GDI') and not archive.is_file()):
+        if not stub:
+            print('No extracted STAGECHK.AFS. Using district scenery only.', flush=True)
+        directory.write_text(
+            'static const ShineDistrict shine_districts[7] = {{0}};\n'
+            '#define SHINE_MAX_BANKS 1\n#define SHINE_MAX_HEADERS 1\n'
+            '#define SHINE_MAX_BLOCKS 1\n#define SHINE_MAX_MESHES 1\n'
+            '#define SHINE_BAKED_SHADOWS 0\n')
+        return
+    # scenery.generate has already checked the numbered stage archives.
+    if assets.file_hash(archive) != assets.checksums(assets.MANIFEST)['JETRADIO/STAGECHK.AFS']:
+        raise ValueError(f'{archive} differs from {disc.RELEASE.label}')
+    import shine_world
+    destination = staging if staging is not None else OUT
+    shine_world.pack_worlds(disc.ORIG / PROGRAM, root, destination, include)
+    return checksum(destination / 'STAGECHK.AFS')
+
+
+def compile_all(prefix, jobs, stub, staging):
     gcc, version, builtin, tools = compiler_info(prefix)
     if not (SH4ZAM/'include/sh4zam/shz_vector.h').is_file():
         raise ValueError('run git submodule update --init external/sh4zam')
+    for source in SHINE_SOURCES:
+        if not source.is_file():
+            raise ValueError(f'missing {source}, set SHINE to the Shine source directory (default external/shine)')
     inputs = sources()
     library = sorted(p for p in (SH4ZAM/'source/sh4').glob('*') if p.suffix in ('.c', '.s'))
     if not library:
         raise ValueError('missing SH4ZAM sources')
     include = OUT/('include-stub' if stub else 'include')
-    content.generate(include, None if stub else (disc.ORIG/PROGRAM).read_bytes())
+    generate_includes(include, None if stub else (disc.ORIG/PROGRAM).read_bytes())
+    model_hash = None
+    if SHINE_SCENERY == '1':
+        import shine_crowd
+        import shine_models
+        shine_crowd.generate(include, stub)
+        model_hash = shine_models.generate(include, stub)
+    world_hash = generate_worlds(include, stub, staging)
+    if world_hash and os.environ.get('GDI'):
+        assets.write_partitions(include, assets.OUTPUT, worlds=staging/'STAGECHK.AFS')
     tools['compiler'].append(include_index([include]))
     root = OUT/('stub' if stub else 'obj')
-    print(f'SuperH GCC {version}: {len(inputs)} game and SDK units, {len(library)} SH4ZAM units', flush=True)
+    print(f'SuperH GCC {version}: {len(inputs)} game and SDK units, {len(library)} SH4ZAM units, '
+          f'SHINE_SCENERY={SHINE_SCENERY}', flush=True)
 
     def compile_one(source):
         try:
@@ -271,7 +340,7 @@ def compile_all(prefix, jobs, stub):
     archive.unlink(missing_ok=True)
     archiver = prefix+'gcc-ar' if shutil.which(prefix+'gcc-ar') or Path(prefix+'gcc-ar').is_file() else prefix+'ar'
     subprocess.run([archiver, 'rcsD', archive, *objects[len(inputs):]], check=True)
-    return objects[:len(inputs)], archive
+    return objects[:len(inputs)], archive, world_hash, model_hash
 
 
 def buffer_script(image):
@@ -308,7 +377,7 @@ def publish(folder, files):
             raise
 
 
-def link(prefix, jobs, objects, archive, stub):
+def link(prefix, jobs, objects, archive, stub, world_hash, model_hash, staging):
     image, = build.images(PROGRAM)
     folder = OUT/'stub' if stub else OUT
     buffers = folder/'buffers.ld'
@@ -323,6 +392,7 @@ def link(prefix, jobs, objects, archive, stub):
         tmp = Path(tmp)
         elf, raw = tmp/'game.elf', tmp/disc.BOOT
         command = [prefix+'gcc', *TARGET, *MATH, *LAYOUT, *SECTIONS, '-O2',
+                   '-fno-ipa-cp-clone', '-fno-unswitch-loops',
                    '-g0', '-Werror', '-Wa,--isa=sh4,--fatal-warnings',
                    f'-flto={jobs}', '-flto-partition=balanced', '-fuse-linker-plugin',
                    '-nostdlib', '-Wl,-T,config/dreamcast.ld,-T,'+str(buffers),
@@ -330,7 +400,7 @@ def link(prefix, jobs, objects, archive, stub):
                    '-Wl,--wrap=__sdivsi3_i4i,--wrap=__udivsi3_i4i',
                    '@'+str(inputs), archive, '-lgcc', '-o', elf]
         subprocess.run(command, check=True, env=env)
-        subprocess.run([prefix+'objcopy', '-O', 'binary', elf, raw], check=True)
+        subprocess.run([prefix+'objcopy', '-O', 'binary', '-R', '.ocram', elf, raw], check=True)
         size = raw.stat().st_size
         with raw.open('rb') as f:
             header = f.read(128)
@@ -341,13 +411,23 @@ def link(prefix, jobs, objects, archive, stub):
             return
         report = dict(base=disc.DIGESTS[PROGRAM], sha256=checksum(raw), size=size,
                       gcc=subprocess.check_output([prefix+'gcc', '-dumpfullversion'], text=True).strip(),
-                      units=len(objects))
+                      units=len(objects), shine_scenery=int(SHINE_SCENERY))
+        if world_hash is not None:
+            report['shine_worlds'] = world_hash
+        if model_hash is not None:
+            report['shine_models'] = model_hash
         (tmp/'manifest.json').write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
         # The link map omits some local and LTO-generated callbacks.
         symbols = tmp/'game.sym'
         with symbols.open('wb') as output:
             subprocess.run([prefix+'nm', '-n', '--defined-only', elf], stdout=output, check=True)
-        publish(folder, [elf, tmp/'game.map', symbols, raw, tmp/'manifest.json'])
+        files = [elf, tmp/'game.map', symbols, raw]
+        if world_hash:
+            worlds = staging/'STAGECHK.AFS'
+            if checksum(worlds) != world_hash:
+                raise ValueError('STAGECHK.AFS changed while compiling')
+            files.append(worlds)
+        publish(folder, [*files, tmp/'manifest.json'])
         print(f'{folder/disc.BOOT}: {size:,} bytes')
 
 
@@ -362,8 +442,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT/'.compile.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        objects, archive = compile_all(prefix, args.jobs, args.check)
-        link(prefix, args.jobs, objects, archive, args.check)
+        with tempfile.TemporaryDirectory(dir=OUT) as staging:
+            root = Path(staging)
+            objects, archive, world_hash, model_hash = compile_all(prefix, args.jobs, args.check, root)
+            link(prefix, args.jobs, objects, archive, args.check, world_hash, model_hash, root)
 
 
 if __name__ == '__main__':

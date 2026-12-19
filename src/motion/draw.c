@@ -4,6 +4,10 @@
 #ifdef NONMATCHING
 #include "motion/discrete.h"
 #endif
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "motion/allocate.h"
+#include "motion/transform.h"
+#endif
 
 int draw_motion(Model *model, Motion *motion, float frame, int mode)
 {
@@ -43,6 +47,100 @@ int draw_motion(Model *model, Motion *motion, float frame, int mode)
     return 1;
 }
 
+#if defined(DREAMCAST) && SHINE_SCENERY
+void draw_motion_angles(Model *model, MotionState *state)
+{
+    while (model) {
+        Model *sibling = model->sibling;
+        if (!njPushMatrixEx()) {
+            unsigned skipped = 0;
+            count_joints(model, &skipped);
+            state->track += skipped;
+            return;
+        }
+        do {
+            Vec3 *position = state->track->positions;
+            Angles *rotation = state->track->rotations;
+            Vec3 *scale = state->track->scales;
+            transform_position(model, position, state);
+            transform_rotation(model, rotation, state);
+            transform_scale(model, scale, state);
+            if (model->mesh) {
+                draw_joint_mesh(state->mode, model->mesh);
+            }
+            ++state->track;
+            model = model->child;
+        } while (model && !model->sibling);
+        if (model) {
+            draw_motion_angles(model, state);
+        }
+        njPopMatrixEx();
+        model = sibling;
+    }
+}
+
+void draw_motion_quaternion(Model *model, MotionState *state)
+{
+    while (model) {
+        Model *sibling = model->sibling;
+        if (!njPushMatrixEx()) {
+            unsigned skipped = 0;
+            count_joints(model, &skipped);
+            state->track += skipped;
+            return;
+        }
+        do {
+            Vec3 *position = state->track->positions;
+            Quaternion *rotation = state->track->rotations;
+            Vec3 *scale = state->track->scales;
+            transform_position(model, position, state);
+            transform_quaternion(model, rotation, state);
+            transform_scale(model, scale, state);
+            if (model->mesh) {
+                draw_joint_mesh(state->mode, model->mesh);
+            }
+            ++state->track;
+            model = model->child;
+        } while (model && !model->sibling);
+        if (model) {
+            draw_motion_quaternion(model, state);
+        }
+        njPopMatrixEx();
+        model = sibling;
+    }
+}
+
+void draw_motion_short_rotation(Model *model, MotionState *state)
+{
+    while (model) {
+        Model *sibling = model->sibling;
+        if (!njPushMatrixEx()) {
+            unsigned skipped = 0;
+            count_joints(model, &skipped);
+            state->track += skipped;
+            return;
+        }
+        do {
+            Vec3 *position = state->track->positions;
+            ShortAngles *rotation = state->track->rotations;
+            Vec3 *scale = state->track->scales;
+            transform_position(model, position, state);
+            transform_short_rotation(model, rotation, state);
+            transform_scale(model, scale, state);
+            if (model->mesh) {
+                draw_joint_mesh(state->mode, model->mesh);
+            }
+            ++state->track;
+            model = model->child;
+        } while (model && !model->sibling);
+        if (model) {
+            draw_motion_short_rotation(model, state);
+        }
+        njPopMatrixEx();
+        model = sibling;
+    }
+}
+#else
 void draw_motion_angles(Model *model, MotionState *state)
 {
     while (model) {
@@ -108,3 +206,4 @@ void draw_motion_short_rotation(Model *model, MotionState *state)
         model = model->sibling;
     }
 }
+#endif

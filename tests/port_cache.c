@@ -25,8 +25,9 @@ int main(void)
      * the wrap */
     PMCTR(0) = PMCTR(1) = ~0U - 10;
 
-    measure(0, 100, 220);
+    measure(CACHE_UPDATE, 80, 170);
     measure(1, 110, 270);
+    measure(CACHE_UPDATE_TAIL, 20, 50);
     measure(1, 130, 290);
     assert(PMCR(0) == (PMCR_RUN | ISSUED) &&
            PMCR(1) == (PMCR_RUN | CPU_CYCLES));

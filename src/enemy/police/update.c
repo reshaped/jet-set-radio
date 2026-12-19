@@ -11,6 +11,9 @@
 #include "motion/discrete.h"
 #include "stages/stage_targets.h"
 #include "player/player.h"
+#ifdef NONMATCHING
+#include "midpoint.h"
+#endif
 
 #pragma opt_common_subs off
 
@@ -149,10 +152,22 @@ void draw_enemy_member(Task *task)
         set_enemy_detail_fade(MEMBER(task)->point.bounds, movement->near_range,
                               movement->middle_range, movement->far_range);
     if (detail == ENEMY_CULLED) {
+#ifdef NONMATCHING
+        if (!port_is_midpoint()) {
+            MEMBER(task)->point.flags |= MEMBER_CULLED;
+        }
+#else
         MEMBER(task)->point.flags |= MEMBER_CULLED;
+#endif
         return;
     }
+#ifdef NONMATCHING
+    if (!port_is_midpoint()) {
+        MEMBER(task)->point.flags &= ~MEMBER_CULLED;
+    }
+#else
     MEMBER(task)->point.flags &= ~MEMBER_CULLED;
+#endif
     if (detail == ENEMY_FULL_DETAIL) {
         model = MEMBER(task)->model;
         mode = MESH_TOON;

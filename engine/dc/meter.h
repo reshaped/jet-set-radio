@@ -6,12 +6,15 @@
 /* start a tick at now, a syTmrGetCount count. shown is the pictures shown
  * so far. meter_begin takes samples while a page is up. it takes each at the
  * first tick half a second or more after the last. a change of page, of
- * smooth or of wide starts the counts over. meter_sample then returns null
- * until the next sample */
-void meter_begin(unsigned now, unsigned shown);
+ * smooth or of wide starts the counts over, as does reset. meter_sample
+ * then returns null until the next sample */
+void meter_begin(unsigned now, unsigned shown, int reset);
 /* count a tick whose update took elapsed counts. hold is why it drew no
  * midpoint picture, or null, and split is nonzero if it drew one */
 void meter_step(unsigned elapsed, const char *hold, int split);
+/* Include deferred work in STEP. Only the part after release uses the
+ * next picture's CPU budget. */
+void meter_step_tail(unsigned elapsed, unsigned since_release);
 /* add the sizes of the lists the picture just drawn holds */
 void meter_lists(void);
 /* count a picture's times, in syTmrGetCount counts. busy runs from the last

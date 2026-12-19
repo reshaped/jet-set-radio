@@ -19,7 +19,9 @@ int vertex_bytes(int *vertices)
     unsigned words = 0;
     while (words < MODEL_BUFFER_SIZE / sizeof(int)) {
         unsigned header = vertices[words++];
-        if (header == CHUNK_END) {
+        /* Compiled meshes use the high half of the vertex terminator
+         * for the linked draw program. The polygon end is still 16 bits. */
+        if ((header & 0xffffU) == CHUNK_END) {
             return words * sizeof(int);
         }
         words += header >> VERTEX_LENGTH_SHIFT;

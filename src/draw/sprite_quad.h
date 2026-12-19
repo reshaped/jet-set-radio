@@ -51,6 +51,13 @@ enum { CLIP_DISABLE = 0, CLIP_INSIDE = 2 };
  * inside them */
 void njUserClipping(int mode, SpritePoint *clip);
 
+#if defined(DREAMCAST) && SHINE_SCENERY
+/* Pair around sprite draws only. Leave the modifier lists untouched. */
+void sprite_clip(int mode, SpritePoint *clip);
+#else
+#define sprite_clip njUserClipping
+#endif
+
 /* draw count vertices as a strip in screen space, from the texture whose
  * global index is texture */
 void njDrawTexture(SpriteVertex *vertices, int count, int texture, int flags);

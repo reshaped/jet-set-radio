@@ -15,7 +15,6 @@ enum {
     AREA_TASK_FLAGS = TASK_WHEN_DISABLED | TASK_WHEN_PAUSED | TASK_WHEN_BUSY
 };
 enum { LOADER_INITIAL, LOADER_OPEN, LOADER_WAIT, LOADER_CANCEL = 4 };
-enum { AREA_BUFFER_BYTES = 0x40000 };
 /* Shibuya, Kogane and Benten, StageGroup values 0 to 2, have area textures */
 enum { AREA_DISTRICTS = 3 };
 /* option_buffer's address, where an area loads without a heap buffer */
@@ -48,8 +47,51 @@ void area_loader_update(Task *task);
 void area_loader_init(Task *task, void *arg);
 void area_loader_destroy(Task *task);
 
+#if defined(DREAMCAST) && SHINE_SCENERY
+/* The loader and cache share the lower RAM arena. Only one transition can
+ * own the area buffer. Retain its allocation between loads while playing. */
+static void *area_spare;
+static unsigned area_users;
+
+int reserve_area_buffer(void)
+{
+    if (!areas_active || !use_heap_buffer || area_users) {
+        return 1;
+    }
+    if (!area_spare) {
+        area_spare = syMalloc(AREA_BUFFER_BYTES);
+    }
+    return area_spare != NULL;
+}
+
+static void release_spare(void)
+{
+    if (area_spare) {
+        syFree(area_spare);
+        area_spare = NULL;
+    }
+}
+
+static void release_loader_buffer(void *p)
+{
+    --area_users;
+    if (areas_active && use_heap_buffer && !area_spare) {
+        area_spare = p;
+    } else {
+        syFree(p);
+    }
+}
+#else
+#define release_loader_buffer syFree
+#endif
+
 void use_area_heap_buffers(int use_heap)
 {
+#if defined(DREAMCAST) && SHINE_SCENERY
+    if (!use_heap) {
+        release_spare();
+    }
+#endif
     use_heap_buffer = use_heap;
 }
 
@@ -140,6 +182,9 @@ void stop_area_loading(void)
         area_read_count = 0;
 #endif
         areas_active = 0;
+#if defined(DREAMCAST) && SHINE_SCENERY
+        release_spare();
+#endif
     }
 }
 
@@ -241,7 +286,7 @@ void area_loader_destroy(Task *task)
             ((AreaLoader *)task)->buffer != (void *)(uintptr_t)AREA_FIXED_BUFFER
 #endif
         ) {
-            syFree(((AreaLoader *)task)->buffer);
+            release_loader_buffer(((AreaLoader *)task)->buffer);
             ((AreaLoader *)task)->buffer = 0;
         }
         restore_spray_slots();
@@ -264,7 +309,14 @@ void area_loader_update(Task *task)
         }
         if (use_heap_buffer) {
             if (!loader->buffer) {
+#if defined(DREAMCAST) && SHINE_SCENERY
+                loader->buffer =
+                    area_spare ? area_spare : syMalloc(AREA_BUFFER_BYTES);
+                area_spare = NULL;
+                area_users += loader->buffer != NULL;
+#else
                 loader->buffer = syMalloc(AREA_BUFFER_BYTES);
+#endif
                 if (!loader->buffer) {
                     if (!loader->allocation_failed) {
                         loader->allocation_failed = 1;
@@ -299,7 +351,7 @@ void area_loader_update(Task *task)
             && loader->buffer != (void *)(uintptr_t)AREA_FIXED_BUFFER
 #endif
         ) {
-            syFree(loader->buffer);
+            release_loader_buffer(loader->buffer);
             loader->buffer = 0;
         }
         area_status[loader->area] = AREA_READY;

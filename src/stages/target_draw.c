@@ -8,6 +8,12 @@
 #include "task/draw.h"
 #include "task/pool.h"
 #include "stages/draw.h"
+#ifdef NONMATCHING
+#include "stages/motion_prop.h"
+#endif
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include <dc/render.h>
+#endif
 
 /* what init_target_command copies from the target as the command is
  * queued. draw_target_command reads only color and flashing */
@@ -96,8 +102,21 @@ void update_stage_target(Task *task)
         mark_target_complete(TARGET(task)->object->group - 1);
     }
 
+#ifdef NONMATCHING
+    /* Only the stage matrix reaches targets through these two parents.
+     * The draw applies a swaying anchor separately. */
+    Task *area = task->parent;
+    Task *targets = area ? area->parent : 0;
+    int fixed = targets && area->update == update_target_area &&
+                targets->id == TASK_TARGETS && targets->parent &&
+                targets->parent->id == TASK_STAGE;
+    if (!reuse_stage_matrix(task, fixed)) {
+        njGetMatrix(MATRIX_ARG(task->matrix));
+    }
+#else
     TARGET(task)->task.flags |= TASK_MATRIX;
     njGetMatrix(MATRIX_ARG(TARGET(task)->task.matrix));
+#endif
     if (distance < COMMAND_DISTANCE_SQ) {
         create_command(
             &TARGET(task)->task, (CommandCallback)draw_target_command,
@@ -122,6 +141,9 @@ void draw_stage_target(Task *task)
         return;
     }
 
+#ifdef NONMATCHING
+    begin_prop_draw(task);
+#endif
     if (TARGET(task)->state->flashing == 1) {
         njControl3D(NJD_CONTROL_3D_CONSTANT_ATTR |
                     NJD_CONTROL_3D_CONSTANT_MATERIAL);
@@ -146,9 +168,13 @@ void draw_stage_target(Task *task)
     }
 
     njSetTexture(TARGET(task)->textures);
+#if defined(DREAMCAST) && SHINE_SCENERY
+    graffiti_target_draw(TARGET(task)->state->model);
+#else
     if (TARGET(task)->state->model) {
         njCnkSimpleDrawObject(TARGET(task)->state->model);
     }
+#endif
     njPopMatrixEx();
 
     show = 0;
@@ -174,6 +200,9 @@ void draw_stage_target(Task *task)
                     TARGET(task)->frame, MESH_SIMPLE);
         njPopMatrixEx();
     }
+#ifdef NONMATCHING
+    end_prop_draw(task);
+#endif
 }
 
 #undef TARGET

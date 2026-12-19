@@ -10,6 +10,9 @@
 #include "camera/view_commands.h"
 #include "task/draw.h"
 #include "task/scene.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include <dc/render.h>
+#endif
 
 #pragma opt_common_subs off
 void init_player(Task *task, void *arg)
@@ -71,6 +74,9 @@ void init_player(Task *task, void *arg)
     } else {
         player->model = player->model_sets[0] = player_model_0(character);
         player->model_sets[1] = player_model_2(character);
+#if defined(DREAMCAST) && SHINE_SCENERY
+        skater_bodies_prepare(player->model_sets[0], player->model_sets[1]);
+#endif
         player->far_model = player->far_model_sets[0] =
             player_model_1(character);
         player->far_model_sets[1] = player_model_3(character);

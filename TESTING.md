@@ -28,6 +28,6 @@ The [port tests](tests/port.c) simulate CPU and graphics timings to check when t
 
 `make dc-check` runs the port tests and links the game, SDK and engine with [SuperH GCC](TOOLCHAIN.md#dreamcast-gcc). It uses placeholder assets.
 
-The [SH-4 tests](tests/test_zam.py) run compiled Ninja, SH4ZAM and runtime routines on an [instruction model](tests/sh4.py). They check the results, saved registers and memory writes, including in-place transforms and matrices aligned to four bytes.
+The [SH-4 tests](tests/test_zam.py) run compiled Ninja, Shine, SH4ZAM and runtime routines on an [instruction model](tests/sh4.py). They check the results, saved registers and memory writes, including in-place transforms and matrices aligned to four bytes. The stage tests check each packet when the SH-4 flushes the store queue. They cover both palette colors and full-precision texture coordinates.
 
 To play the port, [build a disc](PORTS.md#build-a-disc) from your own GDI.

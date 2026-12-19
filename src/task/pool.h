@@ -3,13 +3,22 @@
 
 void *syMalloc(unsigned size);
 void syFree(void *ptr);
+/* Leave space for new tasks when allocating command history or scenery. */
+enum { TASK_HEAP_RESERVE = 128 * 1024 };
 void clear_bytes(void *address, unsigned size);
-/* init_pool takes POOL_CAPACITY blocks from the heap, all of them free.
- * finish_pool gives them back to the heap, those still in use included */
+/* Shine allocates more command history only when the queue needs it.
+ * finish_pool returns every allocation, including blocks still in use. */
+enum { POOL_CAPACITY = 10240 };
+#if defined(DREAMCAST) && defined(NONMATCHING) && SHINE_SCENERY
+/* Reserve three seconds of typical command traffic. Grow in 32 KiB
+ * increments so a short burst need not evict the resident district. */
+enum { POOL_INITIAL = 3584, POOL_GROWTH = 256 };
+#else
+enum { POOL_INITIAL = POOL_CAPACITY };
+#endif
 void init_pool(void);
 void finish_pool(void);
-enum { POOL_CAPACITY = 10240 };
-/* the count of free blocks */
+/* Free blocks in the memory already allocated. */
 extern int free_count;
 /* take a free block and return its data, which holds 124 bytes on the SH-4.
  * size must not exceed that. with no block free, or for a size over 127, the

@@ -4,6 +4,12 @@
 #include "draw/matrix.h"
 #include "stages/spawn_event.h"
 
+#if defined(DREAMCAST) && defined(NONMATCHING) && SHINE_SCENERY
+#define SPAWN_TASK_FLAGS TASK_DEFER_MATRIX
+#else
+#define SPAWN_TASK_FLAGS 0
+#endif
+
 /* a StageSpawn's speed is in hundredths of a key, and its phase in
  * ten-thousandths of the motion */
 #define SPEED_PER_KEY 100.0F
@@ -25,7 +31,7 @@ Task *create_stage_spawn(Model *model, Model *far_model, KeyMotion *motion,
             parent, (TaskCallback)update_stage_spawn,
             (TaskCallback)draw_stage_spawn, (TaskInit)init_stage_spawn,
             (TaskCallback)destroy_stage_spawn, sizeof(SpawnTask), id,
-            spawn->arg, 0);
+            spawn->arg, SPAWN_TASK_FLAGS);
         if (child) {
             child->index = spawn->model;
             child->near_model = model;

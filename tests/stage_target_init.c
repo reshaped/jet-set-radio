@@ -134,8 +134,12 @@ void njUnitMatrix(MatrixArg *matrix)
 void njGetMatrix(MatrixArg *matrix)
 {
     int row, col;
+    unsigned flags = TASK_WHEN_BUSY | TASK_MATRIX;
+#ifdef NONMATCHING
+    flags |= TASK_DEFER_MATRIX;
+#endif
     assert(matrix == MATRIX_ARG(target.task.matrix) && step == IDENTITY);
-    assert(target.task.flags == (TASK_WHEN_BUSY | TASK_MATRIX));
+    assert(target.task.flags == flags);
     for (row = 0; row < 4; ++row) {
         for (col = 0; col < 4; ++col) {
             target.task.matrix[row][col] = row == col;

@@ -97,6 +97,18 @@ typedef struct {
     Player *player;
     SoundEffect *sound;
     unsigned timer; /* the ticks counted toward a repeated sound */
+#if defined(DREAMCAST) && SHINE_SCENERY
+    /* Clip identity and phase before the update. Only an adjacent step
+     * through the same clip can supply a midpoint. */
+    struct {
+        Model *model;
+        Motion *motion;
+        MotionTrack *tracks;
+        unsigned short index, frames, frame;
+        short yaw;
+        unsigned char state, half;
+    } sample;
+#endif
 } RouteNpc;
 
 typedef struct {

@@ -1,5 +1,8 @@
 #include "timing.h"
 #include "stages/reactive_prop.h"
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include <props.h>
+#endif
 
 /* each tick, a swaying prop's speed becomes this share of the turn back to
  * its placement's rotation */
@@ -175,9 +178,13 @@ void draw_prop_anchor(PropAnchor *anchor)
         apply_cell_lighting();
         njSetTexture(anchor->textures);
         njControl3D(0x4400);
+#if defined(DREAMCAST) && SHINE_SCENERY
+        draw_prop_base(anchor->model);
+#else
         njCnkEasyDrawObject(anchor->model->child->sibling);
         njControl3D(0);
         njCnkEasyDrawModel(anchor->model->mesh);
+#endif
     }
 }
 

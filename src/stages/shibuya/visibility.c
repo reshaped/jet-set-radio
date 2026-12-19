@@ -9,6 +9,9 @@
 #ifdef NONMATCHING
 #include "midpoint.h"
 #endif
+#if defined(DREAMCAST) && SHINE_SCENERY
+#include "shine_stage.h"
+#endif
 
 /* draw_stage1_cells draws SCALE_VIEW_CELL in place of the camera's cell
  * while the skater is in a scale-view region */
@@ -30,6 +33,11 @@ int stage1_in_scale_view(void)
 static inline void draw_visible_stage1_cells(int cell)
 {
     int *visible;
+#if defined(DREAMCAST) && SHINE_SCENERY
+    if (shine_stage_draw(1, &cell, 1)) {
+        return;
+    }
+#endif
     draw_stage1_cell(cell);
     visible = stage_visibility[cell].visible;
     while (*visible >= 0) {
@@ -58,6 +66,7 @@ void draw_stage1_cells(Task *task)
         njControl3D(0);
         draw_stage1_special(get_stage_area());
     }
+    BEGIN_CELL_DRAW();
     if (stage1_in_scale_view()) {
         njControl3D(0);
         draw_stage1_single();
@@ -66,6 +75,24 @@ void draw_stage1_cells(Task *task)
     } else {
         /* the first draw after a scale-view region also draws return_cells
          * and each cell in their lists */
+#if defined(DREAMCAST) && SHINE_SCENERY
+        cell = get_stage_cell();
+        if (stage1_return_pending) {
+            int roots[] = {1, 2, 23, cell};
+            unsigned count = RETURN_CELL_COUNT + (cell >= 0);
+            if (!shine_stage_draw(1, roots, count)) {
+                for (unsigned i = 0; i < RETURN_CELL_COUNT; ++i) {
+                    draw_visible_stage1_cells(roots[i]);
+                }
+                if (cell >= 0) {
+                    draw_visible_stage1_cells(cell);
+                }
+            }
+            set_return_pending(0);
+        } else if (cell >= 0) {
+            draw_visible_stage1_cells(cell);
+        }
+#else
         if (stage1_return_pending) {
             unsigned i = 0;
             int return_cells[RETURN_CELL_COUNT] = {1, 2, 23};
@@ -80,7 +107,9 @@ void draw_stage1_cells(Task *task)
         if (cell >= 0) {
             draw_visible_stage1_cells(cell);
         }
+#endif
     }
+    END_CELL_DRAW();
 }
 
 void draw_stage1_cell(int cell)

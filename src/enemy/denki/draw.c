@@ -3,6 +3,9 @@
 #include "enemy/denki/denki.h"
 #include "system/member_offset.h"
 #include "motion/shadow.h"
+#ifdef NONMATCHING
+#include "midpoint.h"
+#endif
 
 /* NAME_PAIR(index, bytes) is &names[index] moved on by bytes.
  * DETAIL_VALUE(bytes) is the float that many bytes into the Denki */
@@ -110,6 +113,12 @@ void draw_denki(Task *task)
         }
     }
 
+#ifdef NONMATCHING
+    /* Only the final draw of a tick advances the texture animation. */
+    if (port_is_midpoint()) {
+        return;
+    }
+#endif
     /* names[0] to names[8] rotate one place, by way of names[9], which ends
      * as a copy of names[8]. a do-while copies two names an iteration, and a
      * goto into the next loop copies the rest. together they spell

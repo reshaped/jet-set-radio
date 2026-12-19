@@ -2221,7 +2221,7 @@ void kmiInitInterrupt(void);
 /* forget the early check the interrupt handler owes a slot it found busy.
  * njSetWaitVsyncCount calls it, with interrupts masked, when its count
  * changes */
-void kmiClearVsyncRetry(void);
+void vsync_retry_clear(void);
 #endif
 /* the handler kmiInitInterrupt installs: act on the video chip's pending
  * interrupts and errors, clearing each it acts on, then run the callbacks they

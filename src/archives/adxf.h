@@ -6,12 +6,12 @@
  * archive's files, numbered from 0 */
 typedef struct adxf_obj ArchiveFile;
 
-/* a handle's states, as ADXF_GetStat returns them. a read that fails leaves 4,
- * which sdk/sofdec/adx_fs.c names ADXF_STAT_ERROR */
+/* The handle's state after ADXF_GetStat. */
 enum {
     ADXF_STAT_STOP = 1, /* no read, or a stopped one */
     ADXF_STAT_READING, /* a read under way */
-    ADXF_STAT_READEND /* a read that reached its end */
+    ADXF_STAT_READEND, /* a read that reached its end */
+    ADXF_STAT_ERROR /* a failed read */
 };
 
 /* load the archive name as partition id. ADXF reads the archive's table of
@@ -43,7 +43,7 @@ int ADXF_GetFsizeByte(ArchiveFile *file);
  * read will take, which stop at the member's end, or a negative error. it
  * returns 0 while the handle's last read is still under way */
 int ADXF_ReadNw32(ArchiveFile *file, int sectors, void *data);
-/* the handle's state: an ADXF_STAT_ value, or 4 after a failed read */
+/* Return one of the ADXF_STAT_ values. */
 int ADXF_GetStat(ArchiveFile *file);
 /* the sectors the handle's read has taken so far */
 int ADXF_GetNumReadSct(ArchiveFile *file);

@@ -4,11 +4,16 @@
 #pragma opt_common_subs off
 FollowVolume *create_follow_volume(const FollowShape *shape)
 {
+#if defined(DREAMCAST) && defined(NONMATCHING)
+    FollowVolume *volume =
+        allocate_collision_bytes(sizeof(FollowVolume), COLLISION_KIND_follow);
+#else
     FollowVolume *volume = syMalloc(sizeof(FollowVolume));
 #ifdef NONMATCHING
     if (!volume) {
         return 0;
     }
+#endif
 #endif
     volume->shape = *shape;
     transform_follow_bounds(&volume->bounds, &volume->shape.bounds);

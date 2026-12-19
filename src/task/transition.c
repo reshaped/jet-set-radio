@@ -91,6 +91,13 @@ void transition_update(Task *task)
             if (task->flags & TASK_DELETE) {
                 break;
             }
+#ifdef NONMATCHING
+            /* Let the disc and sound servers run before another attempt. */
+            if (TRANSITION(task)->state == TRANSITION_OPEN &&
+                TRANSITION(task)->slot->retries) {
+                break;
+            }
+#endif
         }
     } else {
         process_transition(TRANSITION(task));
